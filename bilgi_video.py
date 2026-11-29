@@ -14,7 +14,7 @@ from bilgi_konulari import KONULAR
 
 W, H, FPS = 1080, 1920, 30
 SARI, LACI = (255, 205, 0), (14, 24, 46)
-GECIS = 0.35
+GECIS = 0.45
 YAZI_HIZI = 0.5  # altyazının tamamı sahne süresinin ilk yarısında belirir, kalan yarıda okunur
 DURUM = "bilgi_durum.json"
 ALTYAZI_ORAN = 0.6  # altyazı, seslendirmenin %60'ı bittiğinde tamamen yazılmış olur
@@ -24,6 +24,45 @@ GOK = {
     "firtina": ((18, 20, 38), (60, 60, 90)), "gunes": ((30, 120, 220), (130, 200, 250)), "bulutlu": ((70, 85, 110), (150, 160, 180)),
     "sis": ((140, 150, 160), (200, 205, 210)), "yagmur": ((35, 50, 75), (90, 105, 130)), "kar": ((110, 140, 180), (200, 215, 235)),
 }
+
+
+# ---------------------------------------------------------------- CANLI ANİMASYON YARDIMCILARI
+def geri_tasma(x):
+    """0..1 -> 0..1, sonda hafif taşıp geri gelir (zıplayarak yerine oturma)."""
+    x = max(0.0, min(1.0, x))
+    c = 1.70158
+    return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+
+
+GOK_IKON = {"ilik": "gunes", "gunes": "gunes", "soguk": "kar", "kar": "kar", "gece": "bulut", "firtina": "firtina",
+            "bulutlu": "az_bulut", "sis": "bulut", "yagmur": "yagmur"}
+
+
+def canli_ikon(img, gok, cx, cy, s, t, giris=0.0):
+    """Köşede dönen/salınan 3D hava ikonu (güneş döner, bulut süzülür, yağmur/kar yağar); girişte zıplayarak büyür."""
+    import tasarim
+    k = geri_tasma((t - giris) / .5)
+    if k <= 0.02:
+        return
+    boy = int(s * k)
+    ofs = math.sin(t * 2.2) * s * .05  # hafif yukarı aşağı süzülme
+    tasarim.ikon3d(img, GOK_IKON.get(gok, "az_bulut"), cx, cy + ofs, boy, (t / 2.0) % 1.0)
+
+
+def parilti(d, t, adet=26, renk=(255, 255, 255)):
+    """Ekranda yavaşça yükselen parlak noktacıklar (canlılık)."""
+    r = random.Random(11)
+    for _ in range(adet):
+        x0, hz, b, faz = r.random() * W, r.uniform(40, 110), r.choice([3, 4, 5, 6]), r.random()
+        y = (H * (1 - ((faz + t * hz / H) % 1.0)))
+        a = int(120 + 100 * math.sin(t * 3 + faz * 6.28))
+        d.ellipse([x0 - b, y - b, x0 + b, y + b], fill=renk + (max(0, a),))
+
+
+def ilerleme_cubugu(d, oran):
+    """Üstte videonun ilerleyişi (izleyici sonuna kadar kalsın)."""
+    d.rounded_rectangle([40, 60, W - 40, 72], radius=6, fill=(255, 255, 255, 70))
+    d.rounded_rectangle([40, 60, 40 + (W - 80) * max(0.02, min(1, oran)), 72], radius=6, fill=SARI)
 
 
 def gradient(ust, alt):
@@ -259,7 +298,7 @@ def altyazi(d, metin, vurgu, ilerleme, y=1420):
         x = W / 2 - d.textlength(" ".join(sat), font=f) / 2
         for k in sat:
             if n < adet:
-                vur = k.strip(".,!?:;").lower() in vset
+                vur = k.strip(".,!?:;").lower() in vset or (n == adet - 1 and adet < len(kelimeler))  # yeni gelen kelime parlar
                 kw = d.textlength(k, font=f)
                 if vur:
                     d.rounded_rectangle([x - 8, y + 24 + i * 72, x + kw + 8, y + 88 + i * 72], radius=12, fill=SARI)
@@ -275,17 +314,25 @@ def sahne_baslik(k, t, kalan):
     d = ImageDraw.Draw(img, "RGBA")
     ust_bant(d)
     sayac(d, 10)
-    s = .7 + .3 * min(1, t / .5)
-    y = 600
+    parilti(d, t)
+    canli_ikon(img, k.get("gok", "bulutlu"), W / 2, 430, 260, t)
+    d = ImageDraw.Draw(img, "RGBA")
+    y = 640
     satirlar = [(x, 150, SARI) if i % 2 == 0 else (x, 70, "white") for i, x in enumerate(k["baslik"])] + [(k["soru"], 80, "white")]
-    for metin, boy, renk in satirlar:
-        f = font("ExtraBold", int(boy * s))
+    for j, (metin, boy, renk) in enumerate(satirlar):
+        s = geri_tasma((t - .15 - j * .22) / .45)  # satırlar sırayla zıplayarak gelir
+        if s <= .02:
+            y += boy + 30
+            continue
+        nefes = 1 + .025 * math.sin(t * 4 + j)  # yerleştikten sonra hafifçe nefes alır
+        f = font("ExtraBold", max(8, int(boy * s * nefes)))
         while d.textlength(metin, font=f) > W - 100:
             f = font("ExtraBold", f.size - 4)
         x = W / 2 - d.textlength(metin, font=f) / 2
-        d.text((x + 6, y + 8), metin, font=f, fill=(0, 0, 0, 120))
-        d.text((x, y), metin, font=f, fill=renk)
-        y += f.size + 30
+        yy = y + (boy - f.size) / 2
+        d.text((x + 6, yy + 8), metin, font=f, fill=(0, 0, 0, 120))
+        d.text((x, yy), metin, font=f, fill=renk)
+        y += boy + 30
     return img
 
 
@@ -298,12 +345,20 @@ def sahne_konu(v, t, kalan):
     d = ImageDraw.Draw(img, "RGBA")
     ust_bant(d)
     sayac(d, kalan)
+    parilti(d, t, 14)
     f = font("ExtraBold", 140)
     while d.textlength(v["ad"], font=f) > W - 80:
         f = font("ExtraBold", f.size - 6)
+    g_in = geri_tasma(t / .45)  # başlık yukarıdan kayarak gelip yerine oturur
     x = W / 2 - d.textlength(v["ad"], font=f) / 2
-    d.text((x + 6, 306), v["ad"], font=f, fill=(0, 0, 0, 110))
-    d.text((x, 300), v["ad"], font=f, fill="white")
+    yb = 300 - (1 - g_in) * 260
+    d.text((x + 6, yb + 6), v["ad"], font=f, fill=(0, 0, 0, 110))
+    d.text((x, yb), v["ad"], font=f, fill="white")
+    cizgi = (W - 2 * x) * geri_tasma((t - .25) / .5)  # başlık altında uzayan sarı çizgi
+    d.rounded_rectangle([W / 2 - cizgi / 2, yb + f.size + 28, W / 2 + cizgi / 2, yb + f.size + 40], radius=6, fill=SARI)
+    if not v.get("gorsel"):  # görseli olmayan sahnede ortada büyük canlı ikon
+        canli_ikon(img, v.get("gok", "bulutlu"), W / 2, 920, 380, t, .2)
+        d = ImageDraw.Draw(img, "RGBA")
     g = v.get("gorsel")
     if g == "pusula":
         pusula(d, W / 2, 960, 230, v.get("ok_aci"), v.get("etiket", ""), t)
@@ -332,8 +387,8 @@ def sahne_ozet(k, t, kalan):
     y0 = 1000 - (len(kartlar) * (yuk + 60) - 60) / 2
     for i, (ad, s1, s2, renk) in enumerate(kartlar):
         y = y0 + i * (yuk + 60)
-        giris = min(1, max(0, (t - i * .4) / .5))
-        x0 = 80 - (1 - giris) * 1000
+        giris = geri_tasma((t - i * .35) / .55)
+        x0 = 80 - (1 - giris) * 1000 * (1 if i % 2 == 0 else -1)  # kartlar sağdan/soldan sırayla zıplayarak gelir
         d.rounded_rectangle([x0, y, x0 + W - 160, y + yuk], radius=40, fill=tuple(renk) + (235,))
         fa = font("ExtraBold", 86 if yuk == 400 else 70)
         while d.textlength(ad, font=fa) > W - 280:
@@ -357,8 +412,11 @@ def sahne_takip(k, t, kalan):
         d.text((W / 2 - d.textlength(metin, font=f) / 2, y), metin, font=f, fill="white")
     f = font("Bold", 40)
     m = "Bildirimleri aç, hiçbir uyarıyı kaçırma!"
-    d.rounded_rectangle([110, 1150, W - 110, 1250], radius=50, fill=SARI)
+    nb = 1 + .05 * math.sin(t * 8)  # buton nabız gibi atar
+    bw, bh = (W - 220) * nb / 2, 50 * nb
+    d.rounded_rectangle([W / 2 - bw, 1200 - bh, W / 2 + bw, 1200 + bh], radius=50, fill=SARI)
     d.text((W / 2 - d.textlength(m, font=f) / 2, 1175), m, font=f, fill=LACI)
+    parilti(d, t, 20, SARI)
     return img
 
 
@@ -481,8 +539,15 @@ def video(k, cikti):
         tt = f / FPS
         i = max(j for j, b in enumerate(sinir) if tt >= b)
         img = kare(p, i, tt - sinir[i]).convert("RGB")
-        if i > 0 and tt - sinir[i] < GECIS:
-            img = Image.blend(kare(p, i - 1, p[i - 1][0] - 0.01).convert("RGB"), img, (tt - sinir[i]) / GECIS)
+        if i > 0 and tt - sinir[i] < GECIS:  # geçiş: yeni sahne sağdan iterek gelir
+            a = 1 - (1 - (tt - sinir[i]) / GECIS) ** 3
+            once = kare(p, i - 1, p[i - 1][0] - 0.01).convert("RGB")
+            kay = int(W * a)
+            birles = Image.new("RGB", (W, H))
+            birles.paste(once, (-kay, 0))
+            birles.paste(img, (W - kay, 0))
+            img = birles
+        ilerleme_cubugu(ImageDraw.Draw(img, "RGBA"), tt / toplam)
         pr.stdin.write(img.tobytes())
     pr.stdin.close()
     pr.wait()
