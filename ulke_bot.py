@@ -213,24 +213,24 @@ def kart(o, yol):
     d.text((W - M - rw - 18, 55), rozet, font=fr, fill="white")
 
     # iller (alt kısım, çipler) – önce yerleşimi hesapla
-    f_c = font("SemiBold", 26)
+    f_c = font("SemiBold", 31)
     satirlar, x, sat = [], 0, []
     for il in o["iller"]:
-        w = d.textlength(il, font=f_c) + 28
+        w = d.textlength(il, font=f_c) + 32
         if x + w > W - 2 * M - 30:
             satirlar.append(sat); sat, x = [], 0
         sat.append((il, w)); x += w + 10
     if sat:
         satirlar.append(sat)
     fazla = 0
-    if len(satirlar) > 4:
-        fazla = sum(len(s) for s in satirlar[4:])
-        satirlar = satirlar[:4]
-    cip_h = len(satirlar) * 50
+    if len(satirlar) > 3:  # büyük çipler: en fazla 3 satır, gerisi açıklamada
+        fazla = sum(len(s) for s in satirlar[3:])
+        satirlar = satirlar[:3]
+    cip_h = len(satirlar) * 58
     alt = H - 245
     cip_y = alt - cip_h
     # paragraf
-    f_p = font("SemiBold", 33)
+    f_p = font("SemiBold", 42)
     metin = paragraf(o)
     sat_p, s = [], ""
     for k in metin.split():
@@ -239,7 +239,7 @@ def kart(o, yol):
         else:
             sat_p.append(s); s = k
     sat_p.append(s)
-    p_h = len(sat_p) * 46
+    p_h = len(sat_p) * 56
     f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 108, W - 2 * M - 40)
     alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
     f_ab = font("ExtraBold", 46)
@@ -252,17 +252,17 @@ def kart(o, yol):
     d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
     for s in sat_p:
-        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 235)); y += 46
+        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 240)); y += 56
     y = cip_y
     for sat in satirlar:
         x = M
         for il, w in sat:
-            d.rounded_rectangle([x, y, x + w, y + 40], radius=20, fill=(255, 255, 255, 40), outline=(255, 255, 255, 90))
-            d.text((x + 14, y + 6), il, font=f_c, fill="white")
+            d.rounded_rectangle([x, y, x + w, y + 48], radius=24, fill=(255, 255, 255, 45), outline=(255, 255, 255, 100))
+            d.text((x + 16, y + 6), il, font=f_c, fill="white")
             x += w + 10
-        y += 50
+        y += 58
     if fazla:
-        d.text((M, y - 4), f"+ {fazla} il daha (tamamı açıklamada)", font=font("Medium", 26), fill=(255, 255, 255, 210))
+        d.text((M, y - 4), f"+ {fazla} il daha (tamamı açıklamada)", font=font("Medium", 30), fill=(255, 255, 255, 220))
     yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
     destek_bandi(d, M, H - 150, W - M, H - 55)
     d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
