@@ -8,9 +8,10 @@ Kullanım: python reels_bot.py yayin/gunluk   -> yayin/gunluk/reels.mp4 + reels_
 """
 import glob, json, os, subprocess, sys, tempfile, datetime
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
-from hava_bot import font, destek_bandi, HESAP, HADISE
+from hava_bot import font, destek_bandi, HESAP, HADISE, metni_sigdir
 
 W, H = 1080, 1920
+SARI = (255, 205, 0)
 ACILIS, BOLGE, KAPANIS, GECIS = 1.6, 3.0, 1.0, 0.25  # saniye: bölge başına 3 sn (okunabilir), toplam ~22 sn
 
 
@@ -66,6 +67,10 @@ def kart(hedef, ust, buyuk, alt, tarih, kapanis=False, foto=None):
 
 
 KANCA_TUR = None
+KANCA_ILLER = []  # açılıştaki haberin illeri (kar/yağmur/fırtına/rüzgar): 2. kartta listelenir
+KANCA_LISTE_BASLIK = {"kar": "KAR YAĞIŞI OLAN İLLER", "firtina": "FIRTINA BEKLENEN İLLER", "yagmur": "YAĞMUR YAĞACAK İLLER",
+                      "ruzgar": "KUVVETLİ RÜZGAR BEKLENEN İLLER"}
+LISTE = 4.5  # saniye: il listesi kartı
 KANCA_FOTO = {"kar": "karli", "firtina": "firtinali", "yagmur": "yagmurlu", "ruzgar": "ruzgarli", "soguk": "soguk", "sicak": "gunesli"}
 KANCA_HAREKET = {"kar": "kar", "firtina": "firtina", "yagmur": "yagmur", "ruzgar": "ruzgar", "soguk": None, "sicak": None}
 
@@ -102,23 +107,24 @@ def kanca(klasor):
                         sicak.append((x["max"], v["il"]))
                     if x.get("min") is not None:
                         soguk.append((x["min"], v["il"]))
-    global KANCA_TUR
-    KANCA_TUR = None
+    global KANCA_TUR, KANCA_ILLER
+    KANCA_TUR, KANCA_ILLER = None, []
+    sira = lambda xs: sorted(xs, key=lambda a: a.replace("Ç", "Cz").replace("Ğ", "Gz").replace("İ", "Iz").replace("Ö", "Oz").replace("Ş", "Sz").replace("Ü", "Uz"))
     import konu
     kim = {1: "Bugün", 2: "Yarın", "hs": "Hafta sonu"}.get(gun, "Bugün")
     n_kar, n_fir, n_yag = len(tipler["kar"]), len(tipler["firtina"]), len(tipler["yagmur"])
     if n_kar >= 3 and not konu.dolu_mu("kar"):  # aynı konu gün içinde en fazla 2 kez
-        KANCA_TUR = "kar"
+        KANCA_TUR, KANCA_ILLER = "kar", sira(tipler["kar"])
         return ust, f"{n_kar} İLDE\nKAR VAR!", "Senin ilin\nlistede mi?", f"❄️ {kim} {n_kar} ilde kar yağışı var! Senin ilin listede mi?", tarih
     if n_fir >= 3 and not konu.dolu_mu("firtina"):  # aynı konu gün içinde en fazla 2 kez
-        KANCA_TUR = "firtina"
+        KANCA_TUR, KANCA_ILLER = "firtina", sira(tipler["firtina"])
         return ust, f"{n_fir} İLDE\nFIRTINA!", "Gök gürültülü sağanak\nbekleniyor", f"⛈️ {kim} {n_fir} ilde gök gürültülü sağanak bekleniyor!", tarih
     if n_yag + n_fir >= 10 and not konu.dolu_mu("yagmur"):  # aynı konu gün içinde en fazla 2 kez
         n = n_yag + n_fir
-        KANCA_TUR = "yagmur"
+        KANCA_TUR, KANCA_ILLER = "yagmur", sira(tipler["yagmur"] | tipler["firtina"])
         return ust, f"{n} İLDE\nYAĞMUR VAR!", "Şemsiyeni\nunutma!", f"☔ {kim} {n} ilde yağmur var! Şemsiyeni unutma.", tarih
     if len(ruzgarli) >= 8 and not konu.dolu_mu("ruzgar"):  # aynı konu gün içinde en fazla 2 kez
-        KANCA_TUR = "ruzgar"
+        KANCA_TUR, KANCA_ILLER = "ruzgar", sira(ruzgarli)
         n = len(ruzgarli)
         return ust, f"{n} İLDE\nKUVVETLİ RÜZGAR!", "Çatı uçmalarına\ndikkat!", f"💨 {kim} {n} ilde kuvvetli rüzgar bekleniyor! Çatı uçmalarına dikkat.", tarih
     if soguk and min(soguk)[0] <= -5 and not konu.dolu_mu("soguk"):  # aynı konu gün içinde en fazla 2 kez
@@ -130,6 +136,50 @@ def kanca(klasor):
         d, il = max(sicak)
         return ust, f"{il.upper()}\n{d}°C!", "Türkiye'nin\nen sıcak ili", f"🔥 {kim} en sıcak il {il}: {d}°C! Senin ilinde hava nasıl?", tarih
     return ust, "HAVA\nNASIL?", "7 bölge · 81 il", None, tarih
+
+
+def liste_karti(hedef, ust, baslik, iller, foto=None):
+    """Açılıştaki haberin illeri: büyük çipler halinde (en fazla ~40 il, fazlası '+N il daha')."""
+    img = foto_zemin(foto) if foto else None
+    if img is None:
+        img = Image.new("RGB", (W, H), (25, 45, 85))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([0, 0, W, H], fill=(0, 0, 0, 70))
+    ust_y = max(300, (H - 1000) / 2)
+    d.text((W / 2, ust_y), ust, font=font("ExtraBold", 64), fill=SARI, anchor="mm")
+    fb = metni_sigdir(d, baslik, "ExtraBold", 66, W - 120)
+    d.text((W / 2 + 3, ust_y + 93), baslik, font=fb, fill=(0, 0, 0, 150), anchor="mm")
+    d.text((W / 2, ust_y + 90), baslik, font=fb, fill="white", anchor="mm")
+    n = len(iller)
+    fs = 60 if n <= 8 else 48 if n <= 15 else 42 if n <= 28 else 36
+    f = font("Bold", fs)
+    ch, ara = fs + 34, 14
+    satirlar, sat, x = [], [], 0
+    for il in iller:
+        w = d.textlength(il, font=f) + 44
+        if x + w > W - 140 and sat:
+            satirlar.append(sat); sat, x = [], 0
+        sat.append((il, w)); x += w + ara
+    if sat:
+        satirlar.append(sat)
+    sigan = int((H - 520 - 560) / (ch + ara))
+    fazla = sum(len(r) for r in satirlar[sigan:]) if len(satirlar) > sigan else 0
+    satirlar = satirlar[:sigan]
+    y = max(480, (H - len(satirlar) * (ch + ara)) / 2 - 80)  # çipler dikeyde ortalı
+    for sat in satirlar:
+        tw = sum(w for _, w in sat) + ara * (len(sat) - 1)
+        x = (W - tw) / 2
+        for il, w in sat:
+            d.rounded_rectangle([x, y, x + w, y + ch], radius=ch // 2, fill=(255, 255, 255, 235))
+            d.text((x + w / 2, y + ch / 2), il, font=f, fill=(20, 35, 60), anchor="mm")
+            x += w + ara
+        y += ch + ara
+    if fazla:
+        d.text((W / 2, y + 30), f"+ {fazla} il daha", font=font("Bold", 40), fill=(255, 255, 255, 230), anchor="mm")
+    d.text((W / 2, max(y + 110, H - 520)), "Senin ilin listede mi? Yorumlara yaz", font=font("Bold", 44),
+           fill=SARI, anchor="mm")
+    img.save(hedef, quality=92)
+    return hedef
 
 
 def main(klasor):
@@ -152,29 +202,46 @@ def main(klasor):
         except Exception as e:
             print("Açılış hareketlendirilemedi:", e)
     open(os.path.join(klasor, "kanca.txt"), "w", encoding="utf-8").write(satir or "")
-    for i, b in enumerate(bolgeler, 1):
-        k = os.path.join(tmp, f"{i:02d}.jpg")
+    hareketli_kare = {}  # kare sırası -> hareketli mp4 (tam ekran ya da bölge kartı)
+    if os.path.exists(kareler[0][:-4] + ".mp4"):
+        hareketli_kare[0] = ("tam", kareler[0][:-4] + ".mp4")
+    if KANCA_TUR in KANCA_LISTE_BASLIK and KANCA_ILLER:  # 2. kart: haberin illeri, sonra bölgeler
+        lk = os.path.join(tmp, "01_liste.jpg")
+        liste_karti(lk, ust, KANCA_LISTE_BASLIK[KANCA_TUR], KANCA_ILLER, foto=KANCA_FOTO.get(KANCA_TUR))
+        try:
+            from hareket import hareketlendir
+            hareketlendir(lk, KANCA_HAREKET.get(KANCA_TUR), lk[:-4] + ".mp4", sure=3)
+            hareketli_kare[len(kareler)] = ("tam", lk[:-4] + ".mp4")
+        except Exception as e:
+            print("Liste kartı hareketlendirilemedi:", e)
+        kareler.append(lk)
+    ilk_bolge = len(kareler)
+    for i, b in enumerate(bolgeler):
+        k = os.path.join(tmp, f"{i + 10:02d}.jpg")
         dikey(b, k)
+        if os.path.exists(b[:-4] + ".mp4"):
+            hareketli_kare[len(kareler)] = ("bolge", b[:-4] + ".mp4")
         kareler.append(k)
     son = os.path.join(tmp, "99.jpg")
     kart(son, "", "İYİ GÜNLER!", "Hava durumunu\nkaçırmamak için", "", kapanis=True)
     kareler.append(son)
 
     n = len(kareler)
-    sureler = [ACILIS] + [BOLGE] * (n - 2) + [KAPANIS]
+    sureler = [ACILIS] + [LISTE] * (ilk_bolge - 1) + [BOLGE] * (n - ilk_bolge - 1) + [KAPANIS]
     toplam = sum(sureler) - (n - 1) * GECIS
     girdiler, filtre = [], []
     gi = 0  # ffmpeg girdi sırası
     for i, k in enumerate(kareler):
         SURE = sureler[i]
         girdiler += ["-loop", "1", "-t", str(SURE), "-i", k]
-        if i == 0 and os.path.exists(k[:-4] + ".mp4"):  # hareketli açılış kapağı (tam ekran)
-            girdiler += ["-stream_loop", "-1", "-t", str(SURE), "-i", k[:-4] + ".mp4"]
+        tur_h, mp4_h = hareketli_kare.get(i, (None, None))
+        if tur_h == "tam":  # hareketli açılış kapağı / il listesi (tam ekran)
+            girdiler += ["-stream_loop", "-1", "-t", str(SURE), "-i", mp4_h]
             filtre.append(f"[{gi + 1}:v]fps=30,scale={W}:{H},setsar=1,trim=duration={SURE},setpts=PTS-STARTPTS,format=yuv420p[v{i}]")
             gi += 2
             continue
-        hareketli = bolgeler[i - 1][:-4] + ".mp4" if 0 < i <= len(bolgeler) else None
-        if hareketli and os.path.exists(hareketli):
+        hareketli = mp4_h if tur_h == "bolge" else None
+        if hareketli:
             # hareketli bölge kartı (yağmur/kar/bulut akar), bulanık arka planın ortasına
             girdiler += ["-stream_loop", "-1", "-t", str(SURE), "-i", hareketli]
             filtre.append(f"[{gi}:v]fps=30,setsar=1[a{i}];[{gi + 1}:v]fps=30,setsar=1[h{i}];"
