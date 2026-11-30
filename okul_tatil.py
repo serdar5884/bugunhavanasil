@@ -29,6 +29,9 @@ KESIN = re.compile(r"(okul\w*|eğitim\w*|eğitim-öğretim\w*|ders\w*)[^.?!]{0,6
                    r"yapılmayacak|iptal edil\w*)|okullar(da)? (\d+ gün )?tatil(?! mi)(?! m[ıi]\b)|kar tatili", re.I)
 SORU_OLUMSUZ = re.compile(r"\bm[iıuü]\s*\?|\bm[iıuü]\b|olacak m|var m[ıi]|tatil değil|tatil yok|edilmedi|verilmedi|"
                           r"açıklama bekleniyor|merak ediliyor|son dakika mı", re.I)
+# bir cümlede birden çok il varsa: ili geçen bölümde bu ifadeler varsa o il SAYILMAZ ("Kofçaz'da tatil, İstanbul'da karar yok")
+BOLUM_OLUMSUZ = re.compile(r"karar yok|karar çıkmadı|açıklanmadı|bulunmuyor|tatil değil|tatil yok|okullar açık|eğitim devam|"
+                           r"normal|bekleniyor|merak|\bm[iıuü]\b|\?", re.I)
 
 
 def il_bul(metin):
@@ -136,7 +139,13 @@ def duyurular(simdi):
             if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
                 continue
             kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
+            bolumler = re.split(r",|;|\bama\b|\bfakat\b|\bancak\b|\bise\b|\s[-–]\s", baslik_temiz)
             for il in iller:
+                ilk = il.replace("İ", "i").replace("I", "ı").lower()
+                bolum = next((b for b in bolumler if ilk in b.replace("İ", "i").replace("I", "ı").lower()), baslik_temiz)
+                if BOLUM_OLUMSUZ.search(bolum):
+                    print("Olumsuz bölüm, sayılmadı:", il, "|", baslik_temiz)
+                    continue
                 ilc = ilceleri_bul(baslik_temiz, il)
                 tum = not ilc and not re.search(r"ilçe", baslik_temiz, re.I)  # ilçe adı/ilçe kelimesi yoksa ilin tamamı
                 k = sonuc.setdefault(gun.isoformat(), {}).setdefault(il, {"kaynak": f"{kaynak}: {kay[:90]}", "tum": False,
@@ -158,11 +167,19 @@ def kart_bilgisi(gun, iller, simdi):
     paragraf = (f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi"
                 + (" (bazılarında yalnızca belirli ilçelerde). " if kismi else ". ")
                 + "Kapsam için valiliğinizin duyurusuna bakın.")
-    caption = (f"🏫❄️ {ad.upper()} {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
+    if n == 1 and kismi and "(" in iller[0] and "bazı" not in iller[0]:  # tek il, belirli ilçeler
+        il, ilc = iller[0].split(" (")
+        ilc = ilc.rstrip(")").split(", ")
+        ek = "'nin" if il[-1] in "aeıioöuü" else "'in"
+        paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} "
+                    f"{', '.join(ilc[:-1]) + ' ve ' + ilc[-1] if len(ilc) > 1 else ilc[0]} "
+                    f"ilçe{'lerinde' if len(ilc) > 1 else 'sinde'} eğitime ara verildi.")
+    tarih_buyuk = f"{gun.day} {AYLAR[gun.month].upper().replace('I', 'I')} {GUNLER[gun.weekday()].upper()}"
+    caption = (f"🏫❄️ {tarih_buyuk} ({ad.upper()}): {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
                "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")
     return dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik="OKULLAR TATİL!",
-                alt_baslik=f"{ad} {n} ilde", paragraf=paragraf, caption=caption,
+                alt_baslik=f"{tarih_yazi} · {n} ilde", paragraf=paragraf, caption=caption,
                 kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
 
 
@@ -179,6 +196,16 @@ def main():
                    {il: "demo" for il in ["Sivas", "Kars", "Ardahan", "Erzurum", "Ağrı", "Bayburt", "Yozgat", "Tokat"]}}
     else:
         bulunan = duyurular(simdi)
+    # elle eklenen, doğrulanmış duyurular: okul_elle.json {"2026-12-01": {"Kırklareli": ["Kofçaz", "Vize"], "Kars": []}}
+    # (boş liste = ilin tamamı)
+    if os.path.exists("okul_elle.json"):
+        for gun_s, iller in json.load(open("okul_elle.json", encoding="utf-8")).items():
+            if gun_s not in (simdi.date().isoformat(), (simdi.date() + datetime.timedelta(days=1)).isoformat()):
+                continue
+            for il, ilc in iller.items():
+                k = bulunan.setdefault(gun_s, {}).setdefault(il, {"kaynak": "Elle doğrulandı", "tum": False, "ilceler": []})
+                k["tum"] = k["tum"] or not ilc
+                k["ilceler"] += [x for x in ilc if x not in k["ilceler"]]
     paylasim = []
     for gun_s, iller in sorted(bulunan.items()):
         d = durum.setdefault(gun_s, {"iller": {}, "paylasilan": [], "son": ""})
