@@ -37,9 +37,44 @@ def illeri_bul(metin):
         ek = r"(?:'?(?:da|de|ta|te|ya|ye|a|e|in|un|nin|nun|dan|den|tan|ten|li|lu|lar|ler|daki|deki))?"
         if re.search(rf"(?<![a-z]){ad}{ek}(?![a-z])", s) and il not in bulunan:
             bulunan.append(il)
+    if not bulunan:  # yazım hatası toleransı: "İzmre", "Erzrum", "Trabzn" gibi (tek harf eksik/fazla/yanlış)
+        bulunan = yakin_iller(s)
+        if bulunan:
+            return bulunan[:3]
     # yorumda geçtiği sıraya göre
     sirali = sorted(bulunan, key=lambda il: min([m.start() for ad, x in SADE_IL.items() if x == il for m in re.finditer(ad, s)] or [999]))
     return sirali[:3]
+
+
+YAKIN_YASAK = {"adama", "adam", "kilise", "kiliste", "sirti", "sirt", "ordu", "bolu", "rize", "mus", "van", "kars", "aydin",
+               "manisa", "deniz", "batma", "hatay", "artvin", "sinop", "bolum", "bilek", "bitti", "konu", "sivri", "sirin"}
+
+
+def _mesafe(a, b):
+    """Damerau-Levenshtein (komşu harf yer değiştirme dahil)."""
+    d = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[-1][-1]
+
+
+def yakin_iller(s):
+    """Tam eşleşme yoksa: 5+ harfli il adlarına (ekli halleriyle) tek harf farkla benzeyen kelimeler."""
+    ekler = ["", "a", "e", "ya", "ye", "da", "de", "ta", "te", "dan", "den", "in", "un", "nin", "nun", "li", "lu", "i", "u"]
+    bulunan = []
+    for k in re.findall(r"[a-z]{4,}", s):
+        if k in YAKIN_YASAK:
+            continue
+        for ad, il in SADE_IL.items():
+            if len(ad) < 5 or ad[:2] != k[:2] or il in bulunan:
+                continue
+            if any(_mesafe(k, ad + e) <= 1 for e in ekler if abs(len(ad + e) - len(k)) <= 1):
+                bulunan.append(il)
+                break
+    return bulunan
 
 
 ILCE_DOSYA = "ilceler.json"
