@@ -116,16 +116,15 @@ def duyurular(simdi):
 
 
 def sirala(iller):
-    return sorted(iller, key=lambda a: a.replace("Ç", "Cz").replace("Ğ", "Gz").replace("İ", "Iz").replace("Ö", "Oz")
-                  .replace("Ş", "Sz").replace("Ü", "Uz"))
+    return sorted(iller, key=ub.tr_sira)
 
 
 def kart_bilgisi(gun, iller, simdi):
     ad = "Bugün" if gun == simdi.date() else "Yarın"
     n = len(iller)
     tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
-    paragraf = (f"Valiliklerin açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi. "
-                f"Bazı illerde tatil yalnızca belirli ilçeleri kapsayabilir; kesin bilgi için valiliğinizin duyurusuna bakın.")
+    paragraf = (f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi. "
+                f"Kapsam için valiliğinizin duyurusuna bakın.")
     caption = (f"🏫❄️ {ad.upper()} {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
                "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")

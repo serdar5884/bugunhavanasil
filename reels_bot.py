@@ -109,7 +109,8 @@ def kanca(klasor):
                         soguk.append((x["min"], v["il"]))
     global KANCA_TUR, KANCA_ILLER
     KANCA_TUR, KANCA_ILLER = None, []
-    sira = lambda xs: sorted(xs, key=lambda a: a.replace("Ç", "Cz").replace("Ğ", "Gz").replace("İ", "Iz").replace("Ö", "Oz").replace("Ş", "Sz").replace("Ü", "Uz"))
+    from ulke_bot import tr_sira
+    sira = lambda xs: sorted(xs, key=tr_sira)
     import konu
     kim = {1: "Bugün", 2: "Yarın", "hs": "Hafta sonu"}.get(gun, "Bugün")
     n_kar, n_fir, n_yag = len(tipler["kar"]), len(tipler["firtina"]), len(tipler["yagmur"])

@@ -249,7 +249,8 @@ def uyari(klasor):
             try:
                 # efekt türü kaydın kendisinden (ör. KAR -> kar); yoksa başlık satırından tahmin
                 tur = p["hareket"] if "hareket" in p else tur_bul(p.get("caption", "").split("\n")[0])
-                mp4 = hareketlendir(p["gorsel"], tur)
+                # yazı panellerinde (kartın alt yarısı) kar/yağmur soluk: yazı okunur kalsın
+                mp4 = hareketlendir(p["gorsel"], tur, soluk=p.get("soluk", [(0, .4, 1, .9)]))
                 guvenli_alan(mp4)  # hikâye ve Reels tam ekranda kırpılmasın
             except Exception as e:
                 print("Hareketli kart üretilemedi:", e)
@@ -261,7 +262,7 @@ def uyari(klasor):
                     mp4 = None
             if mp4 and p.get("ek") and os.path.exists(p["ek"]):  # 2. sayfa (iller listesi): kartın ardından gelir
                 try:
-                    mp4b = hareketlendir(p["ek"], tur)
+                    mp4b = hareketlendir(p["ek"], tur, soluk=[(0, .25, 1, .9)])
                     guvenli_alan(mp4b)
                     birlesik = mp4[:-4] + "_iki.mp4"
                     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", mp4b, "-filter_complex",

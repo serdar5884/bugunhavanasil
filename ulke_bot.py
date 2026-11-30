@@ -214,7 +214,7 @@ def kart(o, yol):
 
     # iller artık 2. sayfada (il_listesi_karti); bu kartta büyük başlık + büyük açıklama
     alt = H - 250
-    f_p = font("SemiBold", 48)
+    f_p = font("SemiBold", 56)
     metin = paragraf(o)
     sat_p, s = [], ""
     for k in metin.split():
@@ -223,12 +223,12 @@ def kart(o, yol):
         else:
             sat_p.append(s); s = k
     sat_p.append(s)
-    p_h = len(sat_p) * 64
+    p_h = len(sat_p) * 72
     f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 120, W - 2 * M - 40)
     alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
-    f_ab = font("ExtraBold", 52)
+    f_ab = font("ExtraBold", 58)
     ipucu = f"{len(o['iller'])} ilin listesi sonraki sayfada »" if o.get("iller") else ""
-    f_i = font("Bold", 40)
+    f_i = font("Bold", 44)
     i_h = 70 if ipucu else 0
     y0 = alt - 30 - i_h - p_h - 30 - f_b.size - 20 - f_ab.size - 10
     d.rectangle([M, y0 + 8, M + 10, alt - 30 - i_h], fill=SARI)
@@ -239,7 +239,7 @@ def kart(o, yol):
     d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
     for s in sat_p:
-        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245)); y += 64
+        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245)); y += 72
     if ipucu:
         d.rounded_rectangle([tx - 6, y + 14, tx + d.textlength(ipucu, font=f_i) + 30, y + 74], radius=30, fill=SARI)
         d.text((tx + 12, y + 20), ipucu, font=f_i, fill=(14, 24, 46))
@@ -247,6 +247,15 @@ def kart(o, yol):
     destek_bandi(d, M, H - 150, W - M, H - 55)
     d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
     img.convert("RGB").save(yol, quality=93)
+
+
+ALFABE = "abcçdefgğhıijklmnoöprsştuüvyz"
+
+
+def tr_sira(ad):
+    """Türkçe alfabetik sıralama anahtarı (Ağrı, Aksaray'dan önce; Çorum C'den sonra)."""
+    k = ad.replace("İ", "i").replace("I", "ı").lower()
+    return [ALFABE.index(c) if c in ALFABE else 99 for c in k]
 
 
 def il_listesi_karti(o, yol):
@@ -263,14 +272,14 @@ def il_listesi_karti(o, yol):
     d.text((M, 140), alt_baslik, font=font("ExtraBold", 50), fill=SARI)
     fb = metni_sigdir(d, o["baslik"], "ExtraBold", 80, W - 2 * M)
     d.text((M, 200), o["baslik"], font=fb, fill="white")
-    iller = sorted(o["iller"], key=lambda a: a.replace("Ç", "Cz").replace("Ğ", "Gz").replace("İ", "Iz").replace("Ö", "Oz")
-                   .replace("Ş", "Sz").replace("Ü", "Uz"))  # alfabetik: kendi ilini kolay bulsun
+    iller = sorted(o["iller"], key=tr_sira)  # alfabetik: kendi ilini kolay bulsun
     n = len(iller)
-    sut = 2 if n <= 14 else 3 if n <= 36 else 4
+    sut = 2 if n <= 16 else 3 if n <= 39 else 4
     ust, alt = 330, H - 250
     satir = (n + sut - 1) // sut
-    sh = min(86, (alt - ust) / max(1, satir))
-    fs = int(min(44 if sut == 2 else 36 if sut == 3 else 28, sh * .55))
+    sh = min(130 if n <= 10 else 104, (alt - ust) / max(1, satir))
+    fs = int(min(66 if n <= 10 else 58 if sut == 2 else 44 if sut == 3 else 34, sh * .6))
+    ust += max(0, ((alt - ust) - satir * sh) / 2 - 20)  # az ilde liste dikeyde ortalı
     f = font("Bold", fs)
     gw = (W - 2 * M - (sut - 1) * 14) / sut
     for i, il in enumerate(iller):

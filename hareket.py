@@ -7,7 +7,7 @@ Hazır bir kartı (uyarı, son dakika, yurt geneli) hareketli videoya çevirir:
 Kullanım: python hareket.py kart.jpg [tur]   -> kart.mp4
 """
 import math, os, random, re, shutil, subprocess, sys, tempfile
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 KELIMELER = [  # sıra önemli: ilk eşleşen
     ("firtina", r"fırtına|firtina|hortum|gök gürültü|gok gurultu|yıldırım|şimşek|\bdolu\b"),
@@ -59,11 +59,19 @@ def _ruzgar(d, W, H, faz, rnd, adet=26):
         d.line(pts, fill=(255, 255, 255, rnd.randint(70, 130)), width=rnd.choice([2, 3]))
 
 
-def hareketlendir(jpg, tur=None, mp4=None, sure=6, fps=20):
-    """Kartı hareketli MP4'e çevirir. Döner: mp4 yolu."""
+def hareketlendir(jpg, tur=None, mp4=None, sure=6, fps=20, soluk=None):
+    """Kartı hareketli MP4'e çevirir. Döner: mp4 yolu.
+    soluk: [(x0, y0, x1, y1), ...] oran (0-1) olarak yazı panelleri: oradaki kar/yağmur %20 görünür (yazı okunur kalsın)."""
     mp4 = mp4 or jpg[:-4] + ".mp4"
     taban = Image.open(jpg).convert("RGB")
     W, H = taban.size
+    maske = None
+    if soluk:
+        maske = Image.new("L", (W, H), 255)
+        md = ImageDraw.Draw(maske)
+        for x0, y0, x1, y1 in soluk:
+            md.rectangle([x0 * W, y0 * H, x1 * W, y1 * H], fill=50)
+        maske = maske.filter(ImageFilter.GaussianBlur(25))
     sis = None
     if tur == "sis":  # yatayda periyodik sis katmanı
         rnd = random.Random(1)
@@ -95,6 +103,8 @@ def hareketlendir(jpg, tur=None, mp4=None, sure=6, fps=20):
             elif tur == "sis":
                 x = int(faz * W)
                 kat.alpha_composite(sis.crop((x, 0, x + W, H)))
+            if maske is not None:
+                kat.putalpha(ImageChops.multiply(kat.getchannel("A"), maske))
             kare.alpha_composite(kat)
             if tur == "firtina" and (0.40 <= faz < 0.44 or 0.48 <= faz < 0.50):  # şimşek çakması
                 kare.alpha_composite(Image.new("RGBA", (W, H), (235, 235, 255, 70)))
