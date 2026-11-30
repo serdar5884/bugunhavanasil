@@ -227,7 +227,7 @@ def kart(o, yol):
     f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 120, W - 2 * M - 40)
     alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
     f_ab = font("ExtraBold", 58)
-    ipucu = f"{len(o['iller'])} ilin listesi sonraki sayfada »" if o.get("iller") else ""
+    ipucu = o.get("ipucu") or (f"{len(o['iller'])} ilin listesi sonraki sayfada »" if o.get("iller") else "")
     f_i = font("Bold", 44)
     i_h = 70 if ipucu else 0
     y0 = alt - 30 - i_h - p_h - 30 - f_b.size - 20 - f_ab.size - 10
@@ -268,14 +268,15 @@ def il_listesi_karti(o, yol):
     f1, f2 = font("ExtraBold", 40), font("Bold", 26)
     d.text((M, 46), "BUGÜN", font=f1, fill=SARI)
     d.text((M + d.textlength("BUGÜN", font=f1) + 10, 58), "HAVA NASIL?", font=f2, fill="white")
-    alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
+    alt_baslik = o.get("liste_alt_baslik") or o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
     d.text((M, 140), alt_baslik, font=font("ExtraBold", 50), fill=SARI)
-    fb = metni_sigdir(d, o["baslik"], "ExtraBold", 80, W - 2 * M)
-    d.text((M, 200), o["baslik"], font=fb, fill="white")
-    iller = sorted(o["iller"], key=tr_sira)  # alfabetik: kendi ilini kolay bulsun
+    lb = o.get("liste_baslik") or o["baslik"]
+    fb = metni_sigdir(d, lb, "ExtraBold", 80, W - 2 * M)
+    d.text((M, 200), lb, font=fb, fill="white")
+    iller = list(o["liste"]) if o.get("liste") else sorted(o["iller"], key=tr_sira)  # alfabetik: kendi ilini kolay bulsun
     n = len(iller)
     sut = 2 if n <= 16 else 3 if n <= 39 else 4
-    if any("(" in x for x in iller) and n <= 9:  # ilçe adları yazılıysa tek sütun: uzun satır sığsın
+    if (any("(" in x for x in iller) and n <= 9) or (o.get("liste") and n <= 6):  # uzun satır / az ilçe: tek sütun
         sut = 1
     ust, alt = 330, H - 250
     satir = (n + sut - 1) // sut

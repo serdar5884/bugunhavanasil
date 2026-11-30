@@ -167,20 +167,29 @@ def kart_bilgisi(gun, iller, simdi):
     paragraf = (f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi"
                 + (" (bazılarında yalnızca belirli ilçelerde). " if kismi else ". ")
                 + "Kapsam için valiliğinizin duyurusuna bakın.")
-    if n == 1 and kismi and "(" in iller[0] and "bazı" not in iller[0]:  # tek il, belirli ilçeler
-        il, ilc = iller[0].split(" (")
-        ilc = ilc.rstrip(")").split(", ")
+    ekstra = {}
+    if n == 1 and kismi:  # tek il, bazı ilçeler: ilk kartta ilçe adı yok (merak), ilçeler 2. sayfada
+        il = iller[0].split(" (")[0]
+        ilc = iller[0].split(" (")[1].rstrip(")").split(", ") if "bazı" not in iller[0] else []
         ek = "'nin" if il[-1] in "aeıioöuü" else "'in"
-        paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} "
-                    f"{', '.join(ilc[:-1]) + ' ve ' + ilc[-1] if len(ilc) > 1 else ilc[0]} "
-                    f"ilçe{'lerinde' if len(ilc) > 1 else 'sinde'} eğitime ara verildi.")
+        paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} bazı ilçelerinde "
+                    f"eğitime ara verildi.")
+        ekstra = dict(baslik_ozel=f"{il.upper()}'{ek[1:].upper()} BAZI İLÇELERİNDE",
+                      ipucu=(f"Tatil olan {len(ilc)} ilçe sonraki sayfada »" if ilc else "Ayrıntılar sonraki sayfada »"),
+                      liste=sorted(ilc, key=ub.tr_sira) or [iller[0]], liste_baslik="TATİL OLAN İLÇELER", liste_alt_baslik=f"{tarih_yazi} · {il}")
+    elif kismi:
+        ekstra = dict(ipucu="İller ve ilçeler sonraki sayfada »")
     tarih_buyuk = f"{gun.day} {AYLAR[gun.month].upper().replace('I', 'I')} {GUNLER[gun.weekday()].upper()}"
     caption = (f"🏫❄️ {tarih_buyuk} ({ad.upper()}): {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
                "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")
-    return dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik="OKULLAR TATİL!",
-                alt_baslik=f"{tarih_yazi} · {n} ilde", paragraf=paragraf, caption=caption,
-                kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
+    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik="OKULLAR TATİL!",
+             alt_baslik=f"{tarih_yazi} · {n} ilde", paragraf=paragraf, caption=caption,
+             kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
+    if ekstra.pop("baslik_ozel", None):
+        o["alt_baslik"] = f"{tarih_yazi} · {iller[0].split(' (')[0]}"
+    o.update(ekstra)
+    return o
 
 
 def main():
