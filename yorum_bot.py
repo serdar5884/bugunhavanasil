@@ -48,7 +48,11 @@ HARIC = ("havaliman", "kayak", "merkezi", "baraj", "liman", "istasyon", "üniver
 GENEL_KELIME = {"pazar", "cay", "kale", "bor", "saray", "kas", "merkez", "guney", "kemer", "bahce", "hani", "tut", "cal",
                 "can", "sur", "kartal", "fatih", "selim", "selcuk", "ulas", "kiraz", "mut", "bayat", "cat", "bucak", "ulus",
                 "of", "susuz", "hacilar", "karasu", "konak", "golbasi", "aksu", "ortakoy", "yenice", "kocaali", "esenler",
-                "ova"}
+                "ova",
+                # günlük konuşmada sık geçen kelimelerle aynı ilçe adları ("ne olur", "olur mu", "hava bulanık"...):
+                # sadece ili de yazılmışsa ilçe sayılır
+                "olur", "bulanik", "kumru", "cinar", "kulp", "dicle", "arac", "dikmen", "dinar", "bozkir", "derbent",
+                "celtik", "gole", "hayrat", "ovacik", "ilica", "erenler", "yatagan", "tire"}
 EK = r"(?:'?(?:da|de|ta|te|ya|ye|a|e|in|un|ın|nin|nun|dan|den|tan|ten|li|lu|lar|ler|daki|deki|ilcesi|ilcesinde))?"
 _ILCE = {}
 
