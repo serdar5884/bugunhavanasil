@@ -187,7 +187,7 @@ def kart_bilgisi(gun, iller, simdi):
              alt_baslik=f"{tarih_yazi} · {n} ilde", paragraf=paragraf, caption=caption,
              kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
     if ekstra.pop("baslik_ozel", None):
-        o["alt_baslik"] = f"{tarih_yazi} · {iller[0].split(' (')[0]}"
+        o["alt_baslik"] = tarih_yazi  # il adı üstte yok: açıklamada ve 2. kartta
     o.update(ekstra)
     return o
 
