@@ -1,14 +1,14 @@
 {
  "2026-11-30": {
   "iller": {
-   "Kırklareli": "Google Haberler: Son dakika: Kırklareli'nde okullar 1 gün tatil edildi"
+   "Kırklareli": "Google Haberler: Son dakika: Kırklareli'nde okullar 1 gün tatil edildi",
+   "İstanbul": "Google Haberler: Kırklareli Kofçaz'da okullar tatil edildi, İstanbul'da karar yok"
   },
   "paylasilan": [
-   "Kırklareli",
-   "Eskişehir",
-   "Mersin"
+   "İstanbul",
+   "Kırklareli"
   ],
-  "son": "2026-11-30T07:36:11.071491+03:00",
-  "sayi": 1
+  "son": "2026-11-30T11:01:44.639914+03:00",
+  "sayi": 2
  }
 }
