@@ -17,10 +17,11 @@
    "Sinop": "Google Haberler: Kırklareli ve Sinop'un bazı ilçelerinde eğitime bir gün ara verildi"
   },
   "paylasilan": [
-   "Kırklareli (Kofçaz, Demirköy, Vize)"
+   "Kırklareli (Kofçaz, Demirköy, Vize)",
+   "Sinop (bazı ilçeler)"
   ],
-  "son": "2026-12-01T00:28:07.702007+03:00",
-  "sayi": 2,
+  "son": "2026-12-01T02:31:47.865574+03:00",
+  "sayi": 3,
   "kapsam": {
    "Kırklareli": {
     "tum": false,
