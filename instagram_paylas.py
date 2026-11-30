@@ -257,6 +257,18 @@ def uyari(klasor):
                 except Exception as e:
                     print("Video üretilemedi:", e)
                     mp4 = None
+            if mp4 and p.get("ek") and os.path.exists(p["ek"]):  # 2. sayfa (iller listesi): kartın ardından gelir
+                try:
+                    mp4b = hareketlendir(p["ek"], tur)
+                    guvenli_alan(mp4b)
+                    birlesik = mp4[:-4] + "_iki.mp4"
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", mp4b, "-filter_complex",
+                                    "[0:v]setsar=1[a];[1:v]setsar=1[b];[a][b]concat=n=2:v=1:a=0,format=yuv420p[v]", "-map", "[v]",
+                                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-movflags", "+faststart", birlesik],
+                                   check=True)
+                    mp4 = birlesik
+                except Exception as e:
+                    print("İl listesi sayfası eklenemedi:", e)
             caption = p["caption"]
             if mp4:  # sel, hortum, kapalı yol dahil tüm uyarı/haber videolarına müzik
                 ilk = caption.split("\n")[0]

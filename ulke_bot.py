@@ -212,25 +212,9 @@ def kart(o, yol):
     d.rounded_rectangle([W - M - rw - 36, 46, W - M, 96], radius=25, fill=(215, 30, 40))
     d.text((W - M - rw - 18, 55), rozet, font=fr, fill="white")
 
-    # iller (alt kısım, çipler) – önce yerleşimi hesapla
-    f_c = font("SemiBold", 31)
-    satirlar, x, sat = [], 0, []
-    for il in o["iller"]:
-        w = d.textlength(il, font=f_c) + 32
-        if x + w > W - 2 * M - 30:
-            satirlar.append(sat); sat, x = [], 0
-        sat.append((il, w)); x += w + 10
-    if sat:
-        satirlar.append(sat)
-    fazla = 0
-    if len(satirlar) > 3:  # büyük çipler: en fazla 3 satır, gerisi açıklamada
-        fazla = sum(len(s) for s in satirlar[3:])
-        satirlar = satirlar[:3]
-    cip_h = len(satirlar) * 58
-    alt = H - 245
-    cip_y = alt - cip_h
-    # paragraf
-    f_p = font("SemiBold", 42)
+    # iller artık 2. sayfada (il_listesi_karti); bu kartta büyük başlık + büyük açıklama
+    alt = H - 250
+    f_p = font("SemiBold", 48)
     metin = paragraf(o)
     sat_p, s = [], ""
     for k in metin.split():
@@ -239,12 +223,15 @@ def kart(o, yol):
         else:
             sat_p.append(s); s = k
     sat_p.append(s)
-    p_h = len(sat_p) * 56
-    f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 108, W - 2 * M - 40)
+    p_h = len(sat_p) * 64
+    f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 120, W - 2 * M - 40)
     alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
-    f_ab = font("ExtraBold", 46)
-    y0 = cip_y - 40 - p_h - 30 - f_b.size - 20 - f_ab.size - 10
-    d.rectangle([M, y0 + 8, M + 10, cip_y - 40], fill=SARI)
+    f_ab = font("ExtraBold", 52)
+    ipucu = f"{len(o['iller'])} ilin listesi sonraki sayfada »" if o.get("iller") else ""
+    f_i = font("Bold", 40)
+    i_h = 70 if ipucu else 0
+    y0 = alt - 30 - i_h - p_h - 30 - f_b.size - 20 - f_ab.size - 10
+    d.rectangle([M, y0 + 8, M + 10, alt - 30 - i_h], fill=SARI)
     tx = M + 34
     d.text((tx, y0), alt_baslik, font=f_ab, fill=SARI)
     y = y0 + f_ab.size + 18
@@ -252,21 +239,52 @@ def kart(o, yol):
     d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
     for s in sat_p:
-        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 240)); y += 56
-    y = cip_y
-    for sat in satirlar:
-        x = M
-        for il, w in sat:
-            d.rounded_rectangle([x, y, x + w, y + 48], radius=24, fill=(255, 255, 255, 45), outline=(255, 255, 255, 100))
-            d.text((x + 16, y + 6), il, font=f_c, fill="white")
-            x += w + 10
-        y += 58
-    if fazla:
-        d.text((M, y - 4), f"+ {fazla} il daha (tamamı açıklamada)", font=font("Medium", 30), fill=(255, 255, 255, 220))
+        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245)); y += 64
+    if ipucu:
+        d.rounded_rectangle([tx - 6, y + 14, tx + d.textlength(ipucu, font=f_i) + 30, y + 74], radius=30, fill=SARI)
+        d.text((tx + 12, y + 20), ipucu, font=f_i, fill=(14, 24, 46))
     yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
     destek_bandi(d, M, H - 150, W - M, H - 55)
     d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
     img.convert("RGB").save(yol, quality=93)
+
+
+def il_listesi_karti(o, yol):
+    """2. sayfa: haberin illerinin tamamı, büyük ve okunaklı sütunlar halinde."""
+    img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
+    img = ImageEnhance.Brightness(img).enhance(0.55)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([0, 0, W, H], fill=(8, 14, 28, 120))
+    M = 64
+    f1, f2 = font("ExtraBold", 40), font("Bold", 26)
+    d.text((M, 46), "BUGÜN", font=f1, fill=SARI)
+    d.text((M + d.textlength("BUGÜN", font=f1) + 10, 58), "HAVA NASIL?", font=f2, fill="white")
+    alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
+    d.text((M, 140), alt_baslik, font=font("ExtraBold", 50), fill=SARI)
+    fb = metni_sigdir(d, o["baslik"], "ExtraBold", 80, W - 2 * M)
+    d.text((M, 200), o["baslik"], font=fb, fill="white")
+    iller = sorted(o["iller"], key=lambda a: a.replace("Ç", "Cz").replace("Ğ", "Gz").replace("İ", "Iz").replace("Ö", "Oz")
+                   .replace("Ş", "Sz").replace("Ü", "Uz"))  # alfabetik: kendi ilini kolay bulsun
+    n = len(iller)
+    sut = 2 if n <= 14 else 3 if n <= 36 else 4
+    ust, alt = 330, H - 250
+    satir = (n + sut - 1) // sut
+    sh = min(86, (alt - ust) / max(1, satir))
+    fs = int(min(44 if sut == 2 else 36 if sut == 3 else 28, sh * .55))
+    f = font("Bold", fs)
+    gw = (W - 2 * M - (sut - 1) * 14) / sut
+    for i, il in enumerate(iller):
+        c, r = i // satir, i % satir  # sütun sütun (alfabetik okunur)
+        x, y = M + c * (gw + 14), ust + r * sh
+        d.rounded_rectangle([x, y + 4, x + gw, y + sh - 6], radius=int((sh - 10) / 2), fill=(255, 255, 255, 40),
+                            outline=(255, 255, 255, 90))
+        ff = metni_sigdir(d, il, "Bold", fs, gw - 30)
+        d.text((x + 20, y + sh / 2 - 1), il, font=ff, fill="white", anchor="lm")
+    yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
+    destek_bandi(d, M, H - 150, W - M, H - 55)
+    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
+    img.convert("RGB").save(yol, quality=93)
+    return yol
 
 
 def caption(o):
@@ -344,7 +362,14 @@ def main():
         kart(o, g)
         h = g.replace(".jpg", "_hikaye.jpg")
         dikey(g, h)
-        paylasim.append({"gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": caption(o),
+        kayit = {}
+        if o.get("iller"):  # 2. sayfa: illerin listesi (Reels'te kartın ardından gelir)
+            g2 = g.replace(".jpg", "_iller.jpg")
+            il_listesi_karti(o, g2)
+            h2 = g2.replace(".jpg", "_hikaye.jpg")
+            dikey(g2, h2)
+            kayit["ek"] = h2
+        paylasim.append({**kayit, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": caption(o),
                          "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])})
         if len(paylasim) >= 3:  # bir seferde en fazla 3 gelişme
             break

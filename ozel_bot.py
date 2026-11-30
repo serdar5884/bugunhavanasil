@@ -47,7 +47,14 @@ def kayit(o, klasor, ad):
     ub.kart(o, g)
     h = g.replace(".jpg", "_hikaye.jpg")
     ub.dikey(g, h)
-    return {"gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
+    ek = {}
+    if o.get("iller"):  # 2. sayfa: iller listesi
+        g2 = g.replace(".jpg", "_iller.jpg")
+        ub.il_listesi_karti(o, g2)
+        h2 = g2.replace(".jpg", "_hikaye.jpg")
+        ub.dikey(g2, h2)
+        ek["ek"] = h2
+    return {**ek, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
             "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])}
 
 
