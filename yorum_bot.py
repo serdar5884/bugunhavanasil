@@ -304,6 +304,33 @@ def cevap_metni(yorum, kullanici, baglam=None):
     return f"@{kullanici}\n" + "\n\n".join(satirlar) + "\n\nKaynak: MGM"
 
 
+OKUL_SORU = re.compile(r"okul|tatil|eğitim|egitim|ders(ler)? (var|yok)|kar tatili", re.I)
+
+
+def okul_notu(yorum):
+    """Okul tatili soran yoruma eklenecek not. Valilik duyurusu (okul_durum.json) varsa onu söyler; yoksa kararı
+    valiliğin verdiğini hatırlatır. Tahmin/olasılık vermez."""
+    if not OKUL_SORU.search(yorum or ""):
+        return ""
+    try:
+        durum = json.load(open("okul_durum.json", encoding="utf-8"))
+    except Exception:
+        durum = {}
+    bugun = datetime.datetime.now(TR).date()
+    yerler = [e for e, _ in hedefleri_bul(yorum)]
+    iller = {(e.split(" (")[1].rstrip(")") if " (" in e else e) for e in yerler}
+    duyuru = []
+    for gun in (bugun, bugun + datetime.timedelta(days=1)):
+        for il in iller:
+            if il in durum.get(gun.isoformat(), {}).get("iller", {}):
+                duyuru.append(f"✅ Haberlere göre {bulunma_eki(il)} {'bugün' if gun == bugun else 'yarın'} "
+                              f"({gun.day} {AYLAR[gun.month]}) okullar tatil edildi. Kapsam için valiliğin duyurusuna bakın.")
+    if duyuru:
+        return "\n\n🏫 " + "\n".join(duyuru)
+    return ("\n\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. Kuvvetli kar yağışında karar genelde "
+            "bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; açıklanınca sayfamızda da paylaşıyoruz.")
+
+
 SORU_KELIME = re.compile(r"\?|\bhava\b|\bkar\b|yağmur|yagmur|yağış|yagis|derece|soğuk|soguk|sıcak|sicak|"
                          r"var m[ıi]|olacak m[ıi]|yağacak|yagacak|\byarın\b|\byarin\b|nasıl|nasil|tahmin", re.I)
 
@@ -390,6 +417,12 @@ def main():
             except Exception as e:  # işaretlenmez: sonraki turda tekrar denenir
                 print("Tahmin alınamadı:", e)
                 continue
+            if metin and okul_notu(y.get("text", "")):  # "okullar tatil olur mu?" -> tahmine valilik notu
+                metin = metin.replace("\n\nKaynak: MGM", "") + okul_notu(y.get("text", "")) + "\n\nKaynak: MGM"
+            elif not metin and not yanit and OKUL_SORU.search(y.get("text", "")):
+                metin = (f"@{y.get('username', '')}\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. "
+                         "Karar genelde bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; "
+                         "açıklanınca sayfamızda da paylaşıyoruz.\n📍 İlini ya da ilçeni yazarsan kar tahminini hemen gönderelim!")
             if not metin and not yanit and soru_mu(y.get("text", "")):
                 metin = (f"@{y.get('username', '')}\n📍 Hangi il ya da ilçe için sormuştun? Yoruma yazman yeterli, "
                          f"MGM tahminini hemen gönderelim 🙂\n(Örnek: \"Sivas yarın\", \"Kadıköy\", \"Erzurum cumartesi\")")

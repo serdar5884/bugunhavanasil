@@ -1,0 +1,172 @@
+"""
+Kar tatili: valiliklerin "eğitime ara verildi / okullar tatil" duyurularını haber akışlarından toplar,
+kesinleşen illeri "YARIN X İLDE OKULLAR TATİL!" kartı (haber + il listesi sayfası) olarak paylaşıma hazırlar.
+
+- Sadece kesin ifadeler sayılır ("tatil edildi", "ara verildi", "okullar tatil" ...); "tatil mi?", "olacak mı",
+  "tatil değil" gibi soru/olumsuz başlıklar sayılmaz.
+- Hangi gün: metinde "yarın"/"bugün"/tarih varsa ona göre; yoksa 14:00'ten sonraki haber ertesi gün sayılır.
+- Aynı gün için: ilk kart hemen; yeni iller eklendikçe güncel kart (en fazla 3 paylaşım, en az 3 yeni il ya da 2 saat).
+  python okul_tatil.py --cikti yayin/okul [--demo]
+"""
+import argparse, datetime, json, os, re, urllib.parse
+
+from uyari_bot import PLAKA, http_get
+import ulke_bot as ub
+
+TR = datetime.timezone(datetime.timedelta(hours=3))
+DURUM = "okul_durum.json"
+AYLAR = ["", "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
+GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+
+ARAMALAR = ["okullar tatil edildi", "eğitime ara verildi kar", "okullar tatil kar valilik", "yarın okullar tatil"]
+KAYNAKLAR = [("Google Haberler", "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=tr&gl=TR&ceid=TR:tr")
+             for q in ARAMALAR] + [
+    ("AA", "https://www.aa.com.tr/tr/rss/default?cat=guncel"),
+    ("NTV", "https://www.ntv.com.tr/turkiye.rss"),
+    ("Habertürk", "https://www.haberturk.com/rss/kategori/gundem.xml"),
+]
+KESIN = re.compile(r"(okul\w*|eğitim\w*|eğitim-öğretim\w*|ders\w*)[^.?!]{0,60}?(tatil edil\w*|ara veril\w*|tatil oldu|tatil ilan|"
+                   r"yapılmayacak|iptal edil\w*)|okullar(da)? (\d+ gün )?tatil(?! mi)(?! m[ıi]\b)|kar tatili", re.I)
+SORU_OLUMSUZ = re.compile(r"\bm[iıuü]\s*\?|\bm[iıuü]\b|olacak m|var m[ıi]|tatil değil|tatil yok|edilmedi|verilmedi|"
+                          r"açıklama bekleniyor|merak ediliyor|son dakika mı", re.I)
+
+
+def il_bul(metin):
+    t = metin.replace("İ", "i").replace("I", "ı").lower()
+    bulunan = []
+    for il in PLAKA[1:]:
+        k = il.replace("İ", "i").replace("I", "ı").lower()
+        if re.search(rf"(?<![a-zçğıöşü]){re.escape(k)}(?=['’ ,.:;\-/]|da\b|de\b|ta\b|te\b|$|ın|in|un|ün|nın|nin|yı|yi)", t):
+            bulunan.append(il)
+    return bulunan
+
+
+def hedef_gun(metin, yayin):
+    """Tatilin hangi gün olduğu (date) ya da None."""
+    t = metin.lower()
+    m = re.search(r"(\d{1,2})\s+(" + "|".join(AYLAR[1:]) + r")", t)
+    if m:
+        try:
+            return datetime.date(yayin.year, AYLAR.index(m.group(2)), int(m.group(1)))
+        except ValueError:
+            pass
+    if "yarın" in t:
+        return yayin.date() + datetime.timedelta(days=1)
+    if "bugün" in t:
+        return yayin.date()
+    return yayin.date() + datetime.timedelta(days=1) if yayin.hour >= 14 else yayin.date()
+
+
+def _etiket(xml, ad):
+    m = re.search(rf"<{ad}[^>]*>(.*?)</{ad}>", xml, re.S | re.I)
+    if not m:
+        return ""
+    v = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1), flags=re.S)
+    return re.sub(r"<[^>]+>", " ", v).replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", '"').strip()
+
+
+def duyurular(simdi):
+    """{tarih: {il: kaynak}} — son 18 saatteki kesin tatil duyuruları."""
+    import email.utils
+    sonuc = {}
+    for kaynak, url in KAYNAKLAR:
+        try:
+            xml = http_get(url)
+        except Exception as e:
+            print(f"{kaynak} alınamadı: {e}")
+            continue
+        for o in re.findall(r"<item\b[^>]*>(.*?)</item>", xml, re.S | re.I):
+            baslik = _etiket(o, "title")
+            ozet = _etiket(o, "description")[:300]
+            try:
+                yayin = email.utils.parsedate_to_datetime(_etiket(o, "pubDate")).astimezone(TR)
+            except Exception:
+                continue
+            if simdi - yayin > datetime.timedelta(hours=18):
+                continue
+            metin = f"{baslik}. {ozet}"
+            if not KESIN.search(baslik) or SORU_OLUMSUZ.search(baslik):
+                continue  # başlık kesin değilse (soru, olumsuz, tahmin) sayma
+            iller = il_bul(baslik) or il_bul(ozet)
+            gun = hedef_gun(metin, yayin)
+            if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
+                continue
+            kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
+            for il in iller:
+                sonuc.setdefault(gun.isoformat(), {}).setdefault(il, f"{kaynak}: {kay[:90]}")
+    return sonuc
+
+
+def sirala(iller):
+    return sorted(iller, key=lambda a: a.replace("Ç", "Cz").replace("Ğ", "Gz").replace("İ", "Iz").replace("Ö", "Oz")
+                  .replace("Ş", "Sz").replace("Ü", "Uz"))
+
+
+def kart_bilgisi(gun, iller, simdi):
+    ad = "Bugün" if gun == simdi.date() else "Yarın"
+    n = len(iller)
+    tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
+    paragraf = (f"Valiliklerin açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi. "
+                f"Bazı illerde tatil yalnızca belirli ilçeleri kapsayabilir; kesin bilgi için valiliğinizin duyurusuna bakın.")
+    caption = (f"🏫❄️ {ad.upper()} {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
+               "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
+               "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")
+    return dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik="OKULLAR TATİL!",
+                alt_baslik=f"{ad} {n} ilde", paragraf=paragraf, caption=caption,
+                kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cikti", default="yayin/okul")
+    ap.add_argument("--demo", action="store_true")
+    a = ap.parse_args()
+    os.makedirs(a.cikti, exist_ok=True)
+    simdi = datetime.datetime.now(TR)
+    durum = json.load(open(DURUM, encoding="utf-8")) if os.path.exists(DURUM) else {}
+    if a.demo:
+        bulunan = {(simdi.date() + datetime.timedelta(days=1)).isoformat():
+                   {il: "demo" for il in ["Sivas", "Kars", "Ardahan", "Erzurum", "Ağrı", "Bayburt", "Yozgat", "Tokat"]}}
+    else:
+        bulunan = duyurular(simdi)
+    paylasim = []
+    for gun_s, iller in sorted(bulunan.items()):
+        d = durum.setdefault(gun_s, {"iller": {}, "paylasilan": [], "son": ""})
+        d["iller"].update({il: k for il, k in iller.items() if il not in d["iller"]})
+        tum = sirala(d["iller"])
+        once = set(d["paylasilan"])
+        yeni = [il for il in tum if il not in once]
+        if not yeni:
+            continue
+        gecen = (simdi - datetime.datetime.fromisoformat(d["son"])).total_seconds() / 3600 if d["son"] else 99
+        sayi = d.get("sayi", 0)
+        if sayi >= 3 or (sayi and len(yeni) < 3 and gecen < 2):
+            print(f"{gun_s}: {len(yeni)} yeni il, güncelleme bekliyor")
+            continue
+        gun = datetime.date.fromisoformat(gun_s)
+        o = kart_bilgisi(gun, tum, simdi)
+        g = os.path.join(a.cikti, f"okul_{gun:%Y%m%d}_{len(tum)}.jpg")
+        ub.kart(o, g)
+        h = g.replace(".jpg", "_hikaye.jpg")
+        ub.dikey(g, h)
+        g2 = g.replace(".jpg", "_iller.jpg")
+        ub.il_listesi_karti(o, g2)
+        h2 = g2.replace(".jpg", "_hikaye.jpg")
+        ub.dikey(g2, h2)
+        paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
+                         "hareket": "kar", "acil": True})
+        d["paylasilan"] = tum
+        d["son"] = simdi.isoformat()
+        d["sayi"] = sayi + 1
+        print(f"{gun_s}: {len(tum)} il ({len(yeni)} yeni) -> kart hazır")
+    # 3 günden eski kayıtları sil
+    for k in [k for k in durum if k < (simdi.date() - datetime.timedelta(days=3)).isoformat()]:
+        del durum[k]
+    json.dump(paylasim, open(os.path.join(a.cikti, "paylasim.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if not a.demo:
+        json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(len(paylasim), "okul tatili kartı hazır")
+
+
+if __name__ == "__main__":
+    main()

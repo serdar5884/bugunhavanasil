@@ -224,6 +224,8 @@ def uyari(klasor):
     sayac = 0
     for p in list(kuyruk):
         kirmizi = "_red" in p["gorsel"] or "KIRMIZI" in p.get("caption", "").upper()
+        if p.get("acil"):  # okul tatili gibi zamanı geçince anlamsızlaşan haberler: gece de, sınırsız paylaşılır
+            gece, kirmizi = False, True
         if gece and not kirmizi:
             print("Sessiz saat, sabaha bekliyor:", os.path.basename(p["gorsel"]))
             continue
