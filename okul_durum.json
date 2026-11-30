@@ -1,13 +1,11 @@
 {
  "2026-11-30": {
   "iller": {
-   "Kırklareli": "Google Haberler: Son dakika: Kırklareli'nde okullar 1 gün tatil edildi",
-   "Eskişehir": "Google Haberler: Kofçaz'da kar yağışı nedeniyle eğitime ara verildi",
-   "Mersin": "Google Haberler: Kırklareli Kofçaz'da Eğitime 30 Kasım'da Ara Verildi"
+   "Kırklareli": "Google Haberler: Son dakika: Kırklareli'nde okullar 1 gün tatil edildi"
   },
   "paylasilan": [
-   "Eskişehir",
    "Kırklareli",
+   "Eskişehir",
    "Mersin"
   ],
   "son": "2026-11-30T07:36:11.071491+03:00",

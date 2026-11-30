@@ -41,6 +41,22 @@ def il_bul(metin):
     return bulunan
 
 
+def ilce_il(metin):
+    """Başlıkta il yok ama ilçe varsa (ör. "Kofçaz'da eğitime ara verildi") o ilçenin ili."""
+    try:
+        ilceler = json.load(open("ilceler.json", encoding="utf-8"))
+    except Exception:
+        return []
+    t = metin.replace("İ", "i").replace("I", "ı").lower()
+    sonuc = []
+    for il, d in ilceler.items():
+        for ilce in d:
+            k = ilce.replace("İ", "i").replace("I", "ı").lower()
+            if len(k) >= 4 and k != "merkez" and re.search(rf"(?<![a-zçğıöşü]){re.escape(k)}(?=['’ ,.:;\-/]|da\b|de\b|ta\b|te\b|$)", t):
+                sonuc.append(il)
+    return sorted(set(sonuc)) if len(set(sonuc)) == 1 else []  # belirsizse (aynı ad iki ilde) sayma
+
+
 def hedef_gun(metin, yayin):
     """Tatilin hangi gün olduğu (date) ya da None."""
     t = metin.lower()
@@ -87,7 +103,9 @@ def duyurular(simdi):
             metin = f"{baslik}. {ozet}"
             if not KESIN.search(baslik) or SORU_OLUMSUZ.search(baslik):
                 continue  # başlık kesin değilse (soru, olumsuz, tahmin) sayma
-            iller = il_bul(baslik) or il_bul(ozet)
+            # il SADECE başlıktan: Google Haberler açıklaması başka haberlerin başlıklarını da içeriyor (yanlış il çıkıyordu)
+            baslik_temiz = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
+            iller = il_bul(baslik_temiz) or ilce_il(baslik_temiz)
             gun = hedef_gun(metin, yayin)
             if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
                 continue
