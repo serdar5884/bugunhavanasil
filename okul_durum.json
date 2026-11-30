@@ -22,7 +22,7 @@
   "sayi": 1,
   "kapsam": {
    "Kırklareli": {
-    "tum": false,
+    "tum": true,
     "ilceler": [
      "Kofçaz",
      "Demirköy",
