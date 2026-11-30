@@ -13,7 +13,8 @@
  },
  "2026-12-01": {
   "iller": {
-   "Kırklareli": "Google Haberler: Trakya’da kar yağışı etkili oldu! Kırklareli’de kar kalınlığı 10 santimetreye ulaştı, Kofç"
+   "Kırklareli": "Google Haberler: Trakya’da kar yağışı etkili oldu! Kırklareli’de kar kalınlığı 10 santimetreye ulaştı, Kofç",
+   "Sinop": "Google Haberler: Kırklareli ve Sinop'un bazı ilçelerinde eğitime bir gün ara verildi"
   },
   "paylasilan": [
    "Kırklareli (Kofçaz, Demirköy, Vize)"
@@ -29,6 +30,10 @@
      "Vize"
     ],
     "elle": true
+   },
+   "Sinop": {
+    "tum": false,
+    "ilceler": []
    }
   }
  }
