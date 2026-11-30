@@ -41,6 +41,32 @@ def il_bul(metin):
     return bulunan
 
 
+def ilceleri_bul(metin, il):
+    """Başlıkta geçen, o ile ait ilçe adları (ör. "Kırklareli'nin Demirköy ve Vize ilçelerinde" -> [Demirköy, Vize])."""
+    try:
+        ilceler = json.load(open("ilceler.json", encoding="utf-8")).get(il, {})
+    except Exception:
+        return []
+    t = metin.replace("İ", "i").replace("I", "ı").lower()
+    bulunan = []
+    for ilce in ilceler:
+        k = ilce.replace("İ", "i").replace("I", "ı").lower()
+        if k in ("merkez", il.replace("İ", "i").replace("I", "ı").lower()):
+            continue
+        m = re.search(rf"(?<![a-zçğıöşü]){re.escape(k)}(?=['’ ,.:;\-/]|da\b|de\b|ta\b|te\b|$|ve\b)", t)
+        if m:
+            bulunan.append((m.start(), ilce))
+    return [x for _, x in sorted(bulunan)]
+
+
+def etiket(il, kapsam):
+    """Listede görünecek ad: ilin tamamı tatilse sadece il, değilse il (ilçeler)."""
+    k = kapsam.get(il) or {"tum": True}
+    if k.get("tum"):
+        return il
+    return f"{il} ({', '.join(k['ilceler'])})" if k.get("ilceler") else f"{il} (bazı ilçeler)"
+
+
 def ilce_il(metin):
     """Başlıkta il yok ama ilçe varsa (ör. "Kofçaz'da eğitime ara verildi") o ilçenin ili."""
     try:
@@ -111,7 +137,12 @@ def duyurular(simdi):
                 continue
             kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
             for il in iller:
-                sonuc.setdefault(gun.isoformat(), {}).setdefault(il, f"{kaynak}: {kay[:90]}")
+                ilc = ilceleri_bul(baslik_temiz, il)
+                tum = not ilc and not re.search(r"ilçe", baslik_temiz, re.I)  # ilçe adı/ilçe kelimesi yoksa ilin tamamı
+                k = sonuc.setdefault(gun.isoformat(), {}).setdefault(il, {"kaynak": f"{kaynak}: {kay[:90]}", "tum": False,
+                                                                          "ilceler": []})
+                k["tum"] = k["tum"] or tum
+                k["ilceler"] += [x for x in ilc if x not in k["ilceler"]]
     return sonuc
 
 
@@ -122,9 +153,11 @@ def sirala(iller):
 def kart_bilgisi(gun, iller, simdi):
     ad = "Bugün" if gun == simdi.date() else "Yarın"
     n = len(iller)
+    kismi = any("(" in x for x in iller)
     tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
-    paragraf = (f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi. "
-                f"Kapsam için valiliğinizin duyurusuna bakın.")
+    paragraf = (f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi"
+                + (" (bazılarında yalnızca belirli ilçelerde). " if kismi else ". ")
+                + "Kapsam için valiliğinizin duyurusuna bakın.")
     caption = (f"🏫❄️ {ad.upper()} {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
                "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")
@@ -149,10 +182,17 @@ def main():
     paylasim = []
     for gun_s, iller in sorted(bulunan.items()):
         d = durum.setdefault(gun_s, {"iller": {}, "paylasilan": [], "son": ""})
-        d["iller"].update({il: k for il, k in iller.items() if il not in d["iller"]})
-        tum = sirala(d["iller"])
+        kapsam = d.setdefault("kapsam", {})
+        for il, k in iller.items():
+            if isinstance(k, str):  # demo
+                k = {"kaynak": k, "tum": True, "ilceler": []}
+            d["iller"].setdefault(il, k["kaynak"])
+            ks = kapsam.setdefault(il, {"tum": False, "ilceler": []})
+            ks["tum"] = ks["tum"] or k["tum"]
+            ks["ilceler"] += [x for x in k["ilceler"] if x not in ks["ilceler"]]
+        tum = sirala([etiket(il, kapsam) for il in d["iller"]])
         once = set(d["paylasilan"])
-        yeni = [il for il in tum if il not in once]
+        yeni = [il for il in tum if il not in once]  # yeni il ya da kapsamı değişen il (yeni ilçe)
         if not yeni:
             continue
         gecen = (simdi - datetime.datetime.fromisoformat(d["son"])).total_seconds() / 3600 if d["son"] else 99

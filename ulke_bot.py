@@ -275,6 +275,8 @@ def il_listesi_karti(o, yol):
     iller = sorted(o["iller"], key=tr_sira)  # alfabetik: kendi ilini kolay bulsun
     n = len(iller)
     sut = 2 if n <= 16 else 3 if n <= 39 else 4
+    if any("(" in x for x in iller) and n <= 9:  # ilçe adları yazılıysa tek sütun: uzun satır sığsın
+        sut = 1
     ust, alt = 330, H - 250
     satir = (n + sut - 1) // sut
     sh = min(130 if n <= 10 else 104, (alt - ust) / max(1, satir))

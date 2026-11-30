@@ -358,7 +358,11 @@ def okul_notu(yorum):
     for gun in (bugun, bugun + datetime.timedelta(days=1)):
         for il in iller:
             if il in durum.get(gun.isoformat(), {}).get("iller", {}):
-                duyuru.append(f"✅ Haberlere göre {bulunma_eki(il)} {'bugün' if gun == bugun else 'yarın'} "
+                k = durum[gun.isoformat()].get("kapsam", {}).get(il, {"tum": True})
+                yer = (bulunma_eki(il) if k.get("tum") else
+                       f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} {', '.join(k['ilceler'])} ilçe{'lerinde' if len(k['ilceler']) > 1 else 'sinde'}"
+                       if k.get("ilceler") else f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} bazı ilçelerinde")
+                duyuru.append(f"✅ Haberlere göre {yer} {'bugün' if gun == bugun else 'yarın'} "
                               f"({gun.day} {AYLAR[gun.month]}) okullar tatil edildi. Kapsam için valiliğin duyurusuna bakın.")
     if duyuru:
         return "\n\n🏫 " + "\n".join(duyuru)
