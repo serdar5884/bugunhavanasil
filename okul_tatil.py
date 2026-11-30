@@ -203,9 +203,9 @@ def main():
             if gun_s not in (simdi.date().isoformat(), (simdi.date() + datetime.timedelta(days=1)).isoformat()):
                 continue
             for il, ilc in iller.items():
-                k = bulunan.setdefault(gun_s, {}).setdefault(il, {"kaynak": "Elle doğrulandı", "tum": False, "ilceler": []})
-                k["tum"] = k["tum"] or not ilc
-                k["ilceler"] += [x for x in ilc if x not in k["ilceler"]]
+                # elle doğrulanan kapsam haberlerden çıkarılanın yerine geçer
+                bulunan.setdefault(gun_s, {})[il] = {"kaynak": "Elle doğrulandı", "tum": not ilc, "ilceler": list(ilc),
+                                                     "elle": True}
     paylasim = []
     for gun_s, iller in sorted(bulunan.items()):
         d = durum.setdefault(gun_s, {"iller": {}, "paylasilan": [], "son": ""})
@@ -214,7 +214,12 @@ def main():
             if isinstance(k, str):  # demo
                 k = {"kaynak": k, "tum": True, "ilceler": []}
             d["iller"].setdefault(il, k["kaynak"])
+            if k.get("elle"):
+                kapsam[il] = {"tum": k["tum"], "ilceler": list(k["ilceler"]), "elle": True}
+                continue
             ks = kapsam.setdefault(il, {"tum": False, "ilceler": []})
+            if ks.get("elle"):
+                continue
             ks["tum"] = ks["tum"] or k["tum"]
             ks["ilceler"] += [x for x in k["ilceler"] if x not in ks["ilceler"]]
         tum = sirala([etiket(il, kapsam) for il in d["iller"]])
