@@ -38,7 +38,7 @@
     "notlar": []
    },
    "Sinop": {
-    "tum": false,
+    "tum": true,
     "ilceler": [],
     "notlar": [],
     "linkler": [],
@@ -86,11 +86,12 @@
     "tum": true,
     "ilceler": [],
     "notlar": [
-     "tasimali"
+     "tasimali",
+     "gun:1"
     ],
     "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true
+    "tam_kaynak": true,
+    "tasimali": false
    }
   }
  },
