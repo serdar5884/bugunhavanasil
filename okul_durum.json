@@ -18,7 +18,8 @@
    "Kars": "Google Haberler: Kars'ta kar yağışı nedeniyle taşımalı eğitime ara verildi",
    "Erzurum": "Google Haberler: Erzurum'un 2 ilçesinde kar nedeniyle eğitime ara verildi",
    "Ardahan": "Google Haberler: Kars'ta kar yağışı: Taşımalı eğitime 1 gün ara verildi - Kars Selim, Ardahan Göle haberler",
-   "Gümüşhane": "Google Haberler: Gümüşhane’de Taşımalı Eğitime ve Özel Eğitim Merkezlerine Kar Tatili"
+   "Gümüşhane": "Google Haberler: Gümüşhane’de Taşımalı Eğitime ve Özel Eğitim Merkezlerine Kar Tatili",
+   "Kastamonu": "Google Haberler: Kastamonu’da kar 40 santimetreye ulaştı; bazı köy yolları kapandı, taşımalı eğitime ara ve"
   },
   "paylasilan": [
    "Kırklareli (Kofçaz, Demirköy, Vize)",
@@ -92,17 +93,29 @@
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false
+   },
+   "Kastamonu": {
+    "tum": true,
+    "ilceler": [],
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
    }
   }
  },
  "2026-12-02": {
   "iller": {
-   "Kırklareli": "Google Haberler: Kırklareli'nin iki ilçesinde kar yağışı nedeniyle yarın eğitime bir gün ara verildi"
+   "Kırklareli": "Google Haberler: Kırklareli'nin iki ilçesinde kar yağışı nedeniyle yarın eğitime bir gün ara verildi",
+   "Gümüşhane": "Google Haberler: Gümüşhane'de Kar Engeli: Eğitime Bir Gün Ara Verildi"
   },
   "paylasilan": [
+   "Gümüşhane",
    "Kırklareli (Demirköy)"
   ],
-  "son": "2026-12-01T11:01:51.732520+03:00",
+  "son": "2026-12-01T14:32:59.381315+03:00",
   "kapsam": {
    "Kırklareli": {
     "tum": false,
@@ -115,8 +128,18 @@
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false
+   },
+   "Gümüşhane": {
+    "tum": true,
+    "ilceler": [],
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
