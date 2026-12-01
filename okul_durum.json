@@ -36,14 +36,25 @@
    },
    "Sinop": {
     "tum": false,
-    "ilceler": []
+    "ilceler": [],
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
    },
    "Kars": {
     "tum": true,
-    "ilceler": [],
+    "ilceler": [
+     "Selim"
+    ],
     "notlar": [
-     "tasimali"
-    ]
+     "tasimali",
+     "izin",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
    }
   }
  }
