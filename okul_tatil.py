@@ -211,6 +211,21 @@ def sirala(iller):
     return sorted(iller, key=ub.tr_sira)
 
 
+NUFUS = ("İstanbul Ankara İzmir Bursa Antalya Konya Adana Şanlıurfa Gaziantep Kocaeli Mersin Diyarbakır Hatay Manisa Kayseri "
+         "Samsun Balıkesir Tekirdağ Aydın Van Sakarya Denizli Muğla Eskişehir Mardin Trabzon Kahramanmaraş Malatya Erzurum "
+         "Sivas Ordu Batman Afyonkarahisar Elazığ Tokat Zonguldak Kütahya Çorum Şırnak Osmaniye Çanakkale Ağrı Giresun Isparta "
+         "Aksaray Yozgat Edirne Düzce Muş Kastamonu Uşak Kırklareli Niğde Bitlis Rize Amasya Siirt Nevşehir Bolu Kırşehir "
+         "Hakkari Kars Bingöl Burdur Karaman Karabük Kırıkkale Yalova Erzincan Bilecik Sinop Iğdır Bartın Çankırı Artvin "
+         "Gümüşhane Kilis Ardahan Tunceli Bayburt").split()
+
+
+def etiketler(iller):
+    """#okullartatil #kartatili + en kalabalık (en çok aranan) en fazla 4 ilin etiketi: #İstanbulokultatil"""
+    tam = [x.split(" (")[0] for x in iller if "taşımalı" not in x] or [x.split(" (")[0] for x in iller]
+    tam = sorted(set(tam), key=lambda i: NUFUS.index(i) if i in NUFUS else 99)[:4]
+    return "#okullartatil #kartatili " + " ".join(f"#{i}okultatil" for i in tam)
+
+
 def kart_bilgisi(gun, iller, simdi):
     ad = "Bugün" if gun == simdi.date() else "Yarın"
     tas = [x for x in iller if "taşımalı" in x]
@@ -238,7 +253,7 @@ def kart_bilgisi(gun, iller, simdi):
     tarih_buyuk = f"{gun.day} {AYLAR[gun.month].upper().replace('I', 'I')} {GUNLER[gun.weekday()].upper()}"
     caption = (f"🏫❄️ {tarih_buyuk} ({ad.upper()}): {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
-               "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")
+               "Kaynak: Valilik açıklamaları (haber siteleri)\n\n" + etiketler(iller))
     baslik = "OKULLAR TATİL!" if n else "TAŞIMALI EĞİTİME ARA!"
     if not n:
         caption = caption.replace(f"{len(iller) - len(tas)} İLDE OKULLAR TATİL!", f"{len(tas)} İLDE TAŞIMALI EĞİTİME ARA!")
