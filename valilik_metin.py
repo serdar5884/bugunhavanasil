@@ -1,5 +1,5 @@
 """Valiliğin okul/eğitim kararının TAM METNİNİ bulur (resmi duyuru metni; FSEK md.31 kapsamında serbest).
-Sıra: 1) Valiliğin Instagram hesabı (business_discovery, son 24 saat), 2) haber sitelerinde tırnak içinde verilen
+Sıra: 1) Valiliğin Instagram hesabı (business_discovery, son 24 saat), 2) valiliğin .gov.tr sitesi, 3) haber sitelerinde tırnak içinde verilen
 valilik açıklaması. Bulamazsa None (kartta kendi özetimiz kalır)."""
 import datetime, html, json, os, re, urllib.parse, urllib.request
 
@@ -29,8 +29,12 @@ def instagramdan(il, simdi):
     except Exception:
         kayitli = {}
     s = slug(il)
-    adaylar = [kayitli[il]] if il in kayitli else [f"{s}valiligi", f"tc{s}valiligi", f"t.c.{s}valiligi", f"{s}_valiligi",
-                                                   f"vali{s}", f"{s}valilik"]
+    if il not in kayitli:  # valiliğin resmi sitesindeki Instagram ikonundan (taklit hesaplara karşı en güvenilir yol)
+        u = siteden_instagram(il)
+        if u:
+            kayitli[il] = u
+            json.dump(kayitli, open(HESAPLAR, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    adaylar = [kayitli[il]] if il in kayitli else [f"tc{s}valiligi", f"{s}valiligi", f"tc.{s}valiligi", f"{s}valilik"]
     for u in adaylar:
         f = f"business_discovery.username({u}){{media.limit(8){{caption,timestamp,permalink}}}}"
         url = f"https://graph.facebook.com/v21.0/{IG_ID}?fields={urllib.parse.quote(f)}&access_token={TOKEN}"
@@ -47,6 +51,45 @@ def instagramdan(il, simdi):
             if simdi - t < datetime.timedelta(hours=24) and KARAR.search(c) and re.search(r"eğitim|okul", c, re.I):
                 return {"metin": temizle(c), "kaynak": f"Instagram @{u}", "link": m.get("permalink")}
         return None
+    return None
+
+
+def site(il):
+    return f"https://www.{slug(il)}.gov.tr"
+
+
+def siteden_instagram(il):
+    try:
+        h = _get(site(il))
+    except Exception:
+        return None
+    for u in re.findall(r"instagram\.com/([A-Za-z0-9_.]+)", h):
+        if u.lower() not in ("p", "reel", "explore", "accounts", "icisleri", "tcicisleri") and "vali" in u.lower():
+            return u.rstrip(".")
+    return None
+
+
+def siteden_duyuru(il, simdi):
+    """Valiliğin resmi sitesindeki duyuru/haber: başlığında eğitim/okul geçen ilk bağlantıların metni."""
+    ana = site(il)
+    h = _get(ana)
+    for href, yazi in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h, re.S)[:400]:
+        y = html.unescape(re.sub(r"<[^>]+>", " ", yazi))
+        if not re.search(r"eğitim|okul|tatil", y, re.I):
+            continue
+        url = urllib.parse.urljoin(ana, href)
+        try:
+            s = _get(url)
+        except Exception:
+            continue
+        s = re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", s)
+        pars = [html.unescape(re.sub(r"<[^>]+>", " ", p)).strip() for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", s)]
+        pars = [re.sub(r"\s+", " ", p) for p in pars if len(p) > 30]
+        metin = "\n".join(pars)
+        if KARAR.search(metin) and len(metin) < 3000:
+            gun = f"{simdi.day:02d}"
+            if gun in metin or f"{simdi.day + 1:02d}" in metin or "yarın" in metin.lower() or "bugün" in metin.lower():
+                return {"metin": temizle(metin), "kaynak": urllib.parse.urlparse(ana).netloc.replace("www.", ""), "link": url}
     return None
 
 
@@ -80,7 +123,7 @@ def haberden(il, linkler):
 
 def bul(il, linkler, simdi=None):
     simdi = simdi or datetime.datetime.now(TR)
-    for f in (lambda: instagramdan(il, simdi), lambda: haberden(il, linkler)):
+    for f in (lambda: instagramdan(il, simdi), lambda: siteden_duyuru(il, simdi), lambda: haberden(il, linkler)):
         try:
             r = f()
         except Exception as e:
