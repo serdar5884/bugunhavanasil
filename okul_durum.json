@@ -15,7 +15,8 @@
   "iller": {
    "Kırklareli": "Google Haberler: Trakya’da kar yağışı etkili oldu! Kırklareli’de kar kalınlığı 10 santimetreye ulaştı, Kofç",
    "Sinop": "Google Haberler: Kırklareli ve Sinop'un bazı ilçelerinde eğitime bir gün ara verildi",
-   "Kars": "Google Haberler: Kars'ta kar yağışı nedeniyle taşımalı eğitime ara verildi"
+   "Kars": "Google Haberler: Kars'ta kar yağışı nedeniyle taşımalı eğitime ara verildi",
+   "Erzurum": "Google Haberler: Erzurum'un 2 ilçesinde kar nedeniyle eğitime ara verildi"
   },
   "paylasilan": [
    "Kırklareli (Kofçaz, Demirköy, Vize)",
@@ -55,7 +56,39 @@
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false
+   },
+   "Erzurum": {
+    "tum": false,
+    "ilceler": [],
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
    }
   }
+ },
+ "2026-12-02": {
+  "iller": {
+   "Kırklareli": "Google Haberler: Kırklareli'nin iki ilçesinde kar yağışı nedeniyle yarın eğitime bir gün ara verildi"
+  },
+  "paylasilan": [
+   "Kırklareli (Demirköy)"
+  ],
+  "son": "2026-12-01T11:01:51.732520+03:00",
+  "kapsam": {
+   "Kırklareli": {
+    "tum": false,
+    "ilceler": [
+     "Demirköy"
+    ],
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
+   }
+  },
+  "sayi": 1
  }
 }
