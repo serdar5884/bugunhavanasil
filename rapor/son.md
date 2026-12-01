@@ -1,6 +1,6 @@
-# Günlük istatistik – 30.11.2026 03:40
+# Günlük istatistik – 01.12.2026 11:42
 
-Son 24 saatte 11 paylaşım, toplam 0 izlenme.
+Son 24 saatte 15 paylaşım, toplam 0 izlenme.
 
 ## Ortak sayfalar (Sivas)
 
@@ -15,14 +15,18 @@ Son 24 saatte 11 paylaşım, toplam 0 izlenme.
 
 | Saat | Paylaşım | Ortak | İzlenme | Erişim | Beğeni | Yorum | Paylaşım | Kaydetme |
 |---|---|---|---|---|---|---|---|---|
-| 20:22 | [☔ Yarın 44 ilde yağmur var! Şemsiyeni unutma.](https://www.instagram.com/reel/DgVWyT_x21J/) | - | - | - | 0 | 0 | - | - |
-| 20:22 | [🌤 Yarın hava nasıl? Türkiye bölge bölge hava durumu – 3](https://www.instagram.com/p/DgVWtgWgq9d/) | - | - | - | 1 | 0 | - | - |
-| 17:03 | [❄️ Yarın 13 ilde kar yağışı bekleniyor! Senin ilin list](https://www.instagram.com/reel/DgU_6oQKugH/) | - | - | - | 1 | 0 | - | - |
-| 08:06 | [⚠️ YAĞMUR DEVAM EDİYOR!](https://www.instagram.com/reel/DgUCdkqBdLm/) | - | - | - | 0 | 0 | - | - |
-| 08:03 | [⚠️ KAR GELİYOR!](https://www.instagram.com/reel/DgUCNhJqB2b/) | - | - | - | 96 | 37 | - | - |
-| 08:02 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgUCApUsvFw/) | @sivashaberajansi | - | - | 1 | 0 | - | - |
-| 07:51 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgUAx3QN8Ku/) | @global.sivas.haber | - | - | 4 | 0 | - | - |
-| 07:40 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgT_jYnhgZI/) | @sivaskulishaberr | - | - | 1 | 0 | - | - |
-| 07:29 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgT-UQgI7mM/) | @sivasekspres | - | - | 4 | 0 | - | - |
-| 07:29 | [❄️ Bugün 6 ilde kar yağışı var! Senin ilin listede mi?](https://www.instagram.com/reel/DgT-PFBKm_e/) | - | - | - | 0 | 0 | - | - |
-| 07:27 | [🌤 Bugün hava nasıl? Türkiye bölge bölge hava durumu – 2](https://www.instagram.com/p/DgT-ImMlepu/) | - | - | - | 1 | 0 | - | - |
+| 11:04 | [🏫❄️ 2 ARALIK ÇARŞAMBA (YARIN): 1 İLDE OKULLAR TATİL!](https://www.instagram.com/reel/DgZggbDznUy/) | - | - | - | 0 | 0 | - | - |
+| 08:08 | [⚠️ YAĞMUR DEVAM EDİYOR!](https://www.instagram.com/reel/DgZMYmPNHEI/) | - | - | - | 0 | 0 | - | - |
+| 08:06 | [⚠️ KAR GELİYOR!](https://www.instagram.com/reel/DgZMHOQJjPW/) | - | - | - | 6 | 0 | - | - |
+| 08:03 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgZLt14JqTP/) | @sivashaberajansi | - | - | 2 | 0 | - | - |
+| 07:52 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgZKfpyhn5A/) | @global.sivas.haber | - | - | 2 | 0 | - | - |
+| 07:41 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgZJRbEhiaH/) | @sivaskulishaberr | - | - | 2 | 0 | - | - |
+| 07:30 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DgZH8b8Rwa1/) | @sivasekspres | - | - | 12 | 0 | - | - |
+| 07:29 | [❄️ Bugün 27 ilde kar yağışı var! Senin ilin listede mi?](https://www.instagram.com/reel/DgZH3m2olCw/) | - | - | - | 7 | 2 | - | - |
+| 07:28 | [🌤 Bugün hava nasıl? Türkiye bölge bölge hava durumu – 0](https://www.instagram.com/p/DgZHzzdGdO-/) | - | - | - | 0 | 0 | - | - |
+| 02:33 | [🏫❄️ 1 ARALIK SALI (BUGÜN): 2 İLDE OKULLAR TATİL!](https://www.instagram.com/reel/DgYl_K1T1q8/) | - | - | - | 3 | 0 | - | - |
+| 00:29 | [🏫❄️ 1 ARALIK SALI (BUGÜN): 1 İLDE OKULLAR TATİL!](https://www.instagram.com/reel/DgYX1QkIusC/) | - | - | - | 5 | 2 | - | - |
+| 20:22 | [☔ Yarın 38 ilde yağmur var! Şemsiyeni unutma.](https://www.instagram.com/reel/DgX7g68ApZ_/) | - | - | - | 12 | 0 | - | - |
+| 20:21 | [🌤 Yarın hava nasıl? Türkiye bölge bölge hava durumu – 0](https://www.instagram.com/p/DgX7eYUE6ko/) | - | - | - | 2 | 0 | - | - |
+| 17:03 | [❄️ Yarın 34 ilde kar yağışı bekleniyor! Senin ilin list](https://www.instagram.com/reel/DgXkxxssXFN/) | - | - | - | 8 | 38 | - | - |
+| 12:04 | [⚡ Hissedilen sıcaklık nedir?](https://www.instagram.com/reel/DgXChzqThcU/) | - | - | - | 0 | 0 | - | - |
