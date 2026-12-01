@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "ek": "yayin/ulke/20261203_kar_iller_hikaye.jpg",
+  "gorsel": "yayin/ulke/20261203_kar_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20261203_kar.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "⚠️ KAR GELİYOR!\n\nMGM tahminlerine göre Perşembe (3 Aralık) 35 il merkezinde kar yağışı bekleniyor. En çok etkilenecek bölgeler: İç Anadolu (13 il) ve Doğu Anadolu (11 il). En düşük sıcaklık Ardahan'da -5°C olacak.\n\n📍 35 il: Bilecik, Çanakkale, Afyonkarahisar, Kütahya, Uşak, Sivas, Aksaray, Ankara, Çankırı, Eskişehir, Karaman, Kayseri, Kırıkkale, Kırşehir, Konya, Nevşehir, Niğde, Yozgat, Bayburt, Bolu, Çorum, Gümüşhane, Kastamonu, Tokat, Ağrı, Ardahan, Bingöl, Bitlis, Erzincan, Erzurum, Hakkari, Kars, Muş, Tunceli, Van\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #kar #karyağışı #kargeliyor",
+  "hareket": "kar"
+ },
+ {
+  "ek": "yayin/ulke/20261203_yagmur_iller_hikaye.jpg",
+  "gorsel": "yayin/ulke/20261203_yagmur_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20261203_yagmur.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "⚠️ YAĞMUR DEVAM EDİYOR!\n\nMGM tahminlerine göre Perşembe (3 Aralık) 48 il merkezinde yağmur ve sağanak bekleniyor. En çok etkilenecek bölgeler: Karadeniz (12 il) ve Marmara (9 il). Şemsiyenizi yanınıza almayı unutmayın.\n\n📍 48 il: Balıkesir, Bilecik, Bursa, Çanakkale, İstanbul, Kocaeli, Sakarya, Tekirdağ, Yalova, İzmir, Manisa, Uşak, Adana, Antalya, Hatay, Kahramanmaraş, Mersin, Osmaniye, Amasya, Artvin, Bartın, Düzce, Giresun, Karabük, Ordu, Rize, Samsun, Sinop, Trabzon, Zonguldak, Bingöl, Elazığ, Erzincan, Hakkari, Iğdır, Malatya, Muş, Tunceli, Van, Adıyaman, Batman, Diyarbakır, Gaziantep, Kilis, Mardin, Siirt, Şanlıurfa, Şırnak\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #yağmur #sağanak",
+  "hareket": "yagmur"
+ }
+]
