@@ -361,19 +361,32 @@ def karar_karti(o, yol, kararlar):
     f_il, f_m = font("ExtraBold", 48), font("Bold", 38)
     olcu = ImageDraw.Draw(Image.new("RGB", (10, 10)))
 
-    def sar(metin, gen):
-        satirlar, s = [], ""
-        for k in metin.split():
-            if s and olcu.textlength(s + " " + k, font=f_m) > gen:
-                satirlar.append(s); s = k
-            else:
-                s = (s + " " + k).strip()
-        return satirlar + ([s] if s else [])
+    if max(len(m) for _, m in kararlar) > 260:  # valiliğin tam metni: daha küçük yazı
+        f_m = font("SemiBold", 32)
 
-    bloklar = [(b, sar(m, W - 2 * 64 - 40)) for b, m in kararlar]
+    def sar(metin, gen):
+        satirlar = []
+        for par in metin.split("\n"):
+            s = ""
+            for k in par.split():
+                if s and olcu.textlength(s + " " + k, font=f_m) > gen:
+                    satirlar.append(s); s = k
+                else:
+                    s = (s + " " + k).strip()
+            if s:
+                satirlar.append(s)
+        return satirlar
+
+    LH = int(f_m.size * 1.3)
+    sigan = int((alt - ust - 100) / LH)  # bir sayfaya sığan satır
+    bloklar = []
+    for b, m in kararlar:
+        sat = sar(m, W - 2 * 64 - 40)
+        for i in range(0, len(sat), sigan):  # tek başına sığmayan metin sonraki sayfada sürer
+            bloklar.append((b if i == 0 else b + " (devam)", sat[i:i + sigan]))
     sayfalar, sayfa, y = [], [], ust
     for b, sat in bloklar:
-        h = 60 + len(sat) * 50 + 40
+        h = 60 + len(sat) * LH + 40
         if sayfa and y + h > alt:
             sayfalar.append(sayfa); sayfa, y = [], ust
         sayfa.append((b, sat)); y += h
@@ -385,11 +398,11 @@ def karar_karti(o, yol, kararlar):
         img, d, M = _liste_zemin(oo, devam=si > 0)
         y = ust
         for b, sat in sf:
-            h = 60 + len(sat) * 50 + 14
+            h = 60 + len(sat) * LH + 14
             d.rounded_rectangle([M, y, W - M, y + h], radius=24, fill=(255, 255, 255, 38), outline=(255, 255, 255, 100))
             d.text((M + 20, y + 10), b, font=f_il, fill=SARI)
             for i, t in enumerate(sat):
-                d.text((M + 20, y + 66 + i * 50), t, font=f_m, fill="white")
+                d.text((M + 20, y + 66 + i * LH), t, font=f_m, fill="white")
             y += h + 26
         p = yol if si == 0 else yol.replace(".jpg", f"_{si + 1}.jpg")
         yollar.append(_liste_bitir(img, d, M, oo, p))

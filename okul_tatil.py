@@ -12,6 +12,7 @@ import argparse, datetime, json, os, re, urllib.parse
 
 from uyari_bot import PLAKA, http_get
 import ulke_bot as ub
+import valilik_metin
 
 TR = datetime.timezone(datetime.timedelta(hours=3))
 DURUM = "okul_durum.json"
@@ -65,6 +66,8 @@ def ilceleri_bul(metin, il):
 def etiket(il, kapsam):
     """Listede görünecek ad: ilin tamamı tatilse sadece il, değilse il (ilçeler)."""
     k = kapsam.get(il) or {"tum": True}
+    if k.get("tasimali"):  # okullar açık, sadece taşımalı öğrenciler tatil
+        return f"{il} (yalnızca taşımalı eğitim)"
     if k.get("tum"):
         return il
     return f"{il} ({', '.join(k['ilceler'])})" if k.get("ilceler") else f"{il} (bazı ilçeler)"
@@ -139,6 +142,7 @@ def duyurular(simdi):
             if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
                 continue
             kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
+            link = _etiket(o, "link").strip()
             bolumler = re.split(r",|;|\bama\b|\bfakat\b|\bancak\b|\bise\b|\s[-–]\s", baslik_temiz)
             for il in iller:
                 ilk = il.replace("İ", "i").replace("I", "ı").lower()
@@ -152,6 +156,14 @@ def duyurular(simdi):
                                                                           "ilceler": []})
                 k["tum"] = k["tum"] or tum
                 k["ilceler"] += [x for x in ilc if x not in k["ilceler"]]
+                if link and "news.google" not in link and link not in k.setdefault("linkler", []):
+                    k["linkler"].append(link)
+                # bu haber yalnızca taşımalı eğitimi mi durduruyor? (tüm okullar / yüz yüze eğitim geçmiyorsa)
+                bl = bolum.lower()
+                if "taşımalı" in bl and not re.search(r"tüm (eğitim|okul)|yüz yüze|okullar", bl):
+                    k["tasimali_kaynak"] = True
+                else:
+                    k["tam_kaynak"] = True
                 k.setdefault("notlar", [])
                 k["notlar"] += [n for n in karar_notlari(f"{bolum} {baslik_temiz}") if n not in k["notlar"]]
     return sonuc
@@ -186,7 +198,7 @@ def karar_metni(il, ks, tarih_yazi):
     else:
         yer = "bazı ilçelerde"
     gun = next((x[4:] for x in notlar if x.startswith("gun:")), None)
-    ne = "yalnızca taşımalı eğitime" if "tasimali" in notlar else "öğleden sonraki derslere" if "yarim" in notlar else "eğitime"
+    ne = "yalnızca taşımalı eğitime" if ks.get("tasimali") or ("tasimali" in notlar and not ks.get("tam_kaynak")) else "öğleden sonraki derslere" if "yarim" in notlar else "eğitime"
     c = f"{tarih_yazi}: {yer} {gun + ' gün ' if gun and gun != '1' else ''}{ne} ara verildi."
     if "uzaktan" in notlar:
         c += " Dersler uzaktan eğitimle sürecek."
@@ -201,14 +213,18 @@ def sirala(iller):
 
 def kart_bilgisi(gun, iller, simdi):
     ad = "Bugün" if gun == simdi.date() else "Yarın"
-    n = len(iller)
-    kismi = any("(" in x for x in iller)
+    tas = [x for x in iller if "taşımalı" in x]
+    n = len(iller) - len(tas)  # okulların gerçekten tatil olduğu il sayısı
+    kismi = any("(" in x and "taşımalı" not in x for x in iller)
     tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
-    paragraf = (f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi"
-                + (" (bazılarında yalnızca belirli ilçelerde). " if kismi else ". ")
-                + "Kapsam için valiliğinizin duyurusuna bakın.")
+    paragraf = ((f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi"
+                 + (" (bazılarında yalnızca belirli ilçelerde)" if kismi else "")
+                 + (f"; {len(tas)} ilde ise okullar açık, yalnızca taşımalı eğitime ara verildi. " if tas else ". "))
+                if n else
+                f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {len(tas)} ilde yalnızca taşımalı eğitime ara verildi; okullar açık. ")
+
     ekstra = {}
-    if n == 1 and kismi:  # tek il, bazı ilçeler: ilk kartta ilçe adı yok (merak), ilçeler 2. sayfada
+    if n == 1 and kismi and not tas:  # tek il, bazı ilçeler: ilk kartta ilçe adı yok (merak), ilçeler 2. sayfada
         il = iller[0].split(" (")[0]
         ilc = iller[0].split(" (")[1].rstrip(")").split(", ") if "bazı" not in iller[0] else []
         ek = "'nin" if il[-1] in "aeıioöuü" else "'in"
@@ -223,8 +239,11 @@ def kart_bilgisi(gun, iller, simdi):
     caption = (f"🏫❄️ {tarih_buyuk} ({ad.upper()}): {n} İLDE OKULLAR TATİL!\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
                "Kaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #kar #havadurumu #valilik")
-    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik="OKULLAR TATİL!",
-             alt_baslik=f"{tarih_yazi} · {n} ilde", paragraf=paragraf, caption=caption,
+    baslik = "OKULLAR TATİL!" if n else "TAŞIMALI EĞİTİME ARA!"
+    if not n:
+        caption = caption.replace(f"{len(iller) - len(tas)} İLDE OKULLAR TATİL!", f"{len(tas)} İLDE TAŞIMALI EĞİTİME ARA!")
+    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik=baslik,
+             alt_baslik=f"{tarih_yazi} · {n or len(tas)} ilde", paragraf=paragraf, caption=caption,
              kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
     if ekstra.pop("baslik_ozel", None):
         o["alt_baslik"] = tarih_yazi  # il adı üstte yok: açıklamada ve 2. kartta
@@ -273,6 +292,9 @@ def main():
             ks["tum"] = ks["tum"] or k["tum"]
             ks["ilceler"] += [x for x in k["ilceler"] if x not in ks["ilceler"]]
             ks["notlar"] = list(dict.fromkeys(ks.get("notlar", []) + k.get("notlar", [])))
+            ks["linkler"] = list(dict.fromkeys(ks.get("linkler", []) + k.get("linkler", [])))[:8]
+            ks["tam_kaynak"] = ks.get("tam_kaynak") or k.get("tam_kaynak", False)
+            ks["tasimali"] = not ks["tam_kaynak"] and (ks.get("tasimali") or k.get("tasimali_kaynak", False))
         tum = sirala([etiket(il, kapsam) for il in d["iller"]])
         once = set(d["paylasilan"])
         yeni = [il for il in tum if il not in once]  # yeni il ya da kapsamı değişen il (yeni ilçe)
@@ -298,12 +320,22 @@ def main():
         tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
         kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi))
                     for il in sirala(d["iller"])]
+        for il in d["iller"]:  # valiliğin kendi açıklamasının tam metni
+            ks = kapsam.setdefault(il, {"tum": True})
+            if not ks.get("tam_metin") and not a.demo:
+                r = valilik_metin.bul(il, ks.get("linkler", []), simdi)
+                if r:
+                    ks["tam_metin"] = r
+                    if "taşımalı" in r["metin"].lower() and not re.search(r"tüm (eğitim|okul)|yüz yüze", r["metin"], re.I):
+                        ks["tasimali"] = True
+        kararlar = [(f"{il} Valiliği", kapsam[il]["tam_metin"]["metin"] + f"\n(Kaynak: {kapsam[il]['tam_metin']['kaynak']})"
+                     if kapsam[il].get("tam_metin") else karar_metni(il, kapsam[il], tarih_yazi)) for il in sirala(d["iller"])]
         for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):
             hh = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, hh)
             h2.append(hh)
         o["caption"] = o["caption"].replace("\n\nListe yeni", "\n\n🏛️ Valilik kararları:\n" +
-                                            "\n".join(f"• {b}: {m.split(': ', 1)[1]}" for b, m in kararlar) + "\n\nListe yeni", 1)
+                                            "\n\n".join(f"• {b}: {m.split(': ', 1)[1] if m.startswith(tarih_yazi) else m}" for b, m in kararlar) + "\n\nListe yeni", 1)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True})
         d["paylasilan"] = tum
