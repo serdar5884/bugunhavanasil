@@ -16,7 +16,9 @@
    "Kırklareli": "Google Haberler: Trakya’da kar yağışı etkili oldu! Kırklareli’de kar kalınlığı 10 santimetreye ulaştı, Kofç",
    "Sinop": "Google Haberler: Kırklareli ve Sinop'un bazı ilçelerinde eğitime bir gün ara verildi",
    "Kars": "Google Haberler: Kars'ta kar yağışı nedeniyle taşımalı eğitime ara verildi",
-   "Erzurum": "Google Haberler: Erzurum'un 2 ilçesinde kar nedeniyle eğitime ara verildi"
+   "Erzurum": "Google Haberler: Erzurum'un 2 ilçesinde kar nedeniyle eğitime ara verildi",
+   "Ardahan": "Google Haberler: Kars'ta kar yağışı: Taşımalı eğitime 1 gün ara verildi - Kars Selim, Ardahan Göle haberler",
+   "Gümüşhane": "Google Haberler: Gümüşhane’de Taşımalı Eğitime ve Özel Eğitim Merkezlerine Kar Tatili"
   },
   "paylasilan": [
    "Kırklareli (Kofçaz, Demirköy, Vize)",
@@ -60,10 +62,35 @@
    "Erzurum": {
     "tum": false,
     "ilceler": [],
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false
+   },
+   "Ardahan": {
+    "tum": false,
+    "ilceler": [
+     "Göle"
+    ],
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false
+   },
+   "Gümüşhane": {
+    "tum": true,
+    "ilceler": [],
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true
    }
   }
  },
