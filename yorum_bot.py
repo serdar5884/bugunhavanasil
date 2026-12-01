@@ -47,7 +47,7 @@ def illeri_bul(metin):
 
 
 YAKIN_YASAK = {"adama", "adam", "kilise", "kiliste", "sirti", "sirt", "ordu", "bolu", "rize", "mus", "van", "kars", "aydin",
-               "manisa", "deniz", "batma", "hatay", "artvin", "sinop", "bolum", "bilek", "bitti", "konu", "sivri", "sirin"}
+               "manisa", "deniz", "batma", "hatay", "artvin", "sinop", "bolum", "bilek", "bitti", "konu", "sivri", "sirin", "aydinlik", "aydinlar", "aydinlatma", "tokatla", "batmadi", "batmasin", "mersinler"}
 
 
 def _mesafe(a, b):
@@ -63,7 +63,10 @@ def _mesafe(a, b):
 
 def yakin_iller(s):
     """Tam eşleşme yoksa: 5+ harfli il adlarına (ekli halleriyle) tek harf farkla benzeyen kelimeler."""
-    ekler = ["", "a", "e", "ya", "ye", "da", "de", "ta", "te", "dan", "den", "in", "un", "nin", "nun", "li", "lu", "i", "u"]
+    ekler = ["", "a", "e", "ya", "ye", "da", "de", "ta", "te", "dan", "den", "in", "un", "nin", "nun", "li", "lu", "i", "u",
+             # "Kırşehirdede", "Sivastada", "İzmirdeki", "Vandami" gibi ek/ek+de yazımları
+             "dede", "dada", "tede", "tada", "yada", "yede", "deki", "daki", "teki", "taki", "dekiler", "dakiler",
+             "dami", "demi", "dayiz", "deyiz", "dayim", "deyim", "liyim", "luyum", "liler", "lular", "ndan", "nden"]
     bulunan = []
     for k in re.findall(r"[a-z]{4,}", s):
         if k in YAKIN_YASAK:
