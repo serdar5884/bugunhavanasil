@@ -91,8 +91,10 @@ GENEL_KELIME = {"pazar", "cay", "kale", "bor", "saray", "kas", "merkez", "guney"
                 # sadece ili de yazılmışsa ilçe sayılır
                 "olur", "bulanik", "kumru", "cinar", "kulp", "dicle", "arac", "dikmen", "dinar", "bozkir", "derbent",
                 "celtik", "gole", "hayrat", "ovacik", "ilica", "erenler", "yatagan", "tire"}
-EK = r"(?:'?(?:da|de|ta|te|ya|ye|a|e|in|un|ın|nin|nun|dan|den|tan|ten|li|lu|lar|ler|daki|deki|ilcesi|ilcesinde))?"
+EK = (r"(?:'?(?:dede|dada|tede|tada|dami|demi|daki|deki|taki|teki|da|de|ta|te|ya|ye|a|e|in|un|ın|nin|nun|dan|den|tan|ten|"
+      r"li|lu|lar|ler|ilcesi|ilcesinde))?")
 _ILCE = {}
+SON_BELIRSIZ = {}  # son hedefleri_bul çağrısında il yazılmadan geçen, birden çok ilde olan ilçeler: {ilçe: [iller]}
 
 
 def ilceleri_yukle():
@@ -127,6 +129,7 @@ def hedefleri_bul(metin):
     iller = illeri_bul(metin)
     merkez = merkezleri_yukle()
     bulunan = []  # (konum, etiket, istno, il)
+    SON_BELIRSIZ.clear()
     for il, ilceler in ilceleri_yukle().items():
         for ilce, istno in ilceler.items():
             ad = sade(ilce.replace("İ", "i").replace("I", "ı"))
@@ -134,6 +137,19 @@ def hedefleri_bul(metin):
             if not m or (ad in GENEL_KELIME and il not in iller):
                 continue
             bulunan.append((m.start(), f"{ilce} ({il})", istno, il))
+    if not bulunan and not iller:  # yazım hatası toleransı: "Bahçeliever", "Kadıköyde" vb. (6+ harfli ilçeler, tek harf)
+        kelimeler = [(m.start(), m.group()) for m in re.finditer(r"[a-z]{6,}", s)]
+        for il, ilceler in ilceleri_yukle().items():
+            for ilce, istno in ilceler.items():
+                ad = sade(ilce.replace("İ", "i").replace("I", "ı"))
+                if len(ad) < 6 or " " in ad or ad in GENEL_KELIME:
+                    continue
+                for poz, k in kelimeler:
+                    if k[:2] == ad[:2] and k not in YAKIN_YASAK and any(
+                            _mesafe(k, ad + e) <= 1 for e in ("", "de", "da", "te", "ta", "e", "a", "dede", "dada", "deki", "daki")
+                            if abs(len(ad + e) - len(k)) <= 1):
+                        bulunan.append((poz, f"{ilce} ({il})", istno, il))
+                        break
     # aynı ilçe adı birden çok ilde varsa ve il yazılmışsa sadece o il
     if bulunan:
         ad_say = {}
@@ -141,8 +157,11 @@ def hedefleri_bul(metin):
             ad_say.setdefault(b[1].split(" (")[0], []).append(b)
         bulunan = []
         for adaylar in ad_say.values():
-            secili = [b for b in adaylar if b[3] in iller] or adaylar[:2]
-            bulunan += secili
+            secili = [b for b in adaylar if b[3] in iller]
+            if not secili and len(adaylar) > 1:  # aynı adlı ilçe birden çok ilde, il yazılmamış: kullanıcıya sorulur
+                SON_BELIRSIZ[adaylar[0][1].split(" (")[0]] = [b[3] for b in adaylar]
+                continue
+            bulunan += secili or adaylar
     ilce_illeri = {b[3] for b in bulunan}
     for il in iller:
         if il not in ilce_illeri and il in merkez:  # ilçesi sorulan ilin merkezini ayrıca verme
@@ -373,6 +392,16 @@ def okul_notu(yorum):
             "bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; açıklanınca sayfamızda da paylaşıyoruz.")
 
 
+def belirsiz_sorusu(kullanici):
+    """Aynı adlı ilçe birden çok ilde: hangisi olduğunu sor."""
+    satir = []
+    for ilce, iller in SON_BELIRSIZ.items():
+        satir.append(f"{ilce} adında {len(iller)} ilçe var: " + ", ".join(f"{il} {ilce}" for il in iller) + ".")
+    ilk_ilce, ilk_il = next(iter(SON_BELIRSIZ.items()))
+    return (f"@{kullanici}\n📍 " + "\n📍 ".join(satir) + f"\nHangisi için sormuştun? İliyle birlikte yazman yeterli "
+            f"(ör. \"{ilk_il[0]} {ilk_ilce}\"), tahmini hemen gönderelim 🙂")
+
+
 def okul_cevap(yorum, kullanici, caption):
     """Okul tatili haberinin altındaki yer adı yazılmış yorumlar ("Gümüşhane Kürtün"): önce tatil durumu, sonra hava."""
     yerler = hedefleri_bul(yorum)
@@ -494,6 +523,12 @@ def main():
                 kume.add(y["id"])
                 print("Zaten cevaplanmış, atlandı:", y.get("username"))
                 continue
+            metin_y = y.get("text", "")
+            bek = durum.setdefault("belirsiz_bekleyen", {}).get(y.get("username", ""))
+            if bek and illeri_bul(metin_y) and set(illeri_bul(metin_y)) & set(bek["iller"]) and not any(
+                    b[0] != bek["ilce"] for b in [(x.split(" (")[0],) for x, _ in hedefleri_bul(metin_y) if " (" in x]):
+                y = dict(y, text=f"{metin_y} {bek['ilce']}")  # "Çorum" cevabı -> "Çorum Bayat"
+                durum["belirsiz_bekleyen"].pop(y.get("username", ""), None)
             try:
                 if "OKULLAR TATİL" in (m.get("caption") or "").upper().replace("I", "I") or "OKULLAR TATIL" in sade(m.get("caption") or "").upper():
                     metin = okul_cevap(y.get("text", ""), y.get("username", ""), m.get("caption", ""))  # tatil haberi altında
@@ -510,6 +545,12 @@ def main():
                 metin = (f"@{y.get('username', '')}\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. "
                          "Karar genelde bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; "
                          "açıklanınca sayfamızda da paylaşıyoruz.\n📍 İlini ya da ilçeni yazarsan kar tahminini hemen gönderelim!")
+            if not metin:
+                hedefleri_bul(y.get("text", ""))
+                if SON_BELIRSIZ:
+                    metin = belirsiz_sorusu(y.get("username", ""))
+                    ilce, iller_b = next(iter(SON_BELIRSIZ.items()))
+                    durum.setdefault("belirsiz_bekleyen", {})[y.get("username", "")] = {"ilce": ilce, "iller": iller_b}
             if not metin and not yanit and soru_mu(y.get("text", "")):
                 metin = (f"@{y.get('username', '')}\n📍 Hangi il ya da ilçe için sormuştun? Yoruma yazman yeterli, "
                          f"MGM tahminini hemen gönderelim 🙂\n(Örnek: \"Sivas yarın\", \"Kadıköy\", \"Erzurum cumartesi\")")
