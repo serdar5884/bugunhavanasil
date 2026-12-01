@@ -169,10 +169,11 @@
     "tum": false,
     "ilceler": [
      "Doğanhisar",
-     "Derebucak"
+     "Derebucak",
+     "Seydişehir"
     ],
     "tum_acik": false,
-    "kaynak_say": 33,
+    "kaynak_say": 47,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
