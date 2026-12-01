@@ -113,19 +113,21 @@
   },
   "paylasilan": [
    "Gümüşhane",
-   "Kırklareli (Demirköy)"
+   "Kırklareli"
   ],
-  "son": "2026-12-01T14:32:59.381315+03:00",
+  "son": "2026-12-01T22:34:26.916199+03:00",
   "kapsam": {
    "Kırklareli": {
-    "tum": false,
+    "tum": true,
     "ilceler": [
      "Demirköy"
     ],
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.aa.com.tr/tr/gundem/kirklarelide-egitime-yarin-ara-verilecek/4144582"
+    ],
     "tam_kaynak": true,
     "tasimali": false
    },
@@ -140,6 +142,6 @@
     "tasimali": false
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }
