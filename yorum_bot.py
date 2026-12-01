@@ -370,6 +370,46 @@ def okul_notu(yorum):
             "bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; açıklanınca sayfamızda da paylaşıyoruz.")
 
 
+def okul_cevap(yorum, kullanici, caption):
+    """Okul tatili haberinin altındaki yer adı yazılmış yorumlar ("Gümüşhane Kürtün"): önce tatil durumu, sonra hava."""
+    yerler = hedefleri_bul(yorum)
+    if not yerler:
+        return None
+    bugun = datetime.datetime.now(TR).date()
+    m = re.search(r"(\d{1,2}) (ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)", sade(caption or ""))
+    tarih = bugun
+    if m and AY_NO.get(m.group(2)):
+        try:
+            tarih = datetime.date(bugun.year + (1 if AY_NO[m.group(2)] < bugun.month - 6 else 0), AY_NO[m.group(2)], int(m.group(1)))
+        except ValueError:
+            pass
+    try:
+        durum = json.load(open("okul_durum.json", encoding="utf-8")).get(tarih.isoformat(), {})
+    except Exception:
+        durum = {}
+    tyazi = f"{tarih.day} {AYLAR[tarih.month]}"
+    satirlar = []
+    for etk, _ in yerler:
+        il = etk.split(" (")[1].rstrip(")") if " (" in etk else etk
+        ilce = etk.split(" (")[0] if " (" in etk else None
+        k = durum.get("kapsam", {}).get(il, {"tum": True, "ilceler": []}) if il in durum.get("iller", {}) else None
+        if k is None:
+            satirlar.append(f"🏫 {tyazi} için {il} Valiliği'nden tatil kararı duyurulmadı. Açıklanırsa sayfamızda paylaşacağız.")
+        elif k.get("tum"):
+            satirlar.append(f"✅ Haberlere göre {tyazi} {bulunma_eki(il)} okullar tatil.")
+        elif ilce and ilce in k.get("ilceler", []):
+            satirlar.append(f"✅ Haberlere göre {tyazi} {bulunma_eki(ilce)} okullar tatil.")
+        elif k.get("ilceler"):
+            liste = ", ".join(k["ilceler"])
+            satirlar.append(f"🏫 {tyazi} {il} için tatil kararı sadece şu ilçelerde: {liste}."
+                            + (f" {bulunma_eki(ilce)} tatil kararı duyurulmadı." if ilce else ""))
+        else:
+            satirlar.append(f"🏫 Haberlere göre {tyazi} {il}'in bazı ilçelerinde tatil var; kapsam için valiliğin duyurusuna bakın.")
+    hava = cevap_metni(yorum, kullanici, None) or ""
+    hava = "\n".join(hava.split("\n")[1:]).strip()  # ilk satır (@kullanıcı) zaten başta
+    return f"@{kullanici}\n" + "\n".join(satirlar) + ("\n\n" + hava if hava else "")
+
+
 SORU_KELIME = re.compile(r"\?|\bhava\b|\bkar\b|yağmur|yagmur|yağış|yagis|derece|soğuk|soguk|sıcak|sicak|"
                          r"var m[ıi]|olacak m[ıi]|yağacak|yagacak|\byarın\b|\byarin\b|nasıl|nasil|tahmin", re.I)
 
@@ -452,11 +492,16 @@ def main():
                 print("Zaten cevaplanmış, atlandı:", y.get("username"))
                 continue
             try:
-                metin = cevap_metni(y.get("text", ""), y.get("username", ""), baglam)
+                if "OKULLAR TATİL" in (m.get("caption") or "").upper().replace("I", "I") or "OKULLAR TATIL" in sade(m.get("caption") or "").upper():
+                    metin = okul_cevap(y.get("text", ""), y.get("username", ""), m.get("caption", ""))  # tatil haberi altında
+                else:
+                    metin = None
+                okul_haberi = bool(metin)
+                metin = metin or cevap_metni(y.get("text", ""), y.get("username", ""), baglam)
             except Exception as e:  # işaretlenmez: sonraki turda tekrar denenir
                 print("Tahmin alınamadı:", e)
                 continue
-            if metin and okul_notu(y.get("text", "")):  # "okullar tatil olur mu?" -> tahmine valilik notu
+            if metin and not okul_haberi and okul_notu(y.get("text", "")):  # "okullar tatil olur mu?" -> tahmine valilik notu
                 metin = metin.replace("\n\nKaynak: MGM", "") + okul_notu(y.get("text", "")) + "\n\nKaynak: MGM"
             elif not metin and not yanit and OKUL_SORU.search(y.get("text", "")):
                 metin = (f"@{y.get('username', '')}\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. "
