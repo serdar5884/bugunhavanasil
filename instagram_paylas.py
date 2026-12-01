@@ -267,7 +267,7 @@ def uyari(klasor):
                 try:
                     parcalar = [mp4]
                     for e in ekler:
-                        mb = hareketlendir(e, tur, soluk=[(0, .25, 1, .9)])
+                        mb = hareketlendir(e, tur, sure=4, soluk=[(0, .25, 1, .9)])  # sonraki sayfalar 4 sn
                         guvenli_alan(mb)
                         parcalar.append(mb)
                     birlesik = mp4[:-4] + "_iki.mp4"
