@@ -258,8 +258,7 @@ def tr_sira(ad):
     return [ALFABE.index(c) if c in ALFABE else 99 for c in k]
 
 
-def il_listesi_karti(o, yol):
-    """2. sayfa: haberin illerinin tamamı, büyük ve okunaklı sütunlar halinde."""
+def _liste_zemin(o, devam=False):
     img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
     img = ImageEnhance.Brightness(img).enhance(0.55)
     d = ImageDraw.Draw(img, "RGBA")
@@ -269,21 +268,37 @@ def il_listesi_karti(o, yol):
     d.text((M, 46), "BUGÜN", font=f1, fill=SARI)
     d.text((M + d.textlength("BUGÜN", font=f1) + 10, 58), "HAVA NASIL?", font=f2, fill="white")
     alt_baslik = o.get("liste_alt_baslik") or o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
-    d.text((M, 140), alt_baslik, font=font("ExtraBold", 50), fill=SARI)
+    d.text((M, 140), alt_baslik + (" (devam)" if devam else ""), font=font("ExtraBold", 50), fill=SARI)
     lb = o.get("liste_baslik") or o["baslik"]
     fb = metni_sigdir(d, lb, "ExtraBold", 80, W - 2 * M)
     d.text((M, 200), lb, font=fb, fill="white")
+    return img, d, M
+
+
+def _liste_bitir(img, d, M, o, yol):
+    yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
+    destek_bandi(d, M, H - 150, W - M, H - 55)
+    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
+    img.convert("RGB").save(yol, quality=93)
+    return yol
+
+
+def il_listesi_karti(o, yol):
+    """2. (ve gerekirse 3., 4.) sayfa: haberin illerinin tamamı. İlçe bazlı olanlarda il adının altında ilçelerin adları
+    tek tek yazılır; sayfaya sığmazsa yeni sayfa eklenir. Döner: sayfa yollarının listesi."""
     iller = list(o["liste"]) if o.get("liste") else sorted(o["iller"], key=tr_sira)  # alfabetik: kendi ilini kolay bulsun
+    if any("(" in x for x in iller):
+        return _detayli_liste(o, yol, iller)
+    img, d, M = _liste_zemin(o)
     n = len(iller)
     sut = 2 if n <= 16 else 3 if n <= 39 else 4
-    if (any("(" in x for x in iller) and n <= 9) or (o.get("liste") and n <= 6):  # uzun satır / az ilçe: tek sütun
+    if o.get("liste") and n <= 6:  # az ilçe: tek sütun
         sut = 1
     ust, alt = 330, H - 250
     satir = (n + sut - 1) // sut
     sh = min(130 if n <= 10 else 104, (alt - ust) / max(1, satir))
     fs = int(min(66 if n <= 10 else 58 if sut == 2 else 44 if sut == 3 else 34, sh * .6))
     ust += max(0, ((alt - ust) - satir * sh) / 2 - 20)  # az ilde liste dikeyde ortalı
-    f = font("Bold", fs)
     gw = (W - 2 * M - (sut - 1) * 14) / sut
     for i, il in enumerate(iller):
         c, r = i // satir, i % satir  # sütun sütun (alfabetik okunur)
@@ -292,11 +307,52 @@ def il_listesi_karti(o, yol):
                             outline=(255, 255, 255, 90))
         ff = metni_sigdir(d, il, "Bold", fs, gw - 30)
         d.text((x + 20, y + sh / 2 - 1), il, font=ff, fill="white", anchor="lm")
-    yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
-    destek_bandi(d, M, H - 150, W - M, H - 55)
-    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
-    img.convert("RGB").save(yol, quality=93)
-    return yol
+    return [_liste_bitir(img, d, M, o, yol)]
+
+
+def _detayli_liste(o, yol, iller):
+    """İl başlığı + altında ilçe çipleri. İlin tamamı tatilse sadece il adı (yanında 'il geneli' yazmadan)."""
+    ust, alt = 330, H - 250
+    f_il, f_ic = font("ExtraBold", 50), font("Bold", 38)
+    ch, ara = 58, 12
+    bloklar = []  # (il, [ilçeler])
+    for x in iller:
+        il, ilc = (x.split(" (")[0], sorted(x.split(" (")[1].rstrip(")").split(", "), key=tr_sira)) if " (" in x else (x, [])
+        bloklar.append((il, ilc))
+    sayfalar, sayfa, y = [], [], ust
+    olcu = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    for il, ilc in bloklar:
+        satirlar, x = 1 if ilc else 0, 64
+        for c in ilc:
+            w = olcu.textlength(c, font=f_ic) + 40
+            if x + w > W - 64:
+                satirlar += 1; x = 64
+            x += w + ara
+        h = 66 + satirlar * (ch + ara) + 18
+        if sayfa and y + h > alt:
+            sayfalar.append(sayfa); sayfa, y = [], ust
+        sayfa.append((il, ilc)); y += h
+    if sayfa:
+        sayfalar.append(sayfa)
+    yollar = []
+    for si, sf in enumerate(sayfalar):
+        img, d, M = _liste_zemin(o, devam=si > 0)
+        y = ust
+        for il, ilc in sf:
+            d.text((M, y), il, font=f_il, fill=SARI if ilc else "white")
+            y += 66
+            x = M
+            for c in ilc:
+                w = d.textlength(c, font=f_ic) + 40
+                if x + w > W - M:
+                    y += ch + ara; x = M
+                d.rounded_rectangle([x, y, x + w, y + ch], radius=ch // 2, fill=(255, 255, 255, 45), outline=(255, 255, 255, 110))
+                d.text((x + 20, y + ch / 2), c, font=f_ic, fill="white", anchor="lm")
+                x += w + ara
+            y += (ch + ara if ilc else 0) + 18
+        p = yol if si == 0 else yol.replace(".jpg", f"_{si + 1}.jpg")
+        yollar.append(_liste_bitir(img, d, M, o, p))
+    return yollar
 
 
 def caption(o):
@@ -377,10 +433,12 @@ def main():
         kayit = {}
         if o.get("iller"):  # 2. sayfa: illerin listesi (Reels'te kartın ardından gelir)
             g2 = g.replace(".jpg", "_iller.jpg")
-            il_listesi_karti(o, g2)
-            h2 = g2.replace(".jpg", "_hikaye.jpg")
-            dikey(g2, h2)
-            kayit["ek"] = h2
+            ekler = []
+            for p in il_listesi_karti(o, g2):
+                h2 = p.replace(".jpg", "_hikaye.jpg")
+                dikey(p, h2)
+                ekler.append(h2)
+            kayit["ek"] = ekler
         paylasim.append({**kayit, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": caption(o),
                          "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])})
         if len(paylasim) >= 3:  # bir seferde en fazla 3 gelişme

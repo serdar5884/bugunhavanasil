@@ -248,9 +248,11 @@ def main():
         h = g.replace(".jpg", "_hikaye.jpg")
         ub.dikey(g, h)
         g2 = g.replace(".jpg", "_iller.jpg")
-        ub.il_listesi_karti(o, g2)
-        h2 = g2.replace(".jpg", "_hikaye.jpg")
-        ub.dikey(g2, h2)
+        h2 = []
+        for p in ub.il_listesi_karti(o, g2):
+            hh = p.replace(".jpg", "_hikaye.jpg")
+            ub.dikey(p, hh)
+            h2.append(hh)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True})
         d["paylasilan"] = tum

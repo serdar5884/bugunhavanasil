@@ -50,10 +50,11 @@ def kayit(o, klasor, ad):
     ek = {}
     if o.get("iller"):  # 2. sayfa: iller listesi
         g2 = g.replace(".jpg", "_iller.jpg")
-        ub.il_listesi_karti(o, g2)
-        h2 = g2.replace(".jpg", "_hikaye.jpg")
-        ub.dikey(g2, h2)
-        ek["ek"] = h2
+        ek["ek"] = []
+        for p in ub.il_listesi_karti(o, g2):
+            h2 = p.replace(".jpg", "_hikaye.jpg")
+            ub.dikey(p, h2)
+            ek["ek"].append(h2)
     return {**ek, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
             "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])}
 
