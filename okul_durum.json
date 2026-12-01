@@ -129,7 +129,8 @@
   "iller": {
    "Kırklareli": "Google Haberler: Kırklareli'nin iki ilçesinde kar yağışı nedeniyle yarın eğitime bir gün ara verildi",
    "Gümüşhane": "Google Haberler: Gümüşhane'de Kar Engeli: Eğitime Bir Gün Ara Verildi",
-   "Konya": "Google Haberler: İlk kar tatili haberi geldi! Doğanhisar’da yarın okullar tatil"
+   "Konya": "Google Haberler: İlk kar tatili haberi geldi! Doğanhisar’da yarın okullar tatil",
+   "Hakkari": "Google Haberler: Yüksekova’da kar alarmı: Eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Gümüşhane (yalnızca taşımalı eğitim)",
@@ -173,9 +174,25 @@
      "Seydişehir"
     ],
     "tum_acik": false,
-    "kaynak_say": 47,
+    "kaynak_say": 61,
     "tasimali_kaynak": false,
     "notlar": [],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Hakkari": {
+    "tum": false,
+    "ilceler": [
+     "Yüksekova"
+    ],
+    "tum_acik": false,
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
