@@ -31,7 +31,8 @@
      "Demirköy",
      "Vize"
     ],
-    "elle": true
+    "elle": true,
+    "notlar": []
    },
    "Sinop": {
     "tum": false,
@@ -39,7 +40,10 @@
    },
    "Kars": {
     "tum": true,
-    "ilceler": []
+    "ilceler": [],
+    "notlar": [
+     "tasimali"
+    ]
    }
   }
  }
