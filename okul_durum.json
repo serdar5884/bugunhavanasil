@@ -168,10 +168,11 @@
    "Konya": {
     "tum": false,
     "ilceler": [
-     "Doğanhisar"
+     "Doğanhisar",
+     "Derebucak"
     ],
     "tum_acik": false,
-    "kaynak_say": 7,
+    "kaynak_say": 13,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
