@@ -355,6 +355,47 @@ def _detayli_liste(o, yol, iller):
     return yollar
 
 
+def karar_karti(o, yol, kararlar):
+    """Son sayfa(lar): VALİLİK KARARLARI — her il için il adı + karar özeti. Sığmazsa yeni sayfa. Döner: yollar."""
+    ust, alt = 330, H - 250
+    f_il, f_m = font("ExtraBold", 48), font("Bold", 38)
+    olcu = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+
+    def sar(metin, gen):
+        satirlar, s = [], ""
+        for k in metin.split():
+            if s and olcu.textlength(s + " " + k, font=f_m) > gen:
+                satirlar.append(s); s = k
+            else:
+                s = (s + " " + k).strip()
+        return satirlar + ([s] if s else [])
+
+    bloklar = [(b, sar(m, W - 2 * 64 - 40)) for b, m in kararlar]
+    sayfalar, sayfa, y = [], [], ust
+    for b, sat in bloklar:
+        h = 60 + len(sat) * 50 + 40
+        if sayfa and y + h > alt:
+            sayfalar.append(sayfa); sayfa, y = [], ust
+        sayfa.append((b, sat)); y += h
+    if sayfa:
+        sayfalar.append(sayfa)
+    oo = dict(o, liste_baslik="VALİLİK KARARLARI")
+    yollar = []
+    for si, sf in enumerate(sayfalar):
+        img, d, M = _liste_zemin(oo, devam=si > 0)
+        y = ust
+        for b, sat in sf:
+            h = 60 + len(sat) * 50 + 14
+            d.rounded_rectangle([M, y, W - M, y + h], radius=24, fill=(255, 255, 255, 38), outline=(255, 255, 255, 100))
+            d.text((M + 20, y + 10), b, font=f_il, fill=SARI)
+            for i, t in enumerate(sat):
+                d.text((M + 20, y + 66 + i * 50), t, font=f_m, fill="white")
+            y += h + 26
+        p = yol if si == 0 else yol.replace(".jpg", f"_{si + 1}.jpg")
+        yollar.append(_liste_bitir(img, d, M, oo, p))
+    return yollar
+
+
 def caption(o):
     if o.get("caption"):
         return o["caption"]

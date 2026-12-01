@@ -152,7 +152,47 @@ def duyurular(simdi):
                                                                           "ilceler": []})
                 k["tum"] = k["tum"] or tum
                 k["ilceler"] += [x for x in ilc if x not in k["ilceler"]]
+                k.setdefault("notlar", [])
+                k["notlar"] += [n for n in karar_notlari(f"{bolum} {baslik_temiz}") if n not in k["notlar"]]
     return sonuc
+
+
+def karar_notlari(metin):
+    """Başlıktan kararın türü: taşımalı, yarım gün, süre, uzaktan eğitim, idari izin."""
+    m = metin.replace("İ", "i").replace("I", "ı").lower()
+    n = []
+    if "taşımalı" in m:
+        n.append("tasimali")
+    if re.search(r"yarım gün|öğleden sonra", m):
+        n.append("yarim")
+    g = re.search(r"\b(\d|bir|iki|üç)\s*gün", m)
+    if g:
+        n.append("gun:" + {"bir": "1", "iki": "2", "üç": "3"}.get(g.group(1), g.group(1)))
+    if "uzaktan" in m:
+        n.append("uzaktan")
+    if "idari izin" in m:
+        n.append("izin")
+    return n
+
+
+def karar_metni(il, ks, tarih_yazi):
+    """Valilik kararının kendi cümlemizle özeti (haber metni kopyalanmaz)."""
+    notlar = ks.get("notlar", [])
+    ilc = sorted(ks.get("ilceler", []), key=ub.tr_sira)
+    if ilc and not ks.get("tum"):
+        yer = (", ".join(ilc[:-1]) + " ve " + ilc[-1] if len(ilc) > 1 else ilc[0]) + (" ilçelerinde" if len(ilc) > 1 else " ilçesinde")
+    elif ks.get("tum") or ks.get("elle"):
+        yer = "il genelinde"
+    else:
+        yer = "bazı ilçelerde"
+    gun = next((x[4:] for x in notlar if x.startswith("gun:")), None)
+    ne = "yalnızca taşımalı eğitime" if "tasimali" in notlar else "öğleden sonraki derslere" if "yarim" in notlar else "eğitime"
+    c = f"{tarih_yazi}: {yer} {gun + ' gün ' if gun and gun != '1' else ''}{ne} ara verildi."
+    if "uzaktan" in notlar:
+        c += " Dersler uzaktan eğitimle sürecek."
+    if "izin" in notlar:
+        c += " Kamu personeli için idari izin kararı da açıklandı."
+    return c
 
 
 def sirala(iller):
@@ -224,13 +264,15 @@ def main():
                 k = {"kaynak": k, "tum": True, "ilceler": []}
             d["iller"].setdefault(il, k["kaynak"])
             if k.get("elle"):
-                kapsam[il] = {"tum": k["tum"], "ilceler": list(k["ilceler"]), "elle": True}
+                kapsam[il] = {"tum": k["tum"], "ilceler": list(k["ilceler"]), "elle": True,
+                              "notlar": kapsam.get(il, {}).get("notlar", [])}
                 continue
             ks = kapsam.setdefault(il, {"tum": False, "ilceler": []})
             if ks.get("elle"):
                 continue
             ks["tum"] = ks["tum"] or k["tum"]
             ks["ilceler"] += [x for x in k["ilceler"] if x not in ks["ilceler"]]
+            ks["notlar"] = list(dict.fromkeys(ks.get("notlar", []) + k.get("notlar", [])))
         tum = sirala([etiket(il, kapsam) for il in d["iller"]])
         once = set(d["paylasilan"])
         yeni = [il for il in tum if il not in once]  # yeni il ya da kapsamı değişen il (yeni ilçe)
@@ -253,6 +295,15 @@ def main():
             hh = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, hh)
             h2.append(hh)
+        tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
+        kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi))
+                    for il in sirala(d["iller"])]
+        for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):
+            hh = p.replace(".jpg", "_hikaye.jpg")
+            ub.dikey(p, hh)
+            h2.append(hh)
+        o["caption"] = o["caption"].replace("\n\nListe yeni", "\n\n🏛️ Valilik kararları:\n" +
+                                            "\n".join(f"• {b}: {m.split(': ', 1)[1]}" for b, m in kararlar) + "\n\nListe yeni", 1)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True})
         d["paylasilan"] = tum
