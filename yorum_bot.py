@@ -316,14 +316,14 @@ def cevap_metni(yorum, kullanici, baglam=None):
                 bloklar.append(f"📍 {il} – {len(gunler)} günlük\n" + "\n".join(satirlar))
         if not bloklar:
             return None
-        return f"@{kullanici}\n" + "\n\n".join(bloklar) + "\n\nKaynak: MGM"
+        return f"@{kullanici}\n" + "\n\n".join(bloklar) + "\n\nKaynak: Meteoroloji Genel Müdürlüğü"
     gun_ad = istenen_gun(s, bugun, {sade(e.split(" (")[0]) for e, _ in iller})
     if "hafta sonu" in s or "haftasonu" in s:
         gun_ad = None
     if gun_ad:
         gunler = [gun_ad]
         if (gun_ad[0] - bugun).days > 4:
-            return (f"@{kullanici}\n📅 {gun_ad[1]} ({gun_ad[0].day} {AYLAR[gun_ad[0].month]}) için MGM tahmini henüz yayınlanmadı. "
+            return (f"@{kullanici}\n📅 {gun_ad[1]} ({gun_ad[0].day} {AYLAR[gun_ad[0].month]}) için Meteoroloji Genel Müdürlüğü tahmini henüz yayınlanmadı. "
                     f"Tahminler en fazla 5 gün sonrası için veriliyor, birkaç gün sonra tekrar sorabilirsin 🙂")
     elif "yarin" in s:
         gunler = [(bugun + datetime.timedelta(days=1), "yarın")]
@@ -358,7 +358,7 @@ def cevap_metni(yorum, kullanici, baglam=None):
             satirlar.append(f"📍 {il}\n" + "\n".join(parcalar))
     if not satirlar:
         return None
-    return f"@{kullanici}\n" + "\n\n".join(satirlar) + "\n\nKaynak: MGM"
+    return f"@{kullanici}\n" + "\n\n".join(satirlar) + "\n\nKaynak: Meteoroloji Genel Müdürlüğü"
 
 
 OKUL_SORU = re.compile(r"okul|tatil|eğitim|egitim|ders(ler)? (var|yok)|kar tatili", re.I)
@@ -540,7 +540,7 @@ def main():
                 print("Tahmin alınamadı:", e)
                 continue
             if metin and not okul_haberi and okul_notu(y.get("text", "")):  # "okullar tatil olur mu?" -> tahmine valilik notu
-                metin = metin.replace("\n\nKaynak: MGM", "") + okul_notu(y.get("text", "")) + "\n\nKaynak: MGM"
+                metin = metin.replace("\n\nKaynak: Meteoroloji Genel Müdürlüğü", "") + okul_notu(y.get("text", "")) + "\n\nKaynak: Meteoroloji Genel Müdürlüğü"
             elif not metin and not yanit and OKUL_SORU.search(y.get("text", "")):
                 metin = (f"@{y.get('username', '')}\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. "
                          "Karar genelde bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; "
@@ -553,7 +553,7 @@ def main():
                     durum.setdefault("belirsiz_bekleyen", {})[y.get("username", "")] = {"ilce": ilce, "iller": iller_b}
             if not metin and not yanit and soru_mu(y.get("text", "")):
                 metin = (f"@{y.get('username', '')}\n📍 Hangi il ya da ilçe için sormuştun? Yoruma yazman yeterli, "
-                         f"MGM tahminini hemen gönderelim 🙂\n(Örnek: \"Sivas yarın\", \"Kadıköy\", \"Erzurum cumartesi\")")
+                         f"Meteoroloji Genel Müdürlüğü tahminini hemen gönderelim 🙂\n(Örnek: \"Sivas yarın\", \"Kadıköy\", \"Erzurum cumartesi\")")
             if not metin:
                 kume.add(y["id"])
                 if yanit:
