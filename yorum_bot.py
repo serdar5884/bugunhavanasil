@@ -9,6 +9,7 @@ Bir yoruma bir kez cevap verilir; il adı geçmeyen yorumlar atlanır.
 Kullanım: python yorum_bot.py           (IG_TOKEN, IG_USER_ID gerekli)
           python yorum_bot.py --dene "sivas yarın nasıl"   (cevap metnini test eder, paylaşmaz)
 """
+import random
 import argparse, datetime, json, os, re, sys
 from hava_bot import BOLGELER, HADISE, mgm_get, merkezleri_yukle
 import instagram_paylas as ig
@@ -384,12 +385,15 @@ def okul_notu(yorum):
                 yer = (bulunma_eki(il) if k.get("tum") else
                        f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} {', '.join(k['ilceler'])} ilçe{'lerinde' if len(k['ilceler']) > 1 else 'sinde'}"
                        if k.get("ilceler") else f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} bazı ilçelerinde")
-                duyuru.append(f"✅ Haberlere göre {yer} {'bugün' if gun == bugun else 'yarın'} "
-                              f"({gun.day} {AYLAR[gun.month]}) okullar tatil edildi. Kapsam için valiliğin duyurusuna bakın.")
+                duyuru.append(f"🎉 Müjde! {yer} {'bugün' if gun == bugun else 'yarın'} "
+                              f"({gun.day} {AYLAR[gun.month]}) okullar tatil. Sıcak kal, dikkatli ol ❄️")
     if duyuru:
-        return "\n\n🏫 " + "\n".join(duyuru)
-    return ("\n\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. Kuvvetli kar yağışında karar genelde "
-            "bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; açıklanınca sayfamızda da paylaşıyoruz.")
+        return "\n\n" + "\n".join(duyuru)
+    return "\n\n" + random.choice([
+        "😔 Maalesef henüz beklediğin tatil kararı çıkmadı. Kararı valilik verir; genelde bir akşam önce açıklanır. "
+        "Gelirse ilk biz paylaşacağız, takipte kal! 🙏",
+        "🤞 Şimdilik bir tatil kararı yok. Valilik açıklama yaparsa anında sayfamızda olur, bildirimleri açık tut 🔔",
+        "😕 Tatil kararı henüz açıklanmadı. Kar yağışında karar çoğunlukla akşam saatlerinde gelir; çıkarsa hemen paylaşırız!"])
 
 
 def belirsiz_sorusu(kullanici):
@@ -425,18 +429,25 @@ def okul_cevap(yorum, kullanici, caption):
         il = etk.split(" (")[1].rstrip(")") if " (" in etk else etk
         ilce = etk.split(" (")[0] if " (" in etk else None
         k = durum.get("kapsam", {}).get(il, {"tum": True, "ilceler": []}) if il in durum.get("iller", {}) else None
+        yer = ilce or il
         if k is None:
-            satirlar.append(f"🏫 {tyazi} için {il} Valiliği'nden tatil kararı duyurulmadı. Açıklanırsa sayfamızda paylaşacağız.")
+            satirlar.append(random.choice([
+                f"😔 Maalesef, {yer} için beklediğin {tyazi} tatil kararı henüz çıkmadı. Valilikten bir açıklama gelirse ilk biz paylaşacağız, takipte kal! 🙏",
+                f"😕 Henüz {yer} için {tyazi} tatil kararı açıklanmadı. Karar gelirse hemen sayfamızda olur, bildirimleri açık tut 🔔",
+                f"🤞 Şimdilik {yer} için {tyazi} tatil haberi yok. Valilik bir karar verirse anında paylaşacağız!"]))
+        elif k.get("tasimali"):
+            satirlar.append(f"🚌 {tyazi} {bulunma_eki(il)} okullar açık; sadece taşımalı eğitime ara verildi. "
+                            f"Servisle okula gidiyorsan senin için tatil 🙂")
         elif k.get("tum"):
-            satirlar.append(f"✅ Haberlere göre {tyazi} {bulunma_eki(il)} okullar tatil.")
+            satirlar.append(f"🎉 Müjde! {tyazi} {bulunma_eki(il)} okullar tatil. Sıcak kal, dikkatli ol ❄️")
         elif ilce and ilce in k.get("ilceler", []):
-            satirlar.append(f"✅ Haberlere göre {tyazi} {bulunma_eki(ilce)} okullar tatil.")
+            satirlar.append(f"🎉 Müjde! {tyazi} {bulunma_eki(ilce)} okullar tatil. Sıcak kal, dikkatli ol ❄️")
         elif k.get("ilceler"):
             liste = ", ".join(k["ilceler"])
-            satirlar.append(f"🏫 {tyazi} {il} için tatil kararı sadece şu ilçelerde: {liste}."
-                            + (f" {bulunma_eki(ilce)} tatil kararı duyurulmadı." if ilce else ""))
+            satirlar.append((f"😔 Maalesef {bulunma_eki(ilce)} tatil kararı çıkmadı. " if ilce else "") +
+                            f"🏫 {tyazi} {il} için tatil sadece şu ilçelerde: {liste}.")
         else:
-            satirlar.append(f"🏫 Haberlere göre {tyazi} {il}'in bazı ilçelerinde tatil var; kapsam için valiliğin duyurusuna bakın.")
+            satirlar.append(f"🏫 {tyazi} {il}'in bazı ilçelerinde tatil var; kendi ilçen için valiliğin duyurusuna bakmanı öneririz.")
     hava = cevap_metni(yorum, kullanici, None) or ""
     hava = "\n".join(hava.split("\n")[1:]).strip()  # ilk satır (@kullanıcı) zaten başta
     return f"@{kullanici}\n" + "\n".join(satirlar) + ("\n\n" + hava if hava else "")
