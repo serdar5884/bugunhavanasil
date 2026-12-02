@@ -366,7 +366,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -404,7 +404,7 @@
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 9,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -412,7 +412,8 @@
     "tasimali": false,
     "kesin": true,
     "siteler": [
-     "Canlı Gaste"
+     "Canlı Gaste",
+     "Haberler"
     ]
    },
    "Iğdır": {
