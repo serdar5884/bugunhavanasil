@@ -273,6 +273,13 @@ def etiketler(iller):
     return "#okullartatil #kartatili " + " ".join(f"#{i}okultatil" for i in tam)
 
 
+def tamlayan(il):
+    """Konya'nın, Kırklareli'nin, Sivas'ın, Ordu'nun, Tokat'ın, Muş'un, Gümüşhane'nin"""
+    son = next(c for c in reversed(il.lower()) if c in "aeıioöuü")
+    u = {"a": "ı", "ı": "ı", "e": "i", "i": "i", "o": "u", "u": "u", "ö": "ü", "ü": "ü"}[son]
+    return ("'n" if il[-1].lower() in "aeıioöuü" else "'") + u + "n"
+
+
 def ilk5(etiket_):
     """'Konya (A, B, C, D, E, F, G)' -> 'A, B, C, D, E ve 2 ilçesinde daha' / 'A ve B ilçelerinde'."""
     ilc = etiket_.split(" (")[1].rstrip(")").split(", ")
@@ -299,7 +306,7 @@ def kart_bilgisi(gun, iller, simdi):
         parca = []
         for x in iller:
             il = x.split(" (")[0]
-            ek = "'nin" if il[-1] in "aeıioöuü" else "'in"
+            ek = tamlayan(il)
             if "taşımalı" in x:
                 parca.append(f"{il}'{'de' if il[-1] not in 'çfhkpsşt' else 'te'} okullar açık, yalnızca taşımalı eğitime ara verildi")
             elif "(" in x and "bazı" not in x:
@@ -314,7 +321,7 @@ def kart_bilgisi(gun, iller, simdi):
     if n == 1 and kismi and not tas:  # tek il, bazı ilçeler: ilk kartta ilçe adı yok (merak), ilçeler 2. sayfada
         il = iller[0].split(" (")[0]
         ilc = iller[0].split(" (")[1].rstrip(")").split(", ") if "bazı" not in iller[0] else []
-        ek = "'nin" if il[-1] in "aeıioöuü" else "'in"
+        ek = tamlayan(il)
         paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} "
                     + (f"{ilk5(iller[0])} eğitime ara verildi." if ilc else "bazı ilçelerinde eğitime ara verildi."))
         ekstra = dict(baslik_ozel=f"{il.upper()}'{ek[1:].upper()} BAZI İLÇELERİNDE",
