@@ -265,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 45,
+    "kaynak_say": 48,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -397,13 +397,16 @@
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 1,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "siteler": [
+     "Canlı Gaste"
+    ]
    }
   },
   "sayi": 3
