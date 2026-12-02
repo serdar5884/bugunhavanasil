@@ -34,5 +34,15 @@
  "Ardahan": "ardahanvaliligi",
  "Hakkari": "valialicelik",
  "Adıyaman": "adiyamanvalilik",
- "Şanlıurfa": "sanliurfavaliligi"
+ "Şanlıurfa": "sanliurfavaliligi",
+ "Kocaeli": "kocaelivaliligi",
+ "Adana": "adanavaliligi",
+ "Osmaniye": "t.c.osmaniye_valiligi",
+ "Kayseri": "kayseri_valiligi",
+ "Bartın": "tcbartinvalilik",
+ "Ordu": "t.c.orduvaliligi",
+ "Trabzon": "TC.TrabzonValilik",
+ "Erzurum": "tcerzurumvaliligi",
+ "Van": "tcvanvaliligi",
+ "Siirt": "tcsiirtvaliligi"
 }
