@@ -132,7 +132,9 @@
    "Konya": "Google Haberler: İlk kar tatili haberi geldi! Doğanhisar’da yarın okullar tatil",
    "Hakkari": "Google Haberler: Yüksekova’da kar alarmı: Eğitime 1 gün ara verildi",
    "Tekirdağ": "Google Haberler: Çerkezköy'de okullar tatil edildi",
-   "Ordu": "Google Haberler: Ordu Gölköy'de kar yağışı nedeniyle eğitime 1 gün ara verildi"
+   "Ordu": "Google Haberler: Ordu Gölköy'de kar yağışı nedeniyle eğitime 1 gün ara verildi",
+   "Iğdır": "Google Haberler: 2 Aralık kar tatili: Okulların tatil edildiği il ve ilçeler",
+   "Isparta": "Google Haberler: Yenişarbademli'de kar nedeniyle eğitime 1 gün ara verildi! Isparta Yenişarbademli haberler"
   },
   "paylasilan": [
    "Gümüşhane (yalnızca taşımalı eğitim)",
@@ -176,7 +178,7 @@
      "Seydişehir"
     ],
     "tum_acik": false,
-    "kaynak_say": 369,
+    "kaynak_say": 394,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -190,7 +192,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 66,
+    "kaynak_say": 72,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -207,7 +209,7 @@
      "Kapaklı"
     ],
     "tum_acik": false,
-    "kaynak_say": 37,
+    "kaynak_say": 45,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -223,7 +225,37 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 14,
+    "kaynak_say": 16,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Iğdır": {
+    "tum": false,
+    "ilceler": [
+     "Aralık"
+    ],
+    "tum_acik": false,
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Isparta": {
+    "tum": false,
+    "ilceler": [
+     "Yenişarbademli"
+    ],
+    "tum_acik": false,
+    "kaynak_say": 1,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
