@@ -265,14 +265,18 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 42,
+    "kaynak_say": 45,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
-    "ilce_sayi": 0
+    "ilce_sayi": 0,
+    "siteler": [
+     "Anadolu'da Manşet",
+     "Bold Medya"
+    ]
    },
    "Isparta": {
     "tum": false,

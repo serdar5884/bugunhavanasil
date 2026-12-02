@@ -11,5 +11,17 @@
  "Bursa": "tcbursavaliligi",
  "Antalya": "tcantalyavaliligi",
  "Kırklareli": "kirklarelivaliligi",
- "Gümüşhane": "gumushane.valiligi"
+ "Gümüşhane": "gumushane.valiligi",
+ "Afyonkarahisar": "afyonkarahisarvaliligi",
+ "Uşak": "valiserdarkartal",
+ "Aksaray": "tcaksarayvaliligi",
+ "Kırıkkale": "kirikkalevaliligi",
+ "Nevşehir": "tcnevsehirvalilik",
+ "Çorum": "corumvaliligi",
+ "Rize": "rizevali",
+ "Zonguldak": "zonguldak_valiligi",
+ "Erzincan": "erzincanvaliligi",
+ "Malatya": "vali_seddar_yavuz_",
+ "Diyarbakır": "dbakirvalilik",
+ "Şırnak": "sirnakvaliligi"
 }
