@@ -176,10 +176,25 @@
     "ilceler": [
      "Doğanhisar",
      "Derebucak",
-     "Seydişehir"
+     "Seydişehir",
+     "Selçuklu",
+     "Meram",
+     "Karatay",
+     "Beyşehir",
+     "Ilgın",
+     "Cihanbeyli",
+     "Altınekin",
+     "Ahırlı",
+     "Bozkır",
+     "Derbent",
+     "Akören",
+     "Kulu",
+     "Kadınhanı",
+     "Hüyük",
+     "Yalıhüyük"
     ],
     "tum_acik": false,
-    "kaynak_say": 620,
+    "kaynak_say": 633,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -194,7 +209,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 128,
+    "kaynak_say": 132,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -209,10 +224,14 @@
     "tum": false,
     "ilceler": [
      "Çerkezköy",
-     "Kapaklı"
+     "Kapaklı",
+     "Çorlu",
+     "Ergene",
+     "Saray",
+     "Muratlı"
     ],
     "tum_acik": false,
-    "kaynak_say": 106,
+    "kaynak_say": 109,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -229,7 +248,7 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 38,
+    "kaynak_say": 40,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -246,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 17,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -261,7 +280,7 @@
      "Yenişarbademli"
     ],
     "tum_acik": false,
-    "kaynak_say": 12,
+    "kaynak_say": 13,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
