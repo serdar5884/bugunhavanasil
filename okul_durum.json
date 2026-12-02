@@ -178,7 +178,7 @@
      "Seydişehir"
     ],
     "tum_acik": false,
-    "kaynak_say": 558,
+    "kaynak_say": 581,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -192,7 +192,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 110,
+    "kaynak_say": 115,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -209,7 +209,7 @@
      "Kapaklı"
     ],
     "tum_acik": false,
-    "kaynak_say": 90,
+    "kaynak_say": 96,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -225,7 +225,7 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 30,
+    "kaynak_say": 32,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -241,7 +241,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -255,7 +255,7 @@
      "Yenişarbademli"
     ],
     "tum_acik": false,
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -267,5 +267,26 @@
    }
   },
   "sayi": 3
+ },
+ "2026-12-03": {
+  "iller": {
+   "Konya": "Google Haberler: Konya'da mevsimin ilk karı yağdı; 20 ilçede okullar tatil edildi (2)"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Konya": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   }
+  }
  }
 }
