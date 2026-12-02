@@ -63,6 +63,43 @@ def ilceleri_bul(metin, il):
     return [x for _, x in sorted(bulunan)]
 
 
+def ilceler_haberden(il, gun, simdi):
+    """Başlıkta ilçe adı yoksa ("Konya'da 20 ilçede okullar tatil"): Bing Haberler'deki haberlerin metninden,
+    hedef günün tarihini ya da yarın/bugün içeren ve karar bildiren paragraflardaki ilçe adları."""
+    import html as _h
+    gun_y = f"{gun.day} {AYLAR[gun.month]}"
+    zaman = "yarın" if gun > simdi.date() else "bugün"
+    q = urllib.parse.quote(f"{il} ilçelerinde okullar tatil {gun_y}")
+    try:
+        xml = http_get(f"https://www.bing.com/news/search?q={q}&format=rss&setlang=tr")
+    except Exception as e:
+        print("Bing alınamadı:", e)
+        return []
+    linkler = []
+    for o in re.findall(r"<item\b[^>]*>(.*?)</item>", xml, re.S | re.I)[:8]:
+        l = _etiket(o, "link")
+        u = urllib.parse.parse_qs(urllib.parse.urlparse(l).query).get("url", [l])[0]
+        linkler.append(u)
+    sayac = {}
+    for u in linkler[:6]:
+        try:
+            s = http_get(u)
+        except Exception:
+            continue
+        s = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", s)
+        for p in re.findall(r"(?is)<(?:p|li|h2|h3|strong)\b[^>]*>(.*?)</(?:p|li|h2|h3|strong)>", s):
+            p = _h.unescape(re.sub(r"<[^>]+>", " ", p))
+            pl = p.lower()
+            if not re.search(r"ara veril|tatil edil", pl) or "taşımalı" in pl:
+                continue
+            if gun_y not in pl and zaman not in pl and AYLAR[gun.month] in pl:
+                continue  # başka günün kararı
+            for x in ilceleri_bul(p, il):
+                sayac[x] = sayac.get(x, 0) + 1
+    # en az 2 haberde/paragrafta geçen ilçeler (tek kaynaklı yanlışa karşı); sıra korunur
+    return [x for x, n in sayac.items() if n >= 2]
+
+
 def etiket(il, kapsam):
     """Listede görünecek ad: ilin tamamı tatilse sadece il, değilse il (ilçeler)."""
     k = kapsam.get(il) or {"tum": True}
@@ -102,7 +139,8 @@ def hedef_gun(metin, yayin):
         return yayin.date() + datetime.timedelta(days=1)
     if "bugün" in t:
         return yayin.date()
-    return yayin.date() + datetime.timedelta(days=1) if yayin.hour >= 14 else yayin.date()
+    # tarihsiz "tatil edildi" haberi: gündüz yayımlandıysa o günün haberidir (Konya 2 Aralık haberi 3 Aralık sanılmıştı)
+    return yayin.date() + datetime.timedelta(days=1) if yayin.hour >= 18 else yayin.date()
 
 
 def _etiket(xml, ad):
@@ -138,7 +176,7 @@ def duyurular(simdi):
             # il SADECE başlıktan: Google Haberler açıklaması başka haberlerin başlıklarını da içeriyor (yanlış il çıkıyordu)
             baslik_temiz = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
             iller = il_bul(baslik_temiz) or ilce_il(baslik_temiz)
-            gun = hedef_gun(metin, yayin)
+            gun = hedef_gun(baslik_temiz if kaynak == "Google Haberler" else metin, yayin)
             if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
                 continue
             kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
@@ -168,6 +206,9 @@ def duyurular(simdi):
                     k["tasimali_kaynak"] = True
                 elif k["tum_acik"] or ilc or re.search(r"tüm (eğitim|okul)", bl):  # sadece açık ifadeler "tam tatil" sayılır
                     k["tam_kaynak"] = True
+                sy = re.search(r"(\d+)\s*ilçe", bolum)
+                if sy:
+                    k["ilce_sayi"] = max(k.get("ilce_sayi", 0), int(sy.group(1)))
                 k.setdefault("notlar", [])
                 k["notlar"] += [n for n in karar_notlari(f"{bolum} {baslik_temiz}") if n not in k["notlar"]]
     return sonuc
@@ -232,6 +273,16 @@ def etiketler(iller):
     return "#okullartatil #kartatili " + " ".join(f"#{i}okultatil" for i in tam)
 
 
+def ilk5(etiket_):
+    """'Konya (A, B, C, D, E, F, G)' -> 'A, B, C, D, E ve 2 ilçesinde daha' / 'A ve B ilçelerinde'."""
+    ilc = etiket_.split(" (")[1].rstrip(")").split(", ")
+    if len(ilc) > 5:
+        return ", ".join(ilc[:5]) + f" ilçeleri ile {len(ilc) - 5} ilçesinde daha"
+    if len(ilc) == 1:
+        return f"{ilc[0]} ilçesinde"
+    return ", ".join(ilc[:-1]) + f" ve {ilc[-1]} ilçelerinde"
+
+
 def kart_bilgisi(gun, iller, simdi):
     ad = "Bugün" if gun == simdi.date() else "Yarın"
     tas = [x for x in iller if "taşımalı" in x]
@@ -252,7 +303,7 @@ def kart_bilgisi(gun, iller, simdi):
             if "taşımalı" in x:
                 parca.append(f"{il}'{'de' if il[-1] not in 'çfhkpsşt' else 'te'} okullar açık, yalnızca taşımalı eğitime ara verildi")
             elif "(" in x and "bazı" not in x:
-                parca.append(f"{il}{ek} {len(x.split(', '))} ilçesinde okullar tatil")
+                parca.append(f"{il}{ek} {ilk5(x)} okullar tatil")
             elif "(" in x:
                 parca.append(f"{il}{ek} bazı ilçelerinde okullar tatil")
             else:
@@ -264,8 +315,8 @@ def kart_bilgisi(gun, iller, simdi):
         il = iller[0].split(" (")[0]
         ilc = iller[0].split(" (")[1].rstrip(")").split(", ") if "bazı" not in iller[0] else []
         ek = "'nin" if il[-1] in "aeıioöuü" else "'in"
-        paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} bazı ilçelerinde "
-                    f"eğitime ara verildi.")
+        paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} "
+                    + (f"{ilk5(iller[0])} eğitime ara verildi." if ilc else "bazı ilçelerinde eğitime ara verildi."))
         ekstra = dict(baslik_ozel=f"{il.upper()}'{ek[1:].upper()} BAZI İLÇELERİNDE",
                       ipucu=(f"Tatil olan {len(ilc)} ilçe sonraki sayfada »" if ilc else "Ayrıntılar sonraki sayfada »"),
                       liste=sorted(ilc, key=ub.tr_sira) or [iller[0]], liste_baslik="TATİL OLAN İLÇELER", liste_alt_baslik=f"{tarih_yazi} · {il}")
@@ -330,6 +381,7 @@ def main():
                 continue
             ks["ilceler"] += [x for x in k["ilceler"] if x not in ks["ilceler"]]
             ks["tum_acik"] = ks.get("tum_acik", False) or k.get("tum_acik", False)
+            ks["ilce_sayi"] = max(ks.get("ilce_sayi", 0), k.get("ilce_sayi", 0))
             ks["kaynak_say"] = ks.get("kaynak_say", 0) + k.get("kaynak_say", 1)
             ks["tasimali_kaynak"] = ks.get("tasimali_kaynak", False) or k.get("tasimali_kaynak", False)
             # ilçe adı veren haber varsa, ayrıca "il genelinde" denmedikçe ilin tamamı sayılmaz
@@ -338,6 +390,9 @@ def main():
             ks["linkler"] = list(dict.fromkeys(ks.get("linkler", []) + k.get("linkler", [])))[:8]
             ks["tam_kaynak"] = ks.get("tam_kaynak") or k.get("tam_kaynak", False)
             ks["tasimali"] = not ks["tam_kaynak"] and ks["tasimali_kaynak"]
+            if not ks["tum"] and not ks.get("elle") and len(ks["ilceler"]) < max(ks.get("ilce_sayi", 0), 1) and not a.demo:
+                ek = ilceler_haberden(il, datetime.date.fromisoformat(gun_s), simdi)
+                ks["ilceler"] += [x for x in ek if x not in ks["ilceler"]]
             # kapsamı belirsiz il (sadece "X'de eğitime ara verildi" gibi başlıklar): netleşene kadar paylaşılmaz
             ks["kesin"] = bool(ks["tum_acik"] or ks["ilceler"] or ks["tasimali"] or ks["tam_kaynak"] or ks["kaynak_say"] >= 3)
         kesinler = [il for il in d["iller"] if kapsam.get(il, {}).get("kesin", True) or kapsam.get(il, {}).get("elle")]
@@ -354,6 +409,9 @@ def main():
             print(f"{gun_s}: {len(yeni)} yeni il, güncelleme bekliyor")
             continue
         gun = datetime.date.fromisoformat(gun_s)
+        if gun == simdi.date() and simdi.hour >= 12:  # bugünün tatili öğleden sonra artık haber değil
+            print(f"{gun_s}: bugünün tatili, öğleden sonra paylaşılmaz")
+            continue
         o = kart_bilgisi(gun, tum, simdi)
         if d.pop("duzeltme", None):  # önceki paylaşımdaki hata düzeltildi
             o["caption"] = "⚠️ DÜZELTME: Önceki paylaşımımızdaki kapsam bilgisi hatalıydı, doğrusu aşağıdadır.\n\n" + o["caption"]
