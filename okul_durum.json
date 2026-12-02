@@ -194,7 +194,7 @@
      "Yalıhüyük"
     ],
     "tum_acik": false,
-    "kaynak_say": 641,
+    "kaynak_say": 653,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -209,7 +209,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 136,
+    "kaynak_say": 140,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -231,7 +231,7 @@
      "Muratlı"
     ],
     "tum_acik": false,
-    "kaynak_say": 112,
+    "kaynak_say": 116,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -248,7 +248,7 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 42,
+    "kaynak_say": 44,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -265,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 23,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -280,7 +280,7 @@
      "Yenişarbademli"
     ],
     "tum_acik": false,
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -314,12 +314,47 @@
   "sayi": 3
  },
  "2026-12-03": {
-  "iller": {},
+  "iller": {
+   "Konya": "Google Haberler: Konya'da 3 Aralık'ta o ilçede okullar tatil edildi!",
+   "Karaman": "Google Haberler: Kazımkarabekir’de Eğitime Kar Engeli: Okullar 1 Gün Tatil Edildi"
+  },
   "paylasilan": [
-   "Konya (bazı ilçeler)"
+   "Karaman (Kazımkarabekir)",
+   "Konya"
   ],
-  "son": "2026-12-02T17:31:21.234042+03:00",
-  "kapsam": {},
-  "sayi": 1
+  "son": "2026-12-02T19:35:32.156550+03:00",
+  "kapsam": {
+   "Konya": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "kaynak_say": 4,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Karaman": {
+    "tum": false,
+    "ilceler": [
+     "Kazımkarabekir"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   }
+  },
+  "sayi": 2
  }
 }
