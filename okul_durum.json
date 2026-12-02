@@ -194,7 +194,7 @@
      "Yalıhüyük"
     ],
     "tum_acik": false,
-    "kaynak_say": 674,
+    "kaynak_say": 681,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -209,7 +209,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 149,
+    "kaynak_say": 152,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -231,7 +231,7 @@
      "Muratlı"
     ],
     "tum_acik": false,
-    "kaynak_say": 126,
+    "kaynak_say": 129,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -248,7 +248,7 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 50,
+    "kaynak_say": 53,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -265,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 35,
+    "kaynak_say": 37,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -280,7 +280,7 @@
      "Yenişarbademli"
     ],
     "tum_acik": false,
-    "kaynak_say": 18,
+    "kaynak_say": 19,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -298,7 +298,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -329,8 +329,8 @@
     "tum": true,
     "ilceler": [],
     "tum_acik": false,
-    "ilce_sayi": 4,
-    "kaynak_say": 20,
+    "ilce_sayi": 14,
+    "kaynak_say": 32,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -345,7 +345,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 7,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -363,7 +363,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
-    "kaynak_say": 3,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
