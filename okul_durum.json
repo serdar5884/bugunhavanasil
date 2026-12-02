@@ -322,7 +322,8 @@
    "Konya": "Google Haberler: Konya'da 3 Aralık'ta o ilçede okullar tatil edildi!",
    "Karaman": "Google Haberler: Kazımkarabekir’de Eğitime Kar Engeli: Okullar 1 Gün Tatil Edildi",
    "Çanakkale": "Google Haberler: Çanakkale ve Konya'da eğitime kar tatili: 4 ilçede okullar tatil edildi",
-   "Aksaray": "Google Haberler: Aksaray’da Yoğun Kar Yağışı Nedeniyle Tüm Okullar Tatil Edildi"
+   "Aksaray": "Google Haberler: Aksaray’da Yoğun Kar Yağışı Nedeniyle Tüm Okullar Tatil Edildi",
+   "Iğdır": "Google Haberler: Okullara kar tatili verilen il ve ilçeler! Bu merkezlerde eğitim 3 Aralıkta yok"
   },
   "paylasilan": [
    "Çanakkale (Yenice, Çan, Biga)",
@@ -365,7 +366,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -403,7 +404,7 @@
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 7,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -413,6 +414,24 @@
     "siteler": [
      "Canlı Gaste"
     ]
+   },
+   "Iğdır": {
+    "tum": false,
+    "ilceler": [
+     "Aralık"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Ekonomim"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 3

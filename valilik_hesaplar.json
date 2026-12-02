@@ -52,5 +52,10 @@
  "Tokat": "tokatvaliligi",
  "Bitlis": "tcbitlis.valiligi",
  "Tunceli": "tctuncelivaliligi",
- "Kilis": "kilisvaliligi"
+ "Kilis": "kilisvaliligi",
+ "Isparta": "ispartavaliligi",
+ "Yozgat": "yozgat_valiligi",
+ "Sinop": "tcsinopvaliligi",
+ "Bingöl": "bingolvaliligi",
+ "Gaziantep": "gantepvaliligi"
 }
