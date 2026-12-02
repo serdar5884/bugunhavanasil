@@ -194,7 +194,7 @@
      "Yalıhüyük"
     ],
     "tum_acik": false,
-    "kaynak_say": 688,
+    "kaynak_say": 693,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -209,7 +209,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 154,
+    "kaynak_say": 157,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -231,7 +231,7 @@
      "Muratlı"
     ],
     "tum_acik": false,
-    "kaynak_say": 131,
+    "kaynak_say": 134,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -248,7 +248,7 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 55,
+    "kaynak_say": 57,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -265,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 40,
+    "kaynak_say": 42,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -280,7 +280,7 @@
      "Yenişarbademli"
     ],
     "tum_acik": false,
-    "kaynak_say": 20,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -298,7 +298,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 6,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -317,7 +317,8 @@
   "iller": {
    "Konya": "Google Haberler: Konya'da 3 Aralık'ta o ilçede okullar tatil edildi!",
    "Karaman": "Google Haberler: Kazımkarabekir’de Eğitime Kar Engeli: Okullar 1 Gün Tatil Edildi",
-   "Çanakkale": "Google Haberler: Çanakkale ve Konya'da eğitime kar tatili: 4 ilçede okullar tatil edildi"
+   "Çanakkale": "Google Haberler: Çanakkale ve Konya'da eğitime kar tatili: 4 ilçede okullar tatil edildi",
+   "Aksaray": "Google Haberler: Aksaray’da Yoğun Kar Yağışı Nedeniyle Tüm Okullar Tatil Edildi"
   },
   "paylasilan": [
    "Çanakkale (Yenice, Çan, Biga)",
@@ -357,7 +358,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 11,
+    "kaynak_say": 14,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -376,12 +377,25 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
-    "kaynak_say": 12,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
      "gun:1"
     ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Aksaray": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
