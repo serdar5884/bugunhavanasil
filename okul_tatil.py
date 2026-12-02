@@ -417,8 +417,9 @@ def main():
             print(f"{gun_s}: {len(yeni)} yeni il, güncelleme bekliyor")
             continue
         gun = datetime.date.fromisoformat(gun_s)
-        if gun == simdi.date() and simdi.hour >= 12:  # bugünün tatili öğleden sonra artık haber değil
-            print(f"{gun_s}: bugünün tatili, öğleden sonra paylaşılmaz")
+        # tatil haberi: bir önceki gün (akşam) ya da en geç tatil gününün sabahı (10:00'a kadar) paylaşılır
+        if gun < simdi.date() or (gun == simdi.date() and simdi.hour >= 10):
+            print(f"{gun_s}: tatil günü sabahı geçti, paylaşılmaz")
             continue
         o = kart_bilgisi(gun, tum, simdi)
         if d.pop("duzeltme", None):  # önceki paylaşımdaki hata düzeltildi
