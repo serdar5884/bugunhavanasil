@@ -194,7 +194,7 @@
      "Yalıhüyük"
     ],
     "tum_acik": false,
-    "kaynak_say": 666,
+    "kaynak_say": 674,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -209,7 +209,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 146,
+    "kaynak_say": 149,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -231,7 +231,7 @@
      "Muratlı"
     ],
     "tum_acik": false,
-    "kaynak_say": 122,
+    "kaynak_say": 126,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -248,7 +248,7 @@
      "Gölköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 48,
+    "kaynak_say": 50,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -265,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 32,
+    "kaynak_say": 35,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -280,7 +280,7 @@
      "Yenişarbademli"
     ],
     "tum_acik": false,
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -298,7 +298,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -316,7 +316,8 @@
  "2026-12-03": {
   "iller": {
    "Konya": "Google Haberler: Konya'da 3 Aralık'ta o ilçede okullar tatil edildi!",
-   "Karaman": "Google Haberler: Kazımkarabekir’de Eğitime Kar Engeli: Okullar 1 Gün Tatil Edildi"
+   "Karaman": "Google Haberler: Kazımkarabekir’de Eğitime Kar Engeli: Okullar 1 Gün Tatil Edildi",
+   "Çanakkale": "Google Haberler: Çanakkale ve Konya'da eğitime kar tatili: 4 ilçede okullar tatil edildi"
   },
   "paylasilan": [
    "Karaman (Kazımkarabekir)",
@@ -328,8 +329,8 @@
     "tum": true,
     "ilceler": [],
     "tum_acik": false,
-    "ilce_sayi": 0,
-    "kaynak_say": 11,
+    "ilce_sayi": 4,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -344,13 +345,29 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 6,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
     "linkler": [],
     "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Çanakkale": {
+    "tum": false,
+    "ilceler": [
+     "Yenice",
+     "Çan"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 4,
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
     "tasimali": false,
     "kesin": true
    }
