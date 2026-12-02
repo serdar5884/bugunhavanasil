@@ -265,7 +265,7 @@
      "Aralık"
     ],
     "tum_acik": false,
-    "kaynak_say": 51,
+    "kaynak_say": 52,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -358,11 +358,14 @@
    "Karaman": {
     "tum": false,
     "ilceler": [
-     "Kazımkarabekir"
+     "Kazımkarabekir",
+     "Ayrancı",
+     "Başyayla",
+     "Sarıveliler"
     ],
     "tum_acik": false,
-    "ilce_sayi": 0,
-    "kaynak_say": 14,
+    "ilce_sayi": 4,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -370,7 +373,10 @@
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "siteler": [
+     "Bengü Türk"
+    ]
    },
    "Çanakkale": {
     "tum": false,
@@ -397,7 +403,7 @@
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 5,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],

@@ -44,5 +44,13 @@
  "Trabzon": "TC.TrabzonValilik",
  "Erzurum": "tcerzurumvaliligi",
  "Van": "tcvanvaliligi",
- "Siirt": "tcsiirtvaliligi"
+ "Siirt": "tcsiirtvaliligi",
+ "Bilecik": "bilecikvalilik",
+ "Manisa": "manisa_valiligi",
+ "Çankırı": "cankirivaliligi",
+ "Artvin": "artvinvaliligi",
+ "Tokat": "tokatvaliligi",
+ "Bitlis": "tcbitlis.valiligi",
+ "Tunceli": "tctuncelivaliligi",
+ "Kilis": "kilisvaliligi"
 }
