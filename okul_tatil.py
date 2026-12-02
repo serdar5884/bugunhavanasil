@@ -139,8 +139,7 @@ def hedef_gun(metin, yayin):
         return yayin.date() + datetime.timedelta(days=1)
     if "bugün" in t:
         return yayin.date()
-    # tarihsiz "tatil edildi" haberi: gündüz yayımlandıysa o günün haberidir (Konya 2 Aralık haberi 3 Aralık sanılmıştı)
-    return yayin.date() + datetime.timedelta(days=1) if yayin.hour >= 18 else yayin.date()
+    return None  # tarihsiz başlık hangi güne ait belli değil: kullanılmaz (Konya 2 Aralık haberi 3 Aralık sanılmıştı)
 
 
 def _etiket(xml, ad):
@@ -197,6 +196,10 @@ def duyurular(simdi):
                 acik = bool(re.search(r"il genel|kent genel|tüm il\b|ilin tamamı|il merkezi ve tüm ilçe|tüm ilçelerinde", bolum, re.I))
                 k["tum_acik"] = k.get("tum_acik", False) or (acik and not ilc and "taşımalı" not in bolum.lower())
                 k["kaynak_say"] = k.get("kaynak_say", 0) + 1
+                site = baslik.rsplit(" - ", 1)[1].strip() if kaynak == "Google Haberler" and " - " in baslik else kaynak
+                k.setdefault("siteler", [])
+                if site not in k["siteler"]:
+                    k["siteler"].append(site)
                 k["ilceler"] += [x for x in ilc if x not in k["ilceler"]]
                 if link and "news.google" not in link and link not in k.setdefault("linkler", []):
                     k["linkler"].append(link)
@@ -389,6 +392,7 @@ def main():
             ks["ilceler"] += [x for x in k["ilceler"] if x not in ks["ilceler"]]
             ks["tum_acik"] = ks.get("tum_acik", False) or k.get("tum_acik", False)
             ks["ilce_sayi"] = max(ks.get("ilce_sayi", 0), k.get("ilce_sayi", 0))
+            ks["siteler"] = list(dict.fromkeys(ks.get("siteler", []) + k.get("siteler", [])))
             ks["kaynak_say"] = ks.get("kaynak_say", 0) + k.get("kaynak_say", 1)
             ks["tasimali_kaynak"] = ks.get("tasimali_kaynak", False) or k.get("tasimali_kaynak", False)
             # ilçe adı veren haber varsa, ayrıca "il genelinde" denmedikçe ilin tamamı sayılmaz
@@ -403,7 +407,12 @@ def main():
                 ks["ilceler"] += [x for x in ek if x not in ks["ilceler"]]
             # kapsamı belirsiz il (sadece "X'de eğitime ara verildi" gibi başlıklar): netleşene kadar paylaşılmaz
             ks["kesin"] = bool(ks["tum_acik"] or ks["ilceler"] or ks["tasimali"] or ks["tam_kaynak"] or ks["ilce_sayi"] or ks["kaynak_say"] >= 3)
-        kesinler = [il for il in d["iller"] if kapsam.get(il, {}).get("kesin", True) or kapsam.get(il, {}).get("elle")]
+        def guvenilir(il):
+            ks = kapsam.get(il, {})
+            if ks.get("elle"):
+                return True
+            return ks.get("kesin", True) and (len(ks.get("siteler", [])) >= 2 or ks.get("tam_metin"))
+        kesinler = [il for il in d["iller"] if guvenilir(il)]
         for il in set(d["iller"]) - set(kesinler):
             print("Kapsam belirsiz, bekleniyor:", il)
         tum = sirala([etiket(il, kapsam) for il in kesinler])
