@@ -128,7 +128,7 @@ def ilce_il(metin):
 
 def hedef_gun(metin, yayin):
     """Tatilin hangi gün olduğu (date) ya da None."""
-    t = metin.lower()
+    t = metin.replace("I", "ı").replace("İ", "i").lower()
     m = re.search(r"(\d{1,2})\s+(" + "|".join(AYLAR[1:]) + r")", t)
     if m:
         try:
@@ -342,11 +342,48 @@ def kart_bilgisi(gun, iller, simdi):
         caption = caption.replace(sayi_yazi, f"{len(tas)} İLDE TAŞIMALI EĞİTİME ARA!")
     o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik=baslik,
              alt_baslik=tarih_yazi if kismi else f"{tarih_yazi} · {n or len(tas)} ilde", paragraf=paragraf, caption=caption,
-             kaynak="Kaynak: Valilik açıklamaları (haber siteleri)")
+             kaynak="Kaynak: Valilik / kaymakamlık açıklamaları")
     if ekstra.pop("baslik_ozel", None):
         o["alt_baslik"] = tarih_yazi  # il adı üstte yok: açıklamada ve 2. kartta
     o.update(ekstra)
     return o
+
+
+def valilik_kararlari(simdi):
+    """ÖNCE valiliklerin kendi duyuruları: 81 valiliğin .gov.tr sitesi + bilinen Instagram hesapları.
+    Bulunan resmi karar, haberlerden çıkarılanın yerine geçer. {gun_s: {il: {...}}}"""
+    from concurrent.futures import ThreadPoolExecutor
+    iller = list(json.load(open("ilceler.json", encoding="utf-8")))
+
+    def bak(il):
+        r = None
+        try:
+            r = valilik_metin.instagramdan(il, simdi)
+        except Exception:
+            pass
+        if not r:
+            try:
+                r = valilik_metin.siteden_duyuru(il, simdi)
+            except Exception:
+                r = None
+        return il, r
+
+    sonuc = {}
+    with ThreadPoolExecutor(16) as ex:
+        for il, r in ex.map(bak, iller):
+            if not r:
+                continue
+            m = r["metin"]
+            gun = hedef_gun(m, simdi)  # resmi metinde tarih açıkça yazar; yazmıyorsa kullanılmaz
+            if gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
+                continue
+            ml = m.replace("I", "ı").replace("İ", "i").lower()
+            tas = "taşımalı" in ml and not re.search(r"tüm (resmi ve özel )?(eğitim|okul)", ml)
+            ilc = [] if re.search(r"il(imiz)? genel|tüm ilçeler", ml) else ilceleri_bul(m, il)
+            print(f"Valilik kararı: {il} {gun} {'taşımalı' if tas else ''} {ilc or 'il geneli'} ({r['kaynak']})")
+            sonuc.setdefault(gun.isoformat(), {})[il] = {"kaynak": "Valilik", "tum": tas or not ilc, "ilceler": [] if tas else ilc,
+                                                         "elle": True, "tasimali": tas, "resmi": r}
+    return sonuc
 
 
 def main():
@@ -362,6 +399,9 @@ def main():
                    {il: "demo" for il in ["Sivas", "Kars", "Ardahan", "Erzurum", "Ağrı", "Bayburt", "Yozgat", "Tokat"]}}
     else:
         bulunan = duyurular(simdi)
+        if simdi.hour >= 15 or simdi.hour < 10:  # kararlar akşam/sabah açıklanır
+            for gun_s, iller in valilik_kararlari(simdi).items():  # resmi karar haberin yerine geçer
+                bulunan.setdefault(gun_s, {}).update(iller)
     # elle eklenen, doğrulanmış duyurular: okul_elle.json {"2026-12-01": {"Kırklareli": ["Kofçaz", "Vize"], "Kars": []}}
     # (boş liste = ilin tamamı)
     if os.path.exists("okul_elle.json"):
@@ -385,6 +425,8 @@ def main():
                 kapsam[il] = {"tum": k["tum"], "ilceler": list(k["ilceler"]), "elle": True, "tasimali": k.get("tasimali", False),
                               "tum_acik": not k.get("tasimali") and not k["ilceler"],
                               "notlar": kapsam.get(il, {}).get("notlar", []), "linkler": kapsam.get(il, {}).get("linkler", [])}
+                if k.get("resmi"):
+                    kapsam[il]["tam_metin"] = k["resmi"]
                 continue
             ks = kapsam.setdefault(il, {"tum": False, "ilceler": []})
             if ks.get("elle"):

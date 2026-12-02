@@ -77,6 +77,9 @@ def siteden_duyuru(il, simdi):
         y = html.unescape(re.sub(r"<[^>]+>", " ", yazi))
         if not re.search(r"eğitim|okul|tatil", y, re.I):
             continue
+        bakilan = locals().get("bakilan", 0) + 1
+        if bakilan > 4:  # her sitede en fazla 4 duyuru aç
+            break
         url = urllib.parse.urljoin(ana, href)
         try:
             s = _get(url)
