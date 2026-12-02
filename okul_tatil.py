@@ -392,7 +392,8 @@ def main():
             ks["kaynak_say"] = ks.get("kaynak_say", 0) + k.get("kaynak_say", 1)
             ks["tasimali_kaynak"] = ks.get("tasimali_kaynak", False) or k.get("tasimali_kaynak", False)
             # ilçe adı veren haber varsa, ayrıca "il genelinde" denmedikçe ilin tamamı sayılmaz
-            ks["tum"] = ks["tum_acik"] or (not ks["ilceler"] and (ks["tum"] or k["tum"]))
+            # "14 ilçede tatil" gibi sayı veren haber varsa il geneli değildir
+            ks["tum"] = ks["tum_acik"] or (not ks["ilceler"] and not ks["ilce_sayi"] and (ks["tum"] or k["tum"]))
             ks["notlar"] = list(dict.fromkeys(ks.get("notlar", []) + k.get("notlar", [])))
             ks["linkler"] = list(dict.fromkeys(ks.get("linkler", []) + k.get("linkler", [])))[:8]
             ks["tam_kaynak"] = ks.get("tam_kaynak") or k.get("tam_kaynak", False)
@@ -401,7 +402,7 @@ def main():
                 ek = ilceler_haberden(il, datetime.date.fromisoformat(gun_s), simdi)
                 ks["ilceler"] += [x for x in ek if x not in ks["ilceler"]]
             # kapsamı belirsiz il (sadece "X'de eğitime ara verildi" gibi başlıklar): netleşene kadar paylaşılmaz
-            ks["kesin"] = bool(ks["tum_acik"] or ks["ilceler"] or ks["tasimali"] or ks["tam_kaynak"] or ks["kaynak_say"] >= 3)
+            ks["kesin"] = bool(ks["tum_acik"] or ks["ilceler"] or ks["tasimali"] or ks["tam_kaynak"] or ks["ilce_sayi"] or ks["kaynak_say"] >= 3)
         kesinler = [il for il in d["iller"] if kapsam.get(il, {}).get("kesin", True) or kapsam.get(il, {}).get("elle")]
         for il in set(d["iller"]) - set(kesinler):
             print("Kapsam belirsiz, bekleniyor:", il)
