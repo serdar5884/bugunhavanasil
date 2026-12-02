@@ -131,7 +131,8 @@
    "Gümüşhane": "Google Haberler: Gümüşhane'de Kar Engeli: Eğitime Bir Gün Ara Verildi",
    "Konya": "Google Haberler: İlk kar tatili haberi geldi! Doğanhisar’da yarın okullar tatil",
    "Hakkari": "Google Haberler: Yüksekova’da kar alarmı: Eğitime 1 gün ara verildi",
-   "Tekirdağ": "Google Haberler: Çerkezköy'de okullar tatil edildi"
+   "Tekirdağ": "Google Haberler: Çerkezköy'de okullar tatil edildi",
+   "Ordu": "Google Haberler: Ordu Gölköy'de kar yağışı nedeniyle eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Gümüşhane (yalnızca taşımalı eğitim)",
@@ -175,7 +176,7 @@
      "Seydişehir"
     ],
     "tum_acik": false,
-    "kaynak_say": 249,
+    "kaynak_say": 265,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -189,7 +190,7 @@
      "Yüksekova"
     ],
     "tum_acik": false,
-    "kaynak_say": 33,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -205,9 +206,27 @@
      "Çerkezköy"
     ],
     "tum_acik": false,
-    "kaynak_say": 2,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Ordu": {
+    "tum": false,
+    "ilceler": [
+     "Gölköy"
+    ],
+    "tum_acik": false,
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
