@@ -69,18 +69,21 @@ const ad = () => `hava_${s}_${new Date().toISOString().slice(0, 10)}`;
 (async () => {
   if (!s) { durum.innerHTML = '<span class="hata">Sayfa adı eksik.</span>'; return; }
   try {
-    blob = await al(vUrl);
-    vid.src = URL.createObjectURL(blob);
-    durum.hidden = true;
+    blob = new Blob([await al(vUrl)], { type: "video/mp4" });
+  } catch (e) {
+    durum.innerHTML = '<span class="hata">Bugünün videosu henüz hazır değil. Sabah 07:30\'dan sonra tekrar deneyin. (' + e.message + ')</span>';
+    return;
+  }
+  try { vid.src = URL.createObjectURL(blob); vid.play().catch(() => {}); durum.hidden = true; }
+  catch (e) { durum.textContent = "Video hazır, aşağıdan indirebilirsiniz."; }
+  try {
     const dosya = new File([blob], ad() + ".mp4", { type: "video/mp4" });
     if (navigator.canShare && navigator.canShare({ files: [dosya] })) {
       const b = document.getElementById("paylas");
       b.hidden = false;
       b.onclick = () => navigator.share({ files: [dosya] }).catch(() => {});
     }
-  } catch (e) {
-    durum.innerHTML = '<span class="hata">Bugünün videosu henüz hazır değil. Sabah 07:30\'dan sonra tekrar deneyin.</span>';
-  }
+  } catch (e) { /* paylaşım desteklenmiyor: indir butonu yeter */ }
 })();
 document.getElementById("indir").onclick = async () => {
   try { indir(blob || await al(vUrl), ad() + ".mp4"); } catch (e) { alert("Video henüz hazır değil."); }
