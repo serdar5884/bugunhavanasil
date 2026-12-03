@@ -5,6 +5,7 @@ Yerel sayfalarla ortak gönderi (Collab) veya hikâye için.
 
 Kullanım: python il_ozel.py --il Sivas --cikti yayin/il_ozel      (--demo: örnek veri, --gun 2: yarın)
 """
+import json
 import re
 import argparse, datetime, os, random, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -127,6 +128,22 @@ def demo_veri():
     return g(), {ilce: g() for ilce in SIVAS_ILCELER}
 
 
+OY, OB, KH = 0, 0, 1.0  # hikâye düzeni: üst/alt boşluk (Instagram arayüzü) ve büyük ilçe kartları
+
+
+def gorsel_hikaye(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
+    """9:16 (1080x1920) hikâyeye özel düzen: üstte/altta Instagram arayüzüne pay, kartlar büyük."""
+    import hava_bot
+    global H, OY, OB, KH
+    eski = (H, hava_bot.H, OY, OB, KH)
+    H = hava_bot.H = 1920
+    OY, OB, KH = 150, 110, 1.45
+    try:
+        return gorsel(il, merkez, ilceler, tarih, yol, gun_no, tema)
+    finally:
+        H, hava_bot.H, OY, OB, KH = eski
+
+
 def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     t = tarih.isoformat()
     m = merkez.get(t)
@@ -155,7 +172,7 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         sm = Image.open(renkli).convert("RGBA")
         sm = sm.resize((W, int(sm.height * W / sm.width)), Image.LANCZOS)
         katman = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        katman.alpha_composite(sm, (0, H - 312))  # ilçe kartlarının altı ile yorum bandı arası
+        katman.alpha_composite(sm, (0, H - OB - 312))  # ilçe kartlarının altı ile yorum bandı arası
         if img.mode == "RGBA":
             img.alpha_composite(katman)
         else:
@@ -169,7 +186,7 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         sm.putalpha(sm.getchannel("A").point(lambda v: v * (150 if alt else 60 if orta else 185) // 255))
         katman = Image.new("RGBA", img.size, (0, 0, 0, 0))
         katman.alpha_composite(sm, (M if alt else (W - sg) // 2 if orta else W - M - sm.width,
-                                    H - 120 - sm.height if alt else 272 - sm.height))
+                                    H - OB - 120 - sm.height if alt else 272 + OY - sm.height))
         if img.mode == "RGBA":
             img.alpha_composite(katman)
         else:
@@ -182,31 +199,31 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     orta = T.get("baslik") == "orta"
     def X(metin, f, x=M):  # ortalı başlık temasında yatay konum
         return (W - d.textlength(metin, font=f)) / 2 if orta else x
-    d.text((X(f"{gun_k} HAVA NASIL?", f1) + 2, 38), f"{gun_k} HAVA NASIL?", font=f1, fill=(0, 0, 0, 100))
-    d.text((X(f"{gun_k} HAVA NASIL?", f1), 36), f"{gun_k} HAVA NASIL?", font=f1, fill=SARI)
+    d.text((X(f"{gun_k} HAVA NASIL?", f1) + 2, 38 + OY), f"{gun_k} HAVA NASIL?", font=f1, fill=(0, 0, 0, 100))
+    d.text((X(f"{gun_k} HAVA NASIL?", f1), 36 + OY), f"{gun_k} HAVA NASIL?", font=f1, fill=SARI)
     il_b = il.replace("i", "İ").replace("ı", "I").upper()
     f_il = metni_sigdir(d, il_b, "ExtraBold", 120, W - 2 * M)
-    d.text((X(il_b, f_il) + 4, 84), il_b, font=f_il, fill=(0, 0, 0, 120))
-    d.text((X(il_b, f_il), 80), il_b, font=f_il, fill="white")
+    d.text((X(il_b, f_il) + 4, 84 + OY), il_b, font=f_il, fill=(0, 0, 0, 120))
+    d.text((X(il_b, f_il), 80 + OY), il_b, font=f_il, fill="white")
     tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
     tx = X(tr, font("Medium", 30)) + (22 if orta else 0)
-    takvim_ikon(d, tx - 44 if orta else M, 232, 30)
+    takvim_ikon(d, tx - 44 if orta else M, 232 + OY, 30)
     if T.get("logo") and os.path.exists(T["logo"]):  # ortak sayfanın kendi logosu (isteğiyle), sağ üst
         lg = Image.open(T["logo"]).convert("RGBA")
         lw = 300
         lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
         if img.mode == "RGBA":
-            img.alpha_composite(lg, (W - M - lw, 34))
+            img.alpha_composite(lg, (W - M - lw, 34 + OY))
         else:
-            img.paste(lg, (W - M - lw, 34), lg)
+            img.paste(lg, (W - M - lw, 34 + OY), lg)
         d = ImageDraw.Draw(img, "RGBA")
-    d.text((tx if orta else M + 44, 228), tr, font=font("Medium", 30), fill=(255, 255, 255, 220))
+    d.text((tx if orta else M + 44, 228 + OY), tr, font=font("Medium", 30), fill=(255, 255, 255, 220))
     # --- merkez: bugün ve yarın (yan yana iki cam kart)
     yarin = (tarih + datetime.timedelta(days=1)).isoformat()
     gunler2 = [(t, {1: "BUGÜN", 2: "YARIN"}.get(gun_no, "BUGÜN"), tarih)]
     if merkez.get(yarin):
         gunler2.append((yarin, {1: "YARIN", 2: "ÖBÜR GÜN"}.get(gun_no, "YARIN"), tarih + datetime.timedelta(days=1)))
-    yk, kh2, gap2 = 285, 170, 20
+    yk, kh2, gap2 = 285 + OY, 170, 20
     kw2 = (W - 2 * M - gap2 * (len(gunler2) - 1)) / len(gunler2)
     for i, (k, etk, dt) in enumerate(gunler2):
         v = merkez[k]
@@ -246,12 +263,12 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     sut = 4 if len(ilce_v) > 9 else 3 if len(ilce_v) > 4 else 2  # az ilçeli illerde kartlar büyür, boşluk kalmaz
     etk = {"BUGÜN": "Bugün", "YARIN": "Yarın", "ÖBÜR GÜN": "Öbür gün"}.get(gunler2[0][1], gunler2[0][1].title())
     d.text((M, y0 - 44), f"İlçeler · {etk}", font=font("Bold", 28), fill=SARI)
-    alt_sinir = H - 230  # yorum çağrısı + destek bandı
+    alt_sinir = H - OB - 230  # yorum çağrısı + destek bandı
     if T.get("duzen") == "liste":  # 2 sütunlu satır listesi: ikon · ilçe · sıcaklık (sağa yaslı)
         sut = 2
     satir_n = (min(len(ilce_v), 24) + sut - 1) // sut
     gap = 12
-    kh = min(118 if sut == 4 else 150, (alt_sinir - y0) / max(1, satir_n) - gap)
+    kh = min((118 if sut == 4 else 150) * KH, (alt_sinir - y0) / max(1, satir_n) - gap)
     kw = (W - 2 * M - gap_x(sut - 1)) / sut
     for i, v in enumerate(ilce_v[:24]):
         c, r = i % sut, i // sut
@@ -267,7 +284,7 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
             d.text((sx, y + kh / 2 + 4), mn, font=fk, fill=(255, 255, 255, 190), anchor="lm")
             d.text((sx, y + kh / 2), f"{v['max']}°", font=fb, fill="white", anchor="rm")
             continue
-        k = max(1.0, min(1.35, kh / 112))  # büyük kartlarda içerik de büyür
+        k = max(1.0, min(1.35 if KH == 1 else 1.12, kh / 112))  # büyük kartlarda içerik de büyür
         ikon(d, tp, x + 40 * k, y + kh / 2, int(66 * k))
         fa = metni_sigdir(d, v["il"], "Bold", int(27 * k), kw - 84 * k)
         d.text((x + 76 * k, y + kh / 2 - 40 * k), v["il"], font=fa, fill="white")
@@ -275,9 +292,9 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         d.text((x + 76 * k, y + kh / 2 - 2 * k), f"{v['max']}°", font=fb, fill="white")
         d.text((x + 76 * k + d.textlength(f"{v['max']}°", font=fb) + 6, y + kh / 2 + 12 * k), f"/{v['min']}°",
                font=font("Medium", int(22 * k)), fill=(255, 255, 255, 190))
-    yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
-    destek_bandi(d, M, H - 150, W - M, H - 50)
-    d.text((M, H - 40), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 22),
+    yorum_cagrisi(d, M + 40, H - OB - 212, W - M - 40, H - OB - 160)
+    destek_bandi(d, M, H - OB - 150, W - M, H - OB - 50)
+    d.text((M, H - OB - 40), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 22),
            fill=(255, 255, 255, 170))
     img.save(yol, quality=93)
 
@@ -286,7 +303,7 @@ def gap_x(n):
     return 12 * n
 
 
-def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0, tam_ekran=False):
+def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0, tam_ekran=False, hikaye=False):
     """Görselin hareketli hali (kar/yağmur/bulut akar): <ad>_hareketli.mp4, 6 sn kesintisiz döngü.
     tam_ekran: 9:16 (üst/alt kenar sahnenin renkleriyle uzatılır, yağmur/kar oraya da yağar), yakınlaşma yok."""
     import random, shutil, subprocess, tempfile
@@ -303,8 +320,10 @@ def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0,
         for i in range(n):
             hava_bot.FAZ = i / n
             k_yol = os.path.join(tmp, f"k{i:03d}.jpg")
-            gorsel(il, merkez, ilceler, tarih, k_yol, gun_no, tema)
-            if tam_ekran:
+            (gorsel_hikaye if hikaye else gorsel)(il, merkez, ilceler, tarih, k_yol, gun_no, tema)
+            if hikaye and i == 0:
+                shutil.copy(k_yol, yol[:-4] + "_kapak.jpg")
+            if tam_ekran and not hikaye:
                 kare = Image.open(k_yol).convert("RGB")
                 h0 = kare.height
                 kare = dikey(kare)
@@ -334,14 +353,18 @@ def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0,
     return mp4
 
 
-def video(gorsel_yolu, sure=12):
+def video(gorsel_yolu, sure=12, hikaye=False):
     """9:16 Reels: bulanık arka plan ortasında hareketli kart + Pixabay müziği. Döner: (video, kapak, sanatçı)"""
     import glob, subprocess
     from reels_bot import dikey
     kapak = gorsel_yolu[:-4] + "_kapak.jpg"
     mp4 = gorsel_yolu[:-4] + ".mp4"
     hareketli = gorsel_yolu[:-4] + "_hareketli.mp4"
-    dikey(gorsel_yolu, kapak)
+    if hikaye:  # görsel zaten 1080x1920 hikâye düzeninde
+        import shutil
+        shutil.copy(gorsel_yolu, kapak)
+    else:
+        dikey(gorsel_yolu, kapak)
     parcalar = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "muzik", "*.mp3")))
     girdi = ["-loop", "1", "-t", str(sure), "-i", kapak]
     if os.path.exists(hareketli):
@@ -364,8 +387,9 @@ def video(gorsel_yolu, sure=12):
         komut += ["-map", f"{ses}:a", "-af", f"afade=t=in:d=0.8,afade=t=out:st={sure - 2}:d=2",
                   "-c:a", "aac", "-b:a", "128k"]
     subprocess.run(komut + ["-t", str(sure), mp4], check=True)
-    from hareket import guvenli_alan
-    guvenli_alan(mp4)  # tam ekranda kırpılmasın
+    if not hikaye:
+        from hareket import guvenli_alan
+        guvenli_alan(mp4)  # tam ekranda kırpılmasın
     return mp4, kapak, sanatci
 
 
@@ -386,7 +410,11 @@ def main():
     # Her ortak sayfaya aynı içerik, farklı renk/tasarım (kopya Reels sayılmasın)
     gun = a.gun
     tarih = datetime.datetime.now(TR).date() + datetime.timedelta(days=gun - 1)
+    ort = json.load(open("ortaklar.json", encoding="utf-8")).get(a.il, []) if os.path.exists("ortaklar.json") else []
+    hk = json.load(open("hikaye_ortaklar.json", encoding="utf-8")).get(a.il, []) if os.path.exists("hikaye_ortaklar.json") else []
+    hk = [x for x in hk if x not in ort]  # sadece hikâye isteyen sayfalar: ortaklardan sonraki varyantlar, 9:16 düzen
     for k in range(max(1, min(a.varyant, 8))):
+        hikaye_k = len(ort) <= k < len(ort) + len(hk)
         yol = os.path.join(a.cikti, f"{ascii_ad}_{tarih:%Y%m%d}" + (f"_t{k}" if k else "") + ".jpg")
         import hazir_tasarim
         hazir = hazir_tasarim.var_mi(a.il)  # ile özel hazır tasarımlar (tasarimlar/<İl>/) varsa onlar
@@ -396,7 +424,7 @@ def main():
                 kod = IL_TEMA[a.il][k]
             tema_k = next((i for i, x in enumerate(TEMALAR) if x["ad"] == kod), k) if kod else k
             if kod:
-                gorsel(a.il, merkez, ilceler, tarih, yol, gun, tema_k)
+                (gorsel_hikaye if hikaye_k else gorsel)(a.il, merkez, ilceler, tarih, yol, gun, tema_k)
             elif hazir:
                 t_ = tarih.isoformat()
                 iv = [{"il": ad, **d[t_]} for ad, d in sorted(ilceler.items(), key=lambda x: x[0].replace("Ş", "Sz").replace("İ", "Iz"))
@@ -423,14 +451,16 @@ def main():
         if a.video:
             try:
                 if kod:  # kodla çizilen tema, tam ekran
-                    print("Hareketli:", animasyon(a.il, merkez, ilceler, tarih, yol, gun, tema=tema_k, tam_ekran=True))
+                    print("Hareketli:", animasyon(a.il, merkez, ilceler, tarih, yol, gun, tema=tema_k, tam_ekran=True,
+                                                  hikaye=hikaye_k))
                 elif hazir:  # hazır tasarım: ikonlar ve arka plandaki güneş hareketli
                     print("Hareketli:", hazir_tasarim.animasyon(a.il, k % hazir_tasarim.sayi(a.il), merkez, iv, tarih, yol))
                 else:
                     print("Hareketli:", animasyon(a.il, merkez, ilceler, tarih, yol, gun, tema=k))
             except Exception as e:
                 print("Hareketli görsel üretilemedi:", e)
-            mp4, kapak, sanatci = hazir_tasarim.video(yol) if hazir else video(yol)
+            mp4, kapak, sanatci = (video(yol, hikaye=True) if hikaye_k and kod else
+                                   hazir_tasarim.video(yol) if hazir else video(yol))
             if sanatci:
                 cap += f"\n\n🎵 Müzik: {sanatci} (Pixabay)"
             print("Video:", mp4)
