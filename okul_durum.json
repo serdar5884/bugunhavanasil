@@ -367,7 +367,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
-    "kaynak_say": 41,
+    "kaynak_say": 43,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -406,7 +406,7 @@
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 46,
+    "kaynak_say": 48,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -428,7 +428,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 23,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -442,15 +442,16 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    }
   },
   "sayi": 3
