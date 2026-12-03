@@ -366,7 +366,7 @@
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
-    "kaynak_say": 22,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -376,7 +376,8 @@
     "tasimali": false,
     "kesin": true,
     "siteler": [
-     "Bengü Türk"
+     "Bengü Türk",
+     "Karaman Haber Al"
     ]
    },
    "Çanakkale": {
@@ -404,7 +405,7 @@
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
-    "kaynak_say": 22,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -426,7 +427,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
