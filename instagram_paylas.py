@@ -114,7 +114,8 @@ def yayinla(cid):
 
 
 def karusel(klasor):
-    gorseller = sorted(g for g in glob.glob(os.path.join(klasor, "*.jpg")) if "kapak" not in os.path.basename(g))[:10]
+    gorseller = sorted(g for g in glob.glob(os.path.join(klasor, "*.jpg"))
+                       if "kapak" not in os.path.basename(g) and "_reels" not in os.path.basename(g))[:10]
     if len(gorseller) < 2:
         sys.exit("Paylaşılacak görsel yok")
     cocuklar = []

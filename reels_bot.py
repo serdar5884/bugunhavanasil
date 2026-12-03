@@ -184,7 +184,7 @@ def liste_karti(hedef, ust, baslik, iller, foto=None):
 
 
 def main(klasor):
-    bolgeler = sorted(g for g in glob.glob(os.path.join(klasor, "[0-9][0-9]_*.jpg")) if "_gonderi" not in g)
+    bolgeler = sorted(g for g in glob.glob(os.path.join(klasor, "[0-9][0-9]_*.jpg")) if "_gonderi" not in g and "00_Genel" not in g)
     if len(bolgeler) < 2:
         sys.exit("Bölge görseli yok")
     tmp = tempfile.mkdtemp()
@@ -216,6 +216,13 @@ def main(klasor):
         except Exception as e:
             print("Liste kartı hareketlendirilemedi:", e)
         kareler.append(lk)
+    gr = os.path.join(klasor, "genel_reels.jpg")
+    if os.path.exists(gr):  # Türkiye geneli yorum kartı: açılıştan sonra, bölgelerden önce
+        gk = os.path.join(tmp, "02_genel.jpg")
+        Image.open(gr).convert("RGB").save(gk, quality=92)
+        if os.path.exists(gr[:-4] + ".mp4"):
+            hareketli_kare[len(kareler)] = ("tam", gr[:-4] + ".mp4")
+        kareler.append(gk)
     ilk_bolge = len(kareler)
     for i, b in enumerate(bolgeler):
         k = os.path.join(tmp, f"{i + 10:02d}.jpg")

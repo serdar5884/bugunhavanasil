@@ -576,6 +576,12 @@ def etiketler(tum):
 def caption(tarih, tum, gun=1):
     bas = {1: "Bugün hava nasıl?", 2: "Yarın hava nasıl?", "hs": "Hafta sonu hava nasıl?"}.get(gun, "Hava nasıl?")
     sat = [f"🌤 {bas} Türkiye bölge bölge hava durumu – {tarih.strftime('%d.%m.%Y')}", ""]
+    try:  # ilgi çekici genel yorum en üstte
+        import genel_yorum
+        b_, c_ = genel_yorum.turkiye_yorumu(tum, gun)
+        sat += ["📢 " + b_.replace("\n", " "), " ".join(c_[:-1]), ""]
+    except Exception:
+        pass
     hepsi = [v for vs in tum.values() for v in vs if v["max"] is not None]
     if hepsi:
         sicak = max(hepsi, key=lambda v: v["max"])
@@ -632,6 +638,20 @@ def main():
             tum[bolge] = list(ex.map(guvenli, iller))
     for bolge in BOLGELER:
         print(bolge, baskin_sahne(tum[bolge]), "->", bolge_gorseli(bolge, tum[bolge], tarih, a.cikti, gun_no), flush=True)
+    # Türkiye geneli yorum kartı: gönderide ilk kart (00_Genel), Reels'te açılıştan sonra (genel_reels)
+    try:
+        import genel_yorum
+        g1 = genel_yorum.yorum_karti(tum, tarih, os.path.join(a.cikti, "00_Genel.jpg"), gun_no)
+        g2 = genel_yorum.yorum_karti(tum, tarih, os.path.join(a.cikti, "genel_reels.jpg"), gun_no, H=1920)
+        print("Genel yorum kartı:", g1, flush=True)
+        if a.animasyon:
+            from hareket import hareketlendir
+            s = baskin_sahne([v for vs in tum.values() for v in vs if v.get("hadise")])
+            ef = {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina"}.get(s)
+            hareketlendir(g1, ef, soluk=[(0, .2, 1, .85)])
+            hareketlendir(g2, ef, sure=5, soluk=[(0, .2, 1, .85)])
+    except Exception as e:
+        print("Genel yorum kartı üretilemedi:", e, flush=True)
     if a.animasyon:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(max_workers=os.cpu_count() or 2) as ex:
