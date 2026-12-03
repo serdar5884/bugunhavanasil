@@ -59,15 +59,23 @@ def istek(yol, veri=None, yontem="POST"):
     if veri and veri.get("caption") and yontem == "POST":
         veri = dict(veri, caption=caption_duzenle(veri["caption"], reels=veri.get("media_type") == "REELS"))
     veri = dict(veri or {}, access_token=TOKEN)
-    if yontem == "GET":
-        req = urllib.request.Request(f"{API}/{yol}?{urllib.parse.urlencode(veri)}")
-    else:
-        req = urllib.request.Request(f"{API}/{yol}", data=urllib.parse.urlencode(veri).encode(), method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Instagram hatası ({yol}): {e.read().decode(errors='replace')}")
+    for deneme in range(4):
+        if yontem == "GET":
+            req = urllib.request.Request(f"{API}/{yol}?{urllib.parse.urlencode(veri)}")
+        else:
+            req = urllib.request.Request(f"{API}/{yol}", data=urllib.parse.urlencode(veri).encode(), method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            govde = e.read().decode(errors="replace")
+            # istek sınırı (#4/#17/#32/#613, is_transient): bekleyip tekrar dene (1, 3, 6 dk)
+            if deneme < 3 and re.search(r'"code":\s*(4|17|32|613)\b|"is_transient":\s*true', govde):
+                bekle = (60, 180, 360)[deneme]
+                print(f"Instagram istek sınırı, {bekle} sn bekleniyor ({yol})", flush=True)
+                time.sleep(bekle)
+                continue
+            raise RuntimeError(f"Instagram hatası ({yol}): {govde}")
 
 
 _MEDYA_SHA = None
@@ -104,7 +112,7 @@ def hazir_bekle(cid, deneme=30):
             return
         if d.get("status_code") == "ERROR":
             raise RuntimeError(f"Instagram görseli işleyemedi: {d}")
-        time.sleep(4)
+        time.sleep(8)  # seyrek sorgu: istek sınırına takılmasın
     raise RuntimeError("Instagram işleme zaman aşımı")
 
 
