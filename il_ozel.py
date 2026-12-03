@@ -28,7 +28,7 @@ TEMALAR = [
          baslik="orta"),
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "lacivert", "gokyuzu"]}
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -36,7 +36,7 @@ SIVAS_ILCELER = ["Akıncılar", "Altınyayla", "Divriği", "Doğanşar", "Gemere
                  "Kangal", "Koyulhisar", "Suşehri", "Şarkışla", "Ulaş", "Yıldızeli", "Zara"]
 
 
-YORUMLU = {"Adana"}  # kartta kısa hava yorumu olan iller (ortak sayfa isteği)
+YORUM = True  # tüm ile özel kartlarda kısa hava yorumu (ortak sayfa isteği)
 
 
 def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
@@ -53,7 +53,9 @@ def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
             "firtina": "gök gürültülü sağanaklı", "kar": "karlı", "karla_yagmur": "karla karışık yağmurlu",
             "sis": "sisli"}.get(tp, mt.lower())
     his = "ılık" if mx is not None and mx >= 18 else "serin" if mx is not None and mx >= 10 else "soğuk"
-    c = [f"{il}'{'da' if il[-1] in 'aıou' else 'de'} bugün {hava}, {his} bir gün var ({mx}°/{mn}°)."]
+    son_u = next(ch for ch in reversed(il.lower()) if ch in "aeıioöuü")
+    ek = ("t" if il[-1].lower() in "çfhkpsşt" else "d") + ("a" if son_u in "aıou" else "e")
+    c = [f"{il}'{ek} bugün {hava}, {his} bir gün var ({mx}°/{mn}°)."]
 
     def liste(x):
         x = x[:3]
@@ -63,7 +65,7 @@ def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
     if yagis and tp not in ("yagmur", "firtina"):
         c.append(f"{liste(yagis)} {'ilçelerinde' if len(yagis) > 1 else 'ilçesinde'} yağış bekleniyor, şemsiyenizi unutmayın. ☔")
     elif tp in ("yagmur", "firtina"):
-        c.append("Gün boyu yağış var, şemsiyesiz çıkmayın ☔")
+        c.append("Gün boyu yağış var, şemsiyesiz çıkmayın. ☔")
     if sis:
         c.append(f"Sabah saatlerinde {liste(sis)} çevresinde sis var, sürücüler dikkat. 🌫️")
     if mn is not None and mn <= 2:
@@ -78,6 +80,10 @@ def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
         elif fark <= -3:
             c.append(f"Yarın sıcaklık düşüyor ({ym['max']}°).")
     return " ".join(c[:3] if kisa else c)
+
+
+def emojisiz(s):
+    return re.sub(r"\s*[^\w\s.,;:!?°/()'’%-]+", "", s)  # kart yazı tipinde emoji yok
 
 
 def gunluk(istno):
@@ -218,8 +224,8 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         d.text((x + 170, yk + 128), mt, font=fm, fill=(255, 255, 255, 230))
     # --- kısa hava yorumu (ortak sayfa isteği): merkez kartlarının altında
     ek_y = 0
-    if il in YORUMLU:
-        metin = re.sub(r"\s*[^\w\s.,;:!?°/()'’%-]+", "", hava_yorumu(il, merkez, ilce_v, tarih))  # yazı tipinde emoji yok
+    if YORUM:
+        metin = emojisiz(hava_yorumu(il, merkez, ilce_v, tarih))
         fy = font("SemiBold", 29)
         sat, s = [], ""
         for k_ in metin.split():
@@ -403,7 +409,7 @@ def main():
             continue
         gun_ad = {1: "bugün", 2: "yarın"}.get(gun, f"{GUNLER[tarih.weekday()]} ({tarih.day} {AYLAR[tarih.month]})")
         yorum_c = ""
-        if a.il in YORUMLU:
+        if YORUM:
             try:
                 yorum_c = "🗣️ " + hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
                                                             if tarih.isoformat() in v], tarih, kisa=False) + "\n\n"

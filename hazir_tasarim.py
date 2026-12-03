@@ -179,6 +179,36 @@ def kart(il, n, merkez, ilce_v, tarih, yol, faz=None, _ikonlar=None):
         d.text((tx, y0 + h * .68), f"{v['max']}°", font=fb, fill=yazi, anchor="lm")
         d.text((tx + d.textlength(f"{v['max']}°", font=fb) + 4, y0 + h * .71), f"/ {v['min']}°",
                font=font("SemiBold", int(h * .17)), fill=yazi, anchor="lm")
+    # kısa hava yorumu: son ilçe satırı ile yorum çağrısı bandı arasındaki boşlukta, yarı saydam cam kutu
+    try:
+        from il_ozel import hava_yorumu, emojisiz, YORUM
+        if YORUM:
+            cumle = [x.strip().rstrip(".") + "." for x in emojisiz(hava_yorumu(il, merkez, ilce_v, tarih)).split(". ") if x.strip()]
+            alt = max(b[3] for b in cfg["ilce"])
+            by0, by1 = alt + 14, alt + 116
+            fy = font("Bold", 26)
+            d = ImageDraw.Draw(img, "RGBA")
+
+            def sar(metin):
+                sat, s = [], ""
+                for k_ in metin.split():
+                    if s and d.textlength(s + " " + k_, font=fy) > img.width - 160:
+                        sat.append(s); s = k_
+                    else:
+                        s = (s + " " + k_).strip()
+                return sat + [s]
+            sat = sar(cumle[0])
+            for n_ in range(len(cumle), 1, -1):  # 2 satıra sığan en çok cümle
+                if len(sar(" ".join(cumle[:n_]))) <= 2:
+                    sat = sar(" ".join(cumle[:n_])); break
+            sat = sat[:2]
+            x0, x1 = cfg["mk"][0][0], cfg["mk"][-1][2]
+            d.rounded_rectangle([x0, by0, x1, by1], radius=22, fill=(255, 255, 255, 215), outline=(255, 255, 255, 255), width=2)
+            d.rounded_rectangle([x0 + 14, by0 + 16, x0 + 20, by1 - 16], radius=3, fill=(245, 180, 0))
+            for i_, s_ in enumerate(sat):
+                d.text((x0 + 36, by0 + 16 + i_ * 38 + (19 if len(sat) == 1 else 0)), s_, font=fy, fill=(25, 45, 80))
+    except Exception as e:
+        print("Hava yorumu eklenemedi:", e)
     if cfg.get("kontur"):  # kart çevrelerine belirgin çizgi
         d = ImageDraw.Draw(img, "RGBA")
         for b in cfg["mk"] + cfg["ilce"]:
