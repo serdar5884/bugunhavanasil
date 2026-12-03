@@ -29,7 +29,7 @@ TEMALAR = [
          baslik="orta"),
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "acik", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
