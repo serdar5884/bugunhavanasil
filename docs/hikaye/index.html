@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Günün hava durumu hikâyesi · @bugun.hava.nasil</title>
+<meta name="theme-color" content="#0c1e46">
+<style>
+  :root { --sari:#ffcd00; --lac:#0c1e46; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#fff;
+         background:linear-gradient(180deg,#1d4a8c,#0c1e46 70%); min-height:100vh; }
+  main { max-width:460px; margin:0 auto; padding:18px 16px 40px; text-align:center; }
+  h1 { font-size:22px; margin:6px 0 2px; } h1 b { color:var(--sari); }
+  .tarih { opacity:.85; font-size:15px; margin-bottom:14px; }
+  .kutu { position:relative; border-radius:18px; overflow:hidden; background:#00000040; aspect-ratio:9/16;
+          box-shadow:0 10px 30px #0006; }
+  video, .kutu img { width:100%; height:100%; object-fit:cover; display:block; }
+  .durum { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; font-size:16px; }
+  button, a.btn { display:block; width:100%; margin-top:12px; padding:16px; border:0; border-radius:14px; font-size:18px;
+                  font-weight:800; cursor:pointer; text-decoration:none; }
+  .ana { background:var(--sari); color:#1b1b1b; }
+  .ikinci { background:#ffffff22; color:#fff; border:1px solid #ffffff55 !important; }
+  .not { font-size:13px; opacity:.8; margin-top:14px; line-height:1.45; }
+  .hata { color:#ffb4b4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Günün hikâyesi <b id="sayfa"></b></h1>
+  <div class="tarih" id="tarih"></div>
+  <div class="kutu">
+    <video id="vid" playsinline muted loop autoplay></video>
+    <div class="durum" id="durum">Yükleniyor…</div>
+  </div>
+  <button class="ana" id="paylas" hidden>📲 Instagram'da paylaş / Kaydet</button>
+  <button class="ana" id="indir">⬇️ Videoyu indir</button>
+  <button class="ikinci" id="gorsel">🖼️ Sadece görseli indir</button>
+  <p class="not">Video her sabah otomatik yenilenir. <b>Paylaş</b>'a basıp Instagram → Hikâye'yi seçebilir ya da indirip
+    hikâyenize ekleyebilirsiniz. Bu sayfayı ana ekranınıza ekleyin, her sabah tek dokunuşla açın.<br>
+    Kaynak: Meteoroloji Genel Müdürlüğü · @bugun.hava.nasil</p>
+</main>
+<script>
+const p = new URLSearchParams(location.search);
+const s = (p.get("s") || "").replace(/[^a-zA-Z0-9._-]/g, "");
+const kok = "https://raw.githubusercontent.com/serdar5884/bugunhavanasil/hikaye/";
+const t = Date.now();
+const vUrl = kok + encodeURIComponent(s) + "_hikaye.mp4?t=" + t;
+const gUrl = kok + encodeURIComponent(s) + "_hikaye.jpg?t=" + t;
+const gun = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
+document.getElementById("sayfa").textContent = s ? "@" + s : "";
+document.getElementById("tarih").textContent = gun;
+const durum = document.getElementById("durum"), vid = document.getElementById("vid");
+let blob = null;
+
+async function al(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return r.blob();
+}
+function indir(b, ad) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = ad;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const ad = () => `hava_${s}_${new Date().toISOString().slice(0, 10)}`;
+
+(async () => {
+  if (!s) { durum.innerHTML = '<span class="hata">Sayfa adı eksik.</span>'; return; }
+  try {
+    blob = await al(vUrl);
+    vid.src = URL.createObjectURL(blob);
+    durum.hidden = true;
+    const dosya = new File([blob], ad() + ".mp4", { type: "video/mp4" });
+    if (navigator.canShare && navigator.canShare({ files: [dosya] })) {
+      const b = document.getElementById("paylas");
+      b.hidden = false;
+      b.onclick = () => navigator.share({ files: [dosya] }).catch(() => {});
+    }
+  } catch (e) {
+    durum.innerHTML = '<span class="hata">Bugünün videosu henüz hazır değil. Sabah 07:30\'dan sonra tekrar deneyin.</span>';
+  }
+})();
+document.getElementById("indir").onclick = async () => {
+  try { indir(blob || await al(vUrl), ad() + ".mp4"); } catch (e) { alert("Video henüz hazır değil."); }
+};
+document.getElementById("gorsel").onclick = async () => {
+  try { indir(await al(gUrl), ad() + ".jpg"); } catch (e) { alert("Görsel henüz hazır değil."); }
+};
+</script>
+</body>
+</html>
