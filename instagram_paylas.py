@@ -173,6 +173,35 @@ def reels(klasor, yayinlama=True):
     return mid
 
 
+def genel(klasor):
+    """Türkiye geneli yorum kartını (genel_reels.jpg, 9:16) ayrıca müzikli Reels olarak paylaşır."""
+    from hareket import hareketlendir
+    jpg = os.path.join(klasor, "genel_reels.jpg")
+    if not os.path.exists(jpg):
+        sys.exit("genel_reels.jpg yok")
+    cap = open(os.path.join(klasor, "caption.txt"), encoding="utf-8").read()
+    try:
+        sahne = json.load(open(os.path.join(klasor, "ozet.json"), encoding="utf-8")).get("sahne", "")
+    except Exception:
+        sahne = ""
+    ef = {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina"}.get(sahne)
+    if ef is None:  # özet yoksa yorumdan
+        cl = cap.lower()
+        ef = "kar" if "kar yağış" in cl else "yagmur" if "yağmur" in cl else None
+    mp4 = hareketlendir(jpg, ef, jpg[:-4] + "_8sn.mp4", sure=8, soluk=[(0, .2, 1, .85)])
+    m = muzik_degistir(mp4, 6)
+    if m:
+        mp4, sanatci = m
+        cap += f"\n\n🎵 Müzik: {sanatci} (Pixabay)"
+    cap = cap.replace("bölge bölge hava durumu", "hava durumu yorumu", 1) + "\n\n👉 Bölge bölge kartlar profilde!"
+    veri = {"media_type": "REELS", "video_url": url(mp4), "caption": cap, "share_to_feed": "true", "cover_url": url(jpg)}
+    cid = istek(f"{USER}/media", veri)["id"]
+    hazir_bekle(cid, deneme=60)
+    mid = istek(f"{USER}/media_publish", {"creation_id": cid})["id"]
+    print("Genel yorum Reels paylaşıldı:", mid)
+    return mid
+
+
 AKIS_SINIRI = 3          # uyarı/haber/yurt geneli kartlarından günde en fazla bu kadarı akışa (Reels) düşer, gerisi sadece hikâye
 SESSIZ = (23, 0), (6, 30)  # bu saatler arası paylaşım yok (kırmızı uyarı hikâyesi hariç); kartlar kuyrukta bekler
 KUYRUK_OMRU = 14 * 3600    # saniye: bundan eski kartlar artık paylaşılmaz
@@ -414,6 +443,8 @@ if __name__ == "__main__":
         karusel(sys.argv[2])
     elif komut == "reels":
         reels(sys.argv[2])
+    elif komut == "genel":
+        genel(sys.argv[2])
     elif komut == "reels-test":
         reels(sys.argv[2], yayinlama=False)
     elif komut == "hikaye":
