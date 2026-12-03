@@ -430,7 +430,7 @@
      "Ekonomim",
      "Aksaray Haberleri"
     ],
-    "kaynak_say": 55,
+    "kaynak_say": 57,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -447,7 +447,7 @@
      "Habertürk",
      "Milliyet"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 22,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -475,5 +475,34 @@
    }
   },
   "sayi": 3
+ },
+ "2026-12-04": {
+  "iller": {
+   "Konya": "Google Haberler: Konya’da yarın okullar tatil edildi! İşte tatil olan ilçeler"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Konya": {
+    "tum": false,
+    "ilceler": [
+     "Selçuklu",
+     "Meram",
+     "Karatay"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Bundle"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   }
+  }
  }
 }
