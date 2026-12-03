@@ -6,6 +6,7 @@ on:
       gun: {default: "1"}
       paylas: {description: "Instagram'da paylaş (evet/hayır)", default: "hayır"}
       ortak: {description: "Sadece bu sayfa(lar)a davet (virgülle); boşsa ortaklar.json", default: ""}
+      varyant: {description: "Kaç tasarım (sayfa sayısı)", default: "1"}
 permissions:
   contents: write
 jobs:
@@ -21,7 +22,7 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
           pip install -q -r requirements.txt
-          python -u il_ozel.py --il "${{ inputs.il }}" --gun ${{ inputs.gun }} --video --cikti "yayin/il_ozel/${{ inputs.il }}"
+          python -u il_ozel.py --il "${{ inputs.il }}" --gun ${{ inputs.gun }} --video --varyant ${{ inputs.varyant }} --cikti "yayin/il_ozel/${{ inputs.il }}"
           git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
           git add yayin/il_ozel; git commit -qm "İle özel görsel" || true; for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Paylaş
