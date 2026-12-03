@@ -27,11 +27,13 @@ TEMALAR = [
          logo="logolar/adana.haberi.png"),  # @adana.haberi: kendi logosu sağ üstte
     dict(ad="turuncu", ton=((255, 176, 72), (196, 64, 36)), oran=.62, vurgu=(255, 244, 170), kart=((200, 86, 40), (140, 42, 28)),
          duzen="liste", baslik="orta"),  # @adanahabersondakika: sıcak turuncu, ortalı başlık, liste düzeni
+    dict(ad="radar", ton=((22, 52, 58), (6, 16, 22)), oran=.6, vurgu=(90, 255, 180), kart=((24, 78, 78), (10, 38, 44))),
+    # @adana.radar: koyu gece mavisi-yeşil, radar ekranı hissi
     dict(ad="zumrut", ton=((20, 160, 135), (10, 45, 80)), vurgu=(170, 255, 205), kart=((25, 120, 115), (10, 60, 85)),
          baslik="orta"),
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
