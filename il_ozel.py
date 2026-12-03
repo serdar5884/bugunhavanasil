@@ -58,7 +58,9 @@ def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
     his = "ılık" if mx is not None and mx >= 18 else "serin" if mx is not None and mx >= 10 else "soğuk"
     son_u = next(ch for ch in reversed(il.lower()) if ch in "aeıioöuü")
     ek = ("t" if il[-1].lower() in "çfhkpsşt" else "d") + ("a" if son_u in "aıou" else "e")
-    c = [f"{il}'{ek} bugün {hava}, {his} bir gün var ({mx}°/{mn}°)."]
+    fark_g = (tarih - datetime.datetime.now(TR).date()).days
+    ne_zaman = {0: "bugün", 1: "yarın"}.get(fark_g, GUNLER[tarih.weekday()].lower())
+    c = [f"{il}'{ek} {ne_zaman} {hava}, {his} bir gün var ({mx}°/{mn}°)."]
 
     def liste(x):
         x = x[:3]
