@@ -24,6 +24,8 @@ TEMALAR = [
     dict(ad="zumrut", ton=((20, 160, 135), (10, 45, 80)), vurgu=(170, 255, 205), kart=((25, 120, 115), (10, 60, 85)),
          baslik="orta"),
 ]
+# ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
+IL_TEMA = {"Adana": ["zumrut"]}
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -309,6 +311,8 @@ def main():
         hazir = hazir_tasarim.var_mi(a.il)  # ile özel hazır tasarımlar (tasarimlar/<İl>/) varsa onlar
         try:
             kod = hazir and hazir_tasarim.ayar(a.il, k).get("kod")  # bu sayfa için kodla çizilen tema (ör. "acik")
+            if not kod and a.il in IL_TEMA and k < len(IL_TEMA[a.il]):
+                kod = IL_TEMA[a.il][k]
             tema_k = next((i for i, x in enumerate(TEMALAR) if x["ad"] == kod), k) if kod else k
             if kod:
                 gorsel(a.il, merkez, ilceler, tarih, yol, gun, tema_k)
