@@ -21,11 +21,13 @@ TEMALAR = [
     dict(ad="gunbatimi", ton=((250, 130, 60), (130, 25, 85)), vurgu=(255, 240, 160), kart=((170, 60, 80), (95, 20, 65)),
          duzen="liste"),
     dict(ad="acik", ton=((236, 241, 248), (205, 214, 228)), oran=.2, kart=((104, 122, 156), (66, 82, 114)), simge="alt"),
+    dict(ad="lacivert", ton=((60, 110, 175), (12, 30, 70)), oran=.6, vurgu=(255, 215, 90), kart=((35, 75, 135), (14, 36, 84)),
+         logo="logolar/adana.haberi.png"),  # @adana.haberi: kendi logosu sağ üstte
     dict(ad="zumrut", ton=((20, 160, 135), (10, 45, 80)), vurgu=(170, 255, 205), kart=((25, 120, 115), (10, 60, 85)),
          baslik="orta"),
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut"]}
+IL_TEMA = {"Adana": ["zumrut", "lacivert"]}
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -138,6 +140,15 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
     tx = X(tr, font("Medium", 30)) + (22 if orta else 0)
     takvim_ikon(d, tx - 44 if orta else M, 232, 30)
+    if T.get("logo") and os.path.exists(T["logo"]):  # ortak sayfanın kendi logosu (isteğiyle), sağ üst
+        lg = Image.open(T["logo"]).convert("RGBA")
+        lw = 300
+        lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
+        if img.mode == "RGBA":
+            img.alpha_composite(lg, (W - M - lw, 34))
+        else:
+            img.paste(lg, (W - M - lw, 34), lg)
+        d = ImageDraw.Draw(img, "RGBA")
     d.text((tx if orta else M + 44, 228), tr, font=font("Medium", 30), fill=(255, 255, 255, 220))
     # --- merkez: bugün ve yarın (yan yana iki cam kart)
     yarin = (tarih + datetime.timedelta(days=1)).isoformat()
