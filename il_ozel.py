@@ -5,6 +5,7 @@ Yerel sayfalarla ortak gönderi (Collab) veya hikâye için.
 
 Kullanım: python il_ozel.py --il Sivas --cikti yayin/il_ozel      (--demo: örnek veri, --gun 2: yarın)
 """
+import re
 import argparse, datetime, os, random, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw
@@ -33,6 +34,50 @@ GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", 
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 SIVAS_ILCELER = ["Akıncılar", "Altınyayla", "Divriği", "Doğanşar", "Gemerek", "Gölova", "Gürün", "Hafik", "İmranlı",
                  "Kangal", "Koyulhisar", "Suşehri", "Şarkışla", "Ulaş", "Yıldızeli", "Zara"]
+
+
+YORUMLU = {"Adana"}  # kartta kısa hava yorumu olan iller (ortak sayfa isteği)
+
+
+def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
+    """MGM tahmininden kural tabanlı, samimi kısa yorum (tahmin uydurmaz, sadece veriyi cümleye çevirir)."""
+    t = tarih.isoformat()
+    y = (tarih + datetime.timedelta(days=1)).isoformat()
+    m = merkez.get(t) or {}
+    mt, tp = HADISE.get(m.get("hadise") or "", ("değişken", "bulut"))
+    mx, mn = m.get("max"), m.get("min")
+    yagis = [v["il"] for v in ilce_v if HADISE.get(v.get("hadise") or "", ("", ""))[1] in ("yagmur", "firtina", "karla_yagmur")]
+    kar = [v["il"] for v in ilce_v if HADISE.get(v.get("hadise") or "", ("", ""))[1] == "kar"]
+    sis = [v["il"] for v in ilce_v if HADISE.get(v.get("hadise") or "", ("", ""))[1] == "sis"]
+    hava = {"gunes": "güneşli ve açık", "az_bulut": "parçalı bulutlu", "bulut": "bulutlu", "yagmur": "yağmurlu",
+            "firtina": "gök gürültülü sağanaklı", "kar": "karlı", "karla_yagmur": "karla karışık yağmurlu",
+            "sis": "sisli"}.get(tp, mt.lower())
+    his = "ılık" if mx is not None and mx >= 18 else "serin" if mx is not None and mx >= 10 else "soğuk"
+    c = [f"{il}'{'da' if il[-1] in 'aıou' else 'de'} bugün {hava}, {his} bir gün var ({mx}°/{mn}°)."]
+
+    def liste(x):
+        x = x[:3]
+        return ", ".join(x[:-1]) + " ve " + x[-1] if len(x) > 1 else x[0]
+    if kar:
+        c.append(f"{liste(kar)} {'ilçelerinde' if len(kar) > 1 else 'ilçesinde'} kar yağışı bekleniyor, yollarda dikkatli olun. ❄️")
+    if yagis and tp not in ("yagmur", "firtina"):
+        c.append(f"{liste(yagis)} {'ilçelerinde' if len(yagis) > 1 else 'ilçesinde'} yağış bekleniyor, şemsiyenizi unutmayın. ☔")
+    elif tp in ("yagmur", "firtina"):
+        c.append("Gün boyu yağış var, şemsiyesiz çıkmayın ☔")
+    if sis:
+        c.append(f"Sabah saatlerinde {liste(sis)} çevresinde sis var, sürücüler dikkat. 🌫️")
+    if mn is not None and mn <= 2:
+        c.append("Gece don riski var, sıkı giyinin. 🧣")
+    elif mx is not None and mn is not None and mx - mn >= 10:
+        c.append("Akşam serinliyor, yanınıza ince bir mont alın. 🧥")
+    ym = merkez.get(y)
+    if ym and mx is not None and ym.get("max") is not None and not kisa:
+        fark = ym["max"] - mx
+        if fark >= 3:
+            c.append(f"Yarın hava ısınıyor ({ym['max']}°).")
+        elif fark <= -3:
+            c.append(f"Yarın sıcaklık düşüyor ({ym['max']}°).")
+    return " ".join(c[:3] if kisa else c)
 
 
 def gunluk(istno):
@@ -171,8 +216,27 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
                fill=(255, 255, 255, 200))
         fm = metni_sigdir(d, mt, "SemiBold", 26, kw2 - 185)
         d.text((x + 170, yk + 128), mt, font=fm, fill=(255, 255, 255, 230))
+    # --- kısa hava yorumu (ortak sayfa isteği): merkez kartlarının altında
+    ek_y = 0
+    if il in YORUMLU:
+        metin = re.sub(r"\s*[^\w\s.,;:!?°/()'’%-]+", "", hava_yorumu(il, merkez, ilce_v, tarih))  # yazı tipinde emoji yok
+        fy = font("SemiBold", 29)
+        sat, s = [], ""
+        for k_ in metin.split():
+            if s and d.textlength(s + " " + k_, font=fy) > W - 2 * M - 70:
+                sat.append(s); s = k_
+            else:
+                s = (s + " " + k_).strip()
+        sat = (sat + [s])[:4]
+        bh = 30 + len(sat) * 38
+        by = yk + kh2 + 16
+        cam_kart(img, [M, by, W - M, by + bh], r=22)
+        d.rounded_rectangle([M + 14, by + 16, M + 20, by + bh - 16], radius=3, fill=SARI)
+        for i_, s_ in enumerate(sat):
+            d.text((M + 38, by + 14 + i_ * 38), s_, font=fy, fill="white")
+        ek_y = bh + 16
     # --- ilçeler (bugün, 4 sütun)
-    y0 = yk + kh2 + 62
+    y0 = yk + kh2 + 62 + ek_y
     sut = 4 if len(ilce_v) > 9 else 3 if len(ilce_v) > 4 else 2  # az ilçeli illerde kartlar büyür, boşluk kalmaz
     etk = {"BUGÜN": "Bugün", "YARIN": "Yarın", "ÖBÜR GÜN": "Öbür gün"}.get(gunler2[0][1], gunler2[0][1].title())
     d.text((M, y0 - 44), f"İlçeler · {etk}", font=font("Bold", 28), fill=SARI)
@@ -338,7 +402,14 @@ def main():
             print(f"{tarih} görseli üretilemedi:", e)
             continue
         gun_ad = {1: "bugün", 2: "yarın"}.get(gun, f"{GUNLER[tarih.weekday()]} ({tarih.day} {AYLAR[tarih.month]})")
-        cap = (f"📍 {a.il} – {gun_ad} hava nasıl? Merkezde bugün ve yarın, tüm ilçelerde bugün 👇\n\n"
+        yorum_c = ""
+        if a.il in YORUMLU:
+            try:
+                yorum_c = "🗣️ " + hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
+                                                            if tarih.isoformat() in v], tarih, kisa=False) + "\n\n"
+            except Exception:
+                pass
+        cap = (f"📍 {a.il} – {gun_ad} hava nasıl? Merkezde bugün ve yarın, tüm ilçelerde bugün 👇\n\n" + yorum_c +
                f"💬 Yorumlara \"{a.il} 5 günlük\" yaz, tahmini hemen gönderelim!\n"
                f"📤 Hemşehrilerine gönder, hazırlıklı olsunlar!\n\n"
                f"Kaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
