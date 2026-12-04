@@ -31,6 +31,8 @@ TEMALAR = [
     # @adana.radar: koyu gece mavisi-yeşil, radar ekranı hissi
     dict(ad="zumrut", ton=((20, 160, 135), (10, 45, 80)), vurgu=(170, 255, 205), kart=((25, 120, 115), (10, 60, 85)),
          baslik="orta"),
+    dict(ad="elektrik", ton=((30, 140, 255), (8, 24, 110)), oran=.62, vurgu=(0, 235, 255), kart=((20, 95, 225), (8, 40, 150)),
+         baslik="orta"),  # @sivashaberajansi: parlak kraliyet mavisi, turkuaz vurgu
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
 IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
