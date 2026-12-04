@@ -50,9 +50,7 @@ def turkiye_yorumu(tum, gun=1):
     soguk = min(hepsi, key=lambda v: v["min"] if v["min"] is not None else 99) if hepsi else None
 
     if soguk_b and acik_b:
-        ky = "kar" if any(sahne[b] == "karli" for b in soguk_b) else "yağmur"
-        baslik = f"{KISA[soguk_b[0]]}'da {ky},\n{KISA[acik_b[0]]}'de güneş!" if False else \
-            f"TÜRKİYE İKİYE BÖLÜNDÜ!"
+        baslik = "HAVA BÖLGEDEN BÖLGEYE DEĞİŞİYOR!"
     elif len(kar) >= 3:
         baslik = f"{len(kar)} İLDE KAR VAR!"
     elif len(yag) >= 10:
@@ -64,7 +62,7 @@ def turkiye_yorumu(tum, gun=1):
 
     c = []
     if soguk_b and acik_b:
-        c.append(f"{kim} Türkiye'de iki ayrı mevsim var: {_liste([KISA[b] for b in soguk_b])} tarafında hava "
+        c.append(f"{kim} Türkiye'de bölgeler arasında fark büyük: {_liste([KISA[b] for b in soguk_b])} tarafında hava "
                  f"{SAHNE_AD[sahne[soguk_b[0]]]}, {_liste([KISA[b] for b in acik_b])} tarafında ise güneş yüzünü gösteriyor.")
     else:
         c.append(f"{kim} Türkiye'nin büyük bölümünde hava {SAHNE_AD[max(sahne.values(), key=list(sahne.values()).count)]}.")
