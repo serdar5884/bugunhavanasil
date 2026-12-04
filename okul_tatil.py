@@ -126,7 +126,7 @@ def ilce_il(metin):
     return sorted(set(sonuc)) if len(set(sonuc)) == 1 else []  # belirsizse (aynı ad iki ilde) sayma
 
 
-def hedef_gun(metin, yayin):
+def hedef_gun(metin, yayin, saatle=False):
     """Tatilin hangi gün olduğu (date) ya da None."""
     t = metin.replace("I", "ı").replace("İ", "i").lower()
     m = re.search(r"(\d{1,2})\s+(" + "|".join(AYLAR[1:]) + r")", t)
@@ -139,6 +139,11 @@ def hedef_gun(metin, yayin):
         return yayin.date() + datetime.timedelta(days=1)
     if "bugün" in t:
         return yayin.date()
+    if saatle:  # tarihsiz başlık: akşam (18+) çıktıysa ertesi gün, sabah (10 öncesi) çıktıysa o gün; arası belirsiz
+        if yayin.hour >= 18:
+            return yayin.date() + datetime.timedelta(days=1)
+        if yayin.hour < 10:
+            return yayin.date()
     return None  # tarihsiz başlık hangi güne ait belli değil: kullanılmaz (Konya 2 Aralık haberi 3 Aralık sanılmıştı)
 
 
@@ -175,7 +180,7 @@ def duyurular(simdi):
             # il SADECE başlıktan: Google Haberler açıklaması başka haberlerin başlıklarını da içeriyor (yanlış il çıkıyordu)
             baslik_temiz = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
             iller = il_bul(baslik_temiz) or ilce_il(baslik_temiz)
-            gun = hedef_gun(baslik_temiz if kaynak == "Google Haberler" else metin, yayin)
+            gun = hedef_gun(baslik_temiz if kaynak == "Google Haberler" else metin, yayin, saatle=(kaynak == "Google Haberler"))
             if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
                 continue
             kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
@@ -188,6 +193,8 @@ def duyurular(simdi):
                     print("Olumsuz bölüm, sayılmadı:", il, "|", baslik_temiz)
                     continue
                 ilc = ilceleri_bul(baslik_temiz, il)
+                if not ilc and re.search(r"(il|kent)\s+merkez|merkezde|merkezindeki", bolum, re.I) and not re.search(r"tüm ilçe", bolum, re.I):
+                    ilc = ["Merkez"]  # sadece il merkezi: "il geneli" sayılmaz
                 tum = not ilc and not re.search(r"ilçe", baslik_temiz, re.I)  # ilçe adı/ilçe kelimesi yoksa ilin tamamı
                 k = sonuc.setdefault(gun.isoformat(), {}).setdefault(il, {"kaynak": f"{kaynak}: {kay[:90]}", "tum": False,
                                                                           "ilceler": []})
