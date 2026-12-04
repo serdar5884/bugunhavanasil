@@ -526,9 +526,11 @@
      "İşte Kocaeli Gazetesi",
      "Haber7",
      "Samsun Gazetesi",
-     "dokuz8HABER"
+     "dokuz8HABER",
+     "Evrensel",
+     "Manşet Haber"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
