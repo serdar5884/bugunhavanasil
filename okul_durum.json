@@ -467,7 +467,8 @@
  "2026-12-04": {
   "iller": {
    "Konya": "Google Haberler: Konya’da yarın okullar tatil edildi! İşte tatil olan ilçeler",
-   "Yozgat": "Elle doğrulandı"
+   "Yozgat": "Elle doğrulandı",
+   "Çorum": "Google Haberler: Çorum İskilip'te deprem sonrası okullar tatil edildi"
   },
   "paylasilan": [
    "Yozgat (Merkez)"
@@ -504,6 +505,38 @@
     "tum_acik": false,
     "notlar": [],
     "linkler": []
+   },
+   "Çorum": {
+    "tum": false,
+    "ilceler": [
+     "İskilip"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Sözcü Gazetesi",
+     "CNN Türk",
+     "Cumhuriyet",
+     "Notbir",
+     "Ege Postası",
+     "Howl.Link",
+     "T24",
+     "Yeni Yaşam Gazetesi",
+     "Halk TV",
+     "İşte Kocaeli Gazetesi",
+     "Haber7",
+     "Samsun Gazetesi",
+     "dokuz8HABER"
+    ],
+    "kaynak_say": 14,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 1
