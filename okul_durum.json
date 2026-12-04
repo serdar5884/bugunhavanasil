@@ -528,9 +528,10 @@
      "Samsun Gazetesi",
      "dokuz8HABER",
      "Evrensel",
-     "Manşet Haber"
+     "Manşet Haber",
+     "Ege Saati"
     ],
-    "kaynak_say": 26,
+    "kaynak_say": 39,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
