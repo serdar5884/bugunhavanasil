@@ -78,7 +78,18 @@ def turkiye_yorumu(tum, gun=1):
 
 
 def yorum_karti(tum, tarih, yol, gun=1, H=1350):
-    """Bölge kartlarından önce gelen yorum kartı (1080xH)."""
+    """Bölge kartlarından önce gelen yorum kartı (1080xH). Güne göre 5 stil arasında döner (0 = klasik)."""
+    stil = (tarih.toordinal() + (0 if gun in (1, 2) else 1)) % 5
+    if stil:
+        try:
+            import genel_tasarim
+            return genel_tasarim.tasarim_kart(tum, tarih, yol, gun, H, stil - 1)
+        except Exception as e:
+            print("Yeni tasarım çizilemedi, klasik kullanılıyor:", e, flush=True)
+    return _klasik_kart(tum, tarih, yol, gun, H)
+
+
+def _klasik_kart(tum, tarih, yol, gun=1, H=1350):
     import hava_bot
     eski = hava_bot.H
     hava_bot.H = H
