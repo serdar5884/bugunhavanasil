@@ -13,6 +13,7 @@ import random
 import argparse, datetime, json, os, re, sys
 from hava_bot import BOLGELER, HADISE, mgm_get, merkezleri_yukle
 import instagram_paylas as ig
+import cevap_dili
 
 DURUM = "yorum_durum.json"  # uyarı botuyla çakışmasın diye ayrı dosya
 SON_GONDERI = 40  # tüm paylaşımlar Reels olduğu için günde 10+ gönderi var; son 40 gönderi (2-3 gün) izlenir
@@ -300,7 +301,7 @@ def istenen_gun(s, bugun, haric=()):
 GUN_UZUN = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 
-def cevap_metni(yorum, kullanici, baglam=None):
+def cevap_metni(yorum, kullanici, baglam=None, sadece_govde=False):
     iller = hedefleri_bul(yorum)
     if not iller:
         return None
@@ -314,10 +315,10 @@ def cevap_metni(yorum, kullanici, baglam=None):
             if gunler:
                 satirlar = [f"{simge(h)} {GUN_KISA[t.weekday()]} {t.day} {AYLAR[t.month][:3]}  {mx}° / {mn}°  {h}"
                             + (f" · 💨{rz} km/sa" if ruzgar_iste and rz is not None else "") for t, h, mx, mn, rz in gunler]
-                bloklar.append(f"📍 {il} – {len(gunler)} günlük\n" + "\n".join(satirlar))
+                bloklar.append(cevap_dili.bes_gun_baslik(il, len(gunler)) + "\n" + "\n".join(satirlar))
         if not bloklar:
             return None
-        return f"@{kullanici}\n" + "\n\n".join(bloklar) + "\n\nKaynak: Meteoroloji Genel Müdürlüğü"
+        return "\n\n".join(bloklar) if sadece_govde else cevap_dili.sarmala(kullanici, bloklar)
     gun_ad = istenen_gun(s, bugun, {sade(e.split(" (")[0]) for e, _ in iller})
     if "hafta sonu" in s or "haftasonu" in s:
         gun_ad = None
@@ -336,30 +337,28 @@ def cevap_metni(yorum, kullanici, baglam=None):
         gunler = [(t, "bugün" if t == bugun else "yarın" if (t - bugun).days == 1 else GUN_UZUN[t.weekday()])]
     else:
         gunler = [(bugun, "bugün")]
-    satirlar = []
+    nt = cevap_dili.niyet(s)
+    if nt == "genel" and baglam:  # haber gönderisine yorum: habere göre soru türü (Sivas? -> kar mı)
+        nt = {"kar": "kar", "firtina": "yagmur", "yagmur": "yagmur", "ruzgar": "ruzgar"}.get(baglam[0], "genel")
+    govdeler = []
     for il, istno in iller:
-        parcalar = []
+        yer = il.split(" (")[0]
+        yer_ta = bulunma_eki(yer)
+        gv = []
         for tarih, ad in gunler:
             v = tahmin(istno, tarih)
             if v is None and ad == "bugün":  # öğleden sonra MGM bugünü kaldırıyor -> yarını ver
                 tarih, ad = bugun + datetime.timedelta(days=1), "yarın"
                 v = tahmin(istno, tarih)
             if v:
-                parcalar.append(f"{simge(v[0])} {ad.capitalize()} ({tarih.day} {AYLAR[tarih.month]}): {v[0]}\n🌡️ En yüksek {v[1]}° · En düşük {v[2]}°"
-                                + (f"\n💨 Rüzgar {v[3]} km/sa" if v[3] is not None else ""))
-        if parcalar and baglam and len(gunler) == 1 and gunler[0][0] == baglam[1] and v:
-            tur, t, olumlu, olumsuz = baglam
-            yer = bulunma_eki(il.split(" (")[0])
-            ad = gunler[0][1]
-            ad = ad.capitalize() if ad in ("bugün", "yarın") else ad
-            cevap = (f"✅ Evet, {ad} ({t.day} {AYLAR[t.month]}) {yer} {olumlu}." if baglam_uyar(tur, v)
-                     else f"❌ Hayır, {ad} ({t.day} {AYLAR[t.month]}) {yer} {olumsuz}.")
-            parcalar.insert(0, cevap)
-        if parcalar:
-            satirlar.append(f"📍 {il}\n" + "\n".join(parcalar))
-    if not satirlar:
+                gv.append((ad, f"{tarih.day} {AYLAR[tarih.month]}", v + (HADISE.get(v[4], ("", "bulut"))[1],)))
+        if len(gv) == 1:
+            govdeler.append(cevap_dili.tek(nt, yer, yer_ta, gv[0][0], gv[0][2]))
+        elif gv:
+            govdeler.append(cevap_dili.cok_gun(nt, yer, yer_ta, gv))
+    if not govdeler:
         return None
-    return f"@{kullanici}\n" + "\n\n".join(satirlar) + "\n\nKaynak: Meteoroloji Genel Müdürlüğü"
+    return "\n\n".join(govdeler) if sadece_govde else cevap_dili.sarmala(kullanici, govdeler)
 
 
 OKUL_SORU = re.compile(r"okul|tatil|eğitim|egitim|ders(ler)? (var|yok)|kar tatili", re.I)
@@ -385,15 +384,10 @@ def okul_notu(yorum):
                 yer = (bulunma_eki(il) if k.get("tum") else
                        f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} {', '.join(k['ilceler'])} ilçe{'lerinde' if len(k['ilceler']) > 1 else 'sinde'}"
                        if k.get("ilceler") else f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} bazı ilçelerinde")
-                duyuru.append(f"🎉 Müjde! {yer} {'bugün' if gun == bugun else 'yarın'} "
-                              f"({gun.day} {AYLAR[gun.month]}) okullar tatil. Sıcak kal, dikkatli ol ❄️")
+                duyuru.append(cevap_dili.okul_var(yer, f"{'bugün' if gun == bugun else 'yarın'} ({gun.day} {AYLAR[gun.month]})"))
     if duyuru:
         return "\n\n" + "\n".join(duyuru)
-    return "\n\n" + random.choice([
-        "😔 Maalesef henüz beklediğin tatil kararı çıkmadı. Kararı valilik verir; genelde bir akşam önce açıklanır. "
-        "Gelirse ilk biz paylaşacağız, takipte kal! 🙏",
-        "🤞 Şimdilik bir tatil kararı yok. Valilik açıklama yaparsa anında sayfamızda olur, bildirimleri açık tut 🔔",
-        "😕 Tatil kararı henüz açıklanmadı. Kar yağışında karar çoğunlukla akşam saatlerinde gelir; çıkarsa hemen paylaşırız!"])
+    return "\n\n" + cevap_dili.okul_notu_yok()
 
 
 def belirsiz_sorusu(kullanici):
@@ -431,25 +425,19 @@ def okul_cevap(yorum, kullanici, caption):
         k = durum.get("kapsam", {}).get(il, {"tum": True, "ilceler": []}) if il in durum.get("iller", {}) else None
         yer = ilce or il
         if k is None:
-            satirlar.append(random.choice([
-                f"😔 Maalesef, {yer} için beklediğin {tyazi} tatil kararı henüz çıkmadı. Valilikten bir açıklama gelirse ilk biz paylaşacağız, takipte kal! 🙏",
-                f"😕 Henüz {yer} için {tyazi} tatil kararı açıklanmadı. Karar gelirse hemen sayfamızda olur, bildirimleri açık tut 🔔",
-                f"🤞 Şimdilik {yer} için {tyazi} tatil haberi yok. Valilik bir karar verirse anında paylaşacağız!"]))
+            satirlar.append(cevap_dili.okul_yok(yer, tyazi))
         elif k.get("tasimali"):
-            satirlar.append(f"🚌 {tyazi} {bulunma_eki(il)} okullar açık; sadece taşımalı eğitime ara verildi. "
-                            f"Servisle okula gidiyorsan senin için tatil 🙂")
+            satirlar.append(cevap_dili.okul_tasimali(bulunma_eki(il), tyazi))
         elif k.get("tum"):
-            satirlar.append(f"🎉 Müjde! {tyazi} {bulunma_eki(il)} okullar tatil. Sıcak kal, dikkatli ol ❄️")
+            satirlar.append(cevap_dili.okul_var(bulunma_eki(il), tyazi))
         elif ilce and ilce in k.get("ilceler", []):
-            satirlar.append(f"🎉 Müjde! {tyazi} {bulunma_eki(ilce)} okullar tatil. Sıcak kal, dikkatli ol ❄️")
+            satirlar.append(cevap_dili.okul_var(bulunma_eki(ilce), tyazi))
         elif k.get("ilceler"):
             liste = ", ".join(k["ilceler"])
-            satirlar.append((f"😔 Maalesef {bulunma_eki(ilce)} tatil kararı çıkmadı. " if ilce else "") +
-                            f"🏫 {tyazi} {il} için tatil sadece şu ilçelerde: {liste}.")
+            satirlar.append(cevap_dili.okul_ilceler(ilce, il, tyazi, liste))
         else:
-            satirlar.append(f"🏫 {tyazi} {il}'in bazı ilçelerinde tatil var; kendi ilçen için valiliğin duyurusuna bakmanı öneririz.")
-    hava = cevap_metni(yorum, kullanici, None) or ""
-    hava = "\n".join(hava.split("\n")[1:]).strip()  # ilk satır (@kullanıcı) zaten başta
+            satirlar.append(cevap_dili.okul_bazi(il, tyazi))
+    hava = cevap_metni(yorum, kullanici, None, sadece_govde=True) or ""
     return f"@{kullanici}\n" + "\n".join(satirlar) + ("\n\n" + hava if hava else "")
 
 
@@ -551,11 +539,9 @@ def main():
                 print("Tahmin alınamadı:", e)
                 continue
             if metin and not okul_haberi and okul_notu(y.get("text", "")):  # "okullar tatil olur mu?" -> tahmine valilik notu
-                metin = metin.replace("\n\nKaynak: Meteoroloji Genel Müdürlüğü", "") + okul_notu(y.get("text", "")) + "\n\nKaynak: Meteoroloji Genel Müdürlüğü"
+                metin = cevap_dili.kaynaksiz(metin) + okul_notu(y.get("text", ""))
             elif not metin and not yanit and OKUL_SORU.search(y.get("text", "")):
-                metin = (f"@{y.get('username', '')}\n🏫 Okulların tatil kararını valilik verir, biz tahmin yürütemeyiz. "
-                         "Karar genelde bir akşam önce valiliğin sitesinden ve sosyal medya hesaplarından duyurulur; "
-                         "açıklanınca sayfamızda da paylaşıyoruz.\n📍 İlini ya da ilçeni yazarsan kar tahminini hemen gönderelim!")
+                metin = f"@{y.get('username', '')}\n" + cevap_dili.okul_genel()
             if not metin:
                 hedefleri_bul(y.get("text", ""))
                 if SON_BELIRSIZ:
@@ -563,8 +549,7 @@ def main():
                     ilce, iller_b = next(iter(SON_BELIRSIZ.items()))
                     durum.setdefault("belirsiz_bekleyen", {})[y.get("username", "")] = {"ilce": ilce, "iller": iller_b}
             if not metin and not yanit and soru_mu(y.get("text", "")):
-                metin = (f"@{y.get('username', '')}\n📍 Hangi il ya da ilçe için sormuştun? Yoruma yazman yeterli, "
-                         f"Meteoroloji Genel Müdürlüğü tahminini hemen gönderelim 🙂\n(Örnek: \"Sivas yarın\", \"Kadıköy\", \"Erzurum cumartesi\")")
+                metin = f"@{y.get('username', '')}\n" + cevap_dili.hangi_yer()
             if not metin:
                 kume.add(y["id"])
                 if yanit:
