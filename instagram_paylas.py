@@ -188,7 +188,12 @@ def genel(klasor):
     if ef is None:  # özet yoksa yorumdan
         cl = cap.lower()
         ef = "kar" if "kar yağış" in cl else "yagmur" if "yağmur" in cl else None
-    mp4 = hareketlendir(jpg, ef, jpg[:-4] + "_8sn.mp4", sure=8, soluk=[(0, .2, 1, .85)])
+    try:  # hareketli haber yazısı (sayaç, daktilo, karaoke, çarpma); olmazsa eski sabit kart
+        from yazi_anim import genel_video
+        mp4 = genel_video(klasor, jpg[:-4] + "_yazi.mp4")
+    except Exception as e:
+        print("Hareketli yazı üretilemedi, sabit kart:", e, flush=True)
+        mp4 = hareketlendir(jpg, ef, jpg[:-4] + "_8sn.mp4", sure=8, soluk=[(0, .2, 1, .85)])
     m = muzik_degistir(mp4, 6)
     if m:
         mp4, sanatci = m

@@ -51,7 +51,7 @@ def pop(img, t, fo, cx, cy, olcek, fill, alfa=1.0, aci=0):
     img.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
 
 
-def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
+def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True, yagmur=False):
     """sayi: büyük sayaç (örn. 46); baslik2: ['İLDE', 'KAR VAR!']; cumleler: [daktilo, karaoke, çarpma] metinleri;
     vurgu: sarı yazılacak kelimeler."""
     hava_bot.H = H
@@ -68,21 +68,26 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
     for i, c in enumerate(cumleler):
         ks = c.split()
         yer, y2 = yerlestir(ks, fo, PX0 + 20, y, PX1 - PX0 - 40, LH, d0)
+        if y2 > PY1 - 30 and seg: break  # panele sığmıyorsa kalanı at
         seg.append(yer); y = y2 + 10
     yal = lambda k: any(k.strip(",.!").lower().startswith(v.lower()) for v in vurgu)
     # --- zamanlama (sn)
-    T_BAND, T_SAYAC, T_H2, T_IKON, T_PAN = 0.1, 0.5, 1.5, 2.0, 2.3
-    T_DAK = 2.6; dak_n = sum(len(k) + 1 for k, *_ in seg[0]); dak_s = dak_n / 17
-    T_KAR = T_DAK + dak_s + .35; kar_s = len(seg[1]) / 3.6
-    T_CARP = T_KAR + kar_s + .4
-    T_CTA = T_CARP + .9
-    SURE = T_CTA + 2.2
+    T_BAND, T_SAYAC, T_H2, T_IKON, T_PAN = 0.1, 0.6, 2.0, 2.6, 3.0
+    T_DAK = 3.3; dak_n = sum(len(k) + 1 for k, *_ in seg[0]); dak_s = dak_n / max(13, dak_n / 4.5)
+    kar_s = len(seg[1]) / 2.8 if len(seg) > 1 else 0
+    T_KAR = T_DAK + dak_s + .5
+    T_CARP = T_KAR + kar_s + .5
+    T_CTA = T_CARP + 1.2
+    SURE = T_CTA + 2.6
     rnd = random.Random(4)
-    tane = [[rnd.random() * W, rnd.random() * H, rnd.uniform(3, 9), rnd.uniform(90, 230)] for _ in range(70)] if kar else []
+    tane = [[rnd.random() * W, rnd.random() * H, rnd.uniform(3, 9), rnd.uniform(90, 230)] for _ in range(70)] if (kar or yagmur) else []
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                            "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", yol],
                           stdin=subprocess.PIPE)
-    fb = font("ExtraBold", 54); fb2 = font("Bold", 40); fs = font("ExtraBold", 330); fh = font("ExtraBold", 150)
+    fb = font("ExtraBold", 54); fb2 = font("Bold", 40); fs = font("ExtraBold", 330)
+    boy = 150 if sayi is not None else 135
+    while boy > 70 and max(d0.textlength(x, font=font("ExtraBold", boy)) for x in baslik2) > 900: boy -= 5
+    fh = font("ExtraBold", boy)
     for n in range(int(SURE * FPS)):
         t = n / FPS
         pa = out_cubic((t - T_PAN) / .5)
@@ -94,22 +99,23 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
         d.text((bx + 50, 340), "SON DAKİKA", font=fb, fill="white", anchor="lm")
         d.text((bx + W - 50, 340), f"{tarih_s.upper()} • HAVA", font=fb2, fill="white", anchor="rm")
         # sayaç: 0'dan sayıya, bitince hafif zıplama
-        if t >= T_SAYAC:
-            p = min(1, (t - T_SAYAC) / 0.9)
+        if t >= T_SAYAC and sayi is not None:
+            p = min(1, (t - T_SAYAC) / 1.2)
             v = int(round(sayi * out_cubic(p)))
-            sc = 1 + (0.12 * math.sin((t - T_SAYAC - .9) * 14) * math.exp(-(t - T_SAYAC - .9) * 5) if t > T_SAYAC + .9 else 0)
+            sc = 1 + (0.12 * math.sin((t - T_SAYAC - 1.2) * 14) * math.exp(-(t - T_SAYAC - 1.2) * 5) if t > T_SAYAC + 1.2 else 0)
             pop(img, str(v), fs, W / 2, 570, sc, Y)
         # başlık kelimeleri: sırayla zıplayarak gelir
         for i, kel in enumerate(baslik2):
-            tt = (t - T_H2 - i * .35) / .45
-            pop(img, kel, fh, W / 2, 775 + i * 135, out_back(tt), "white", alfa=min(1, tt * 3))
+            tt = (t - T_H2 - i * .5) / .55
+            yb = (775 + i * 135) if sayi is not None else (570 + i * 140)
+            pop(img, kel, fh, W / 2, yb, out_back(tt), Y if (sayi is None and i == len(baslik2) - 1) else "white", alfa=min(1, tt * 3))
         # ikon
         if t >= T_IKON:
             e = out_back((t - T_IKON) / .5)
-            ikon(d, SAHNE_IKON[sahne], 840, 765, int(130 * max(e, .01)))
+            ikon(d, SAHNE_IKON[sahne], *((840, 765) if sayi is not None else (W // 2, 990)), int((130 if sayi is not None else 110) * max(e, .01)))
         # 1) daktilo: harf harf + imleç
         if t >= T_DAK:
-            kalan = int((t - T_DAK) * 17)
+            kalan = int((t - T_DAK) * max(13, dak_n / 4.5))
             for kel, x, yy, w in seg[0]:
                 kes = kalan; kalan -= len(kel) + 1
                 if kes <= 0: break
@@ -118,9 +124,9 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
                     cx = x + d.textlength(kel[:kes], font=fo)
                     if int(t * 3) % 2 == 0: d.rectangle([cx + 4, yy + 6, cx + 11, yy + 66], fill=Y)
         # 2) karaoke: okuma hızında kelime kelime parlar, güncel kelime sarı kutu içinde
-        if t >= T_KAR - .2:
-            ilk = (t - T_KAR) * 3.6
-            for i, (kel, x, yy, w) in enumerate(seg[1]):
+        if len(seg) > 1 and t >= T_KAR - .2:
+            ilk = (t - T_KAR) * 2.8
+            for i, (kel, x, yy, w) in enumerate(seg[1] if len(seg) > 1 else []):
                 if ilk >= i:
                     if int(ilk) == i:
                         d.rounded_rectangle([x - 10, yy - 2, x + w + 10, yy + 70], radius=16, fill=(255, 205, 0, 235))
@@ -130,7 +136,7 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
                 else:
                     d.text((x, yy), kel, font=fo, fill=(255, 255, 255, 70))
         # 3) çarpma: büyükten gelip oturur, kırmızı uyarı rengi
-        if t >= T_CARP:
+        if len(seg) > 2 and t >= T_CARP:
             tt = (t - T_CARP) / .35
             c = " ".join(k for k, *_ in seg[2])
             ext = fo
@@ -146,6 +152,10 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
             d.text((500, 1698 + int(60 * (1 - e))), "Yoruma il ya da ilçe yaz, tahmini hemen al!", font=font("Bold", 36),
                    fill=(20, 30, 60, int(255 * e)), anchor="mm")
         # kar
+        if yagmur:
+            for p_ in tane:
+                p_[1] = (p_[1] + 38) % H
+                d.line([p_[0], p_[1], p_[0] - 6, p_[1] + 34], fill=(200, 225, 255, 150), width=3)
         if kar:
             for p_ in tane:
                 p_[1] = (p_[1] + p_[2] * .9) % H; p_[0] = (p_[0] + math.sin(p_[1] / 90) * 1.2) % W
@@ -153,6 +163,48 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True):
         ff.stdin.write(img.convert("RGB").tobytes())
     ff.stdin.close(); ff.wait()
     return yol
+
+
+def genel_video(klasor, mp4):
+    """Günlük çıktı klasöründeki veri.json + ozet.json'dan Türkiye geneli hareketli yazılı Reels (9:16) üretir."""
+    import json, os, re, datetime
+    from genel_yorum import turkiye_yorumu
+    from hava_bot import baskin_sahne
+    from genel_tasarim import AYLAR
+    tum = json.load(open(os.path.join(klasor, "veri.json"), encoding="utf-8"))
+    oz = json.load(open(os.path.join(klasor, "ozet.json"), encoding="utf-8"))
+    tarih = datetime.date.fromisoformat(oz["tarih"]); gun = oz.get("gun", 1)
+    baslik, cumle = turkiye_yorumu(tum, gun)
+    cumle = [c for c in cumle if not c.startswith("Günün en sıcak") and not c.startswith("Senin bölgende")]
+    metin = []
+    for c in cumle:  # "..., yola çıkacaklar dikkat!" son bölüm olarak ayrılır
+        m = re.match(r"(.+?),\s*(yola çıkacaklar dikkat!)$", c)
+        metin += [m.group(1) + ",", m.group(2)] if m else [c]
+    if len(metin) > 3:
+        metin = metin[:1] + [" ".join(metin[1:-1])] + metin[-1:]
+    sahne = baskin_sahne([v for vs in tum.values() for v in vs if v.get("hadise")])
+    from okul_tatil import NUFUS
+    govde = " ".join(metin)
+    vurgu = [il for il in NUFUS if il in govde] + re.findall(r"\d+", govde)
+    m = re.match(r"(\d+)\s+(.*)", baslik)
+    if m:
+        sayi, kalan = int(m.group(1)), m.group(2).split()
+        b2 = [kalan[0], " ".join(kalan[1:])] if len(kalan) > 1 else kalan
+    else:
+        sayi, b2 = None, _satirla(baslik)
+    return uret(sayi, b2, f"{tarih.day} {AYLAR[tarih.month]}", sahne, metin, vurgu, mp4,
+                kar=(sahne == "karli"), yagmur=(sahne in ("yagmurlu", "firtinali")))
+
+
+def _satirla(baslik):
+    """Sayısız başlığı en çok 3 satıra böler (kelime bütünlüğü korunur)."""
+    sat, cur = [], ""
+    for w in baslik.split():
+        if cur and len(cur) + 1 + len(w) > 15:
+            sat.append(cur); cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    return (sat + [cur])[:3]
 
 
 if __name__ == "__main__":
