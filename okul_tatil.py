@@ -533,8 +533,6 @@ def main():
             ub.dikey(p, hh)
             h2.append(hh)
         tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
-        kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi))
-                    for il in sirala(kesinler)]
         for il in kesinler:  # valiliğin kendi açıklamasının tam metni
             ks = kapsam.setdefault(il, {"tum": True})
             if not ks.get("tam_metin") and not a.demo:
@@ -547,20 +545,7 @@ def main():
             if kapsam[il].get("tam_metin"):
                 from valilik_metin import sitecopu
                 kapsam[il]["tam_metin"]["metin"] = sitecopu(kapsam[il]["tam_metin"]["metin"])
-        kararlar = [(f"{il} Valiliği", kapsam[il]["tam_metin"]["metin"] + f"\n(Kaynak: {kapsam[il]['tam_metin']['kaynak']})"
-                     if kapsam[il].get("tam_metin") else karar_metni(il, kapsam[il], tarih_yazi)) for il in sirala(kesinler)]
-        for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):
-            hh = p.replace(".jpg", "_hikaye.jpg")
-            ub.dikey(p, hh)
-            h2.append(hh)
-        o["caption"] = o["caption"].replace("\n\nListe yeni", "\n\n🏛️ Valilik kararları:\n" +
-                                            "\n\n".join(f"• {b}: {m.split(': ', 1)[1] if m.startswith(tarih_yazi) else m}" for b, m in kararlar) + "\n\nListe yeni", 1)
-        if len(o["caption"]) > 2150:  # Instagram açıklama sınırı 2200: önce ayrıntılı valilik metinlerini kısalt, sonra at
-            if "🏛️ Valilik kararları:" in o["caption"]:
-                bas, son = o["caption"].split("🏛️ Valilik kararları:", 1)
-                son = "Liste yeni" + son.split("Liste yeni", 1)[1] if "Liste yeni" in son else ""
-                o["caption"] = bas + "🏛️ Valilik kararlarının tam metni için kartlara bak (2. sayfa ve sonrası).\n\n" + son
-            o["caption"] = o["caption"][:2190]
+        o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True,
                          "anons": f"Okullar tatil! {sum(1 for i in kesinler if not kapsam[i].get('tasimali'))} ilde, {tarih_yazi} günü eğitime ara verildi."})
