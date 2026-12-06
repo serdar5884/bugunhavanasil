@@ -237,5 +237,84 @@
    }
   },
   "sayi": 1
+ },
+ "2026-12-07": {
+  "iller": {
+   "Kocaeli": "Google Haberler: Son dakika… Kocaeli Valiliği duyurdu: Yarın tüm okullar tatil edildi",
+   "Konya": "Google Haberler: Konya’da 7 Aralık kar tatili! İki ilçede eğitime ara verildi",
+   "Kastamonu": "Google Haberler: Kastamonu'da yarın okullar tatil m, açıklama geldi mii? 7 Aralık Pazartesi kar yağışı etki"
+  },
+  "paylasilan": [
+   "Kocaeli"
+  ],
+  "son": "2026-12-06T18:01:39.526078+03:00",
+  "kapsam": {
+   "Kocaeli": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milliyet",
+     "Habertürk",
+     "Posta",
+     "Canlı Gaste",
+     "Diken",
+     "AA"
+    ],
+    "kaynak_say": 11,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [
+     "https://www.aa.com.tr/tr/gundem/kocaelide-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640",
+     "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "tam_metin": {
+     "metin": "açıklamasında bulundu İhlas Haber Ajansı Giriş: 06 Aralık 2026 - 17:30 Güncelleme: 06 Aralık 2026 - 17:45 facebook twitter-x nsosyal linkedin whatsapp mail print copy Google’da haber kaynağınızı Habertürk olarak seçmek için tıklayın Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\n İHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
+     "kaynak": "haberturk.com",
+     "link": "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
+    }
+   },
+   "Konya": {
+    "tum": false,
+    "ilceler": [
+     "Akşehir"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Konhaber"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Kastamonu": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Sabah"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   }
+  },
+  "sayi": 1
  }
 }
