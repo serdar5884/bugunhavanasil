@@ -96,9 +96,12 @@
    "Afyonkarahisar": "Google Haberler: Afyonkarahisar'da iki ilçede okullar tatil edildi",
    "Sinop": "Google Haberler: Sinop'ta kar nedeniyle 4 ilçede taşımalı eğitime yarın ara verildi",
    "Adıyaman": "Google Haberler: Adıyaman'ın 2 ilçesinde kar yağışı nedeniyle eğitime yarın ara verildi",
-   "Kahramanmaraş": "Google Haberler: Kahramanmaraş'ın iki ilçesinde eğitime kar tatili"
+   "Kahramanmaraş": "Google Haberler: Kahramanmaraş'ın iki ilçesinde eğitime kar tatili",
+   "Giresun": "Google Haberler: Giresun'da eğitime kar tatili",
+   "Sivas": "Elle doğrulandı"
   },
   "paylasilan": [
+   "Adıyaman (bazı ilçeler)",
    "Bitlis (Merkez)",
    "Düzce",
    "Erzurum",
@@ -110,9 +113,10 @@
    "Mersin (Gülnar)",
    "Niğde",
    "Ordu (Akkuş)",
-   "Sakarya (yalnızca taşımalı eğitim)"
+   "Sakarya (yalnızca taşımalı eğitim)",
+   "Sivas"
   ],
-  "son": "2026-12-06T23:01:40.987669+03:00",
+  "son": "2026-12-07T00:19:49.542302+03:00",
   "kapsam": {
    "Kocaeli": {
     "tum": true,
@@ -127,7 +131,12 @@
      "https://www.aa.com.tr/tr/gundem/kocaelide-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640",
      "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758",
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
-    ]
+    ],
+    "tam_metin": {
+     "metin": "Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\nİHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
+     "kaynak": "haberturk.com",
+     "link": "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
+    }
    },
    "Konya": {
     "tum": false,
@@ -264,7 +273,7 @@
      "Malatya Flaş Haber",
      "Bu Sabah Malatya"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -293,7 +302,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -309,7 +318,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -325,9 +334,10 @@
     "tum_acik": false,
     "ilce_sayi": 2,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -343,6 +353,57 @@
     "siteler": [
      "Habertürk"
     ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Giresun": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Sivas": {
+    "tum": true,
+    "ilceler": [],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
+   }
+  },
+  "sayi": 6
+ },
+ "2026-12-08": {
+  "iller": {
+   "Kırşehir": "Google Haberler: Kırşehir'de kar yağışı nedeniyle yarın eğitime ara verildi"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Kırşehir": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
     "kaynak_say": 1,
     "tasimali_kaynak": false,
     "notlar": [],
@@ -351,7 +412,6 @@
     "tasimali": false,
     "kesin": false
    }
-  },
-  "sayi": 5
+  }
  }
 }
