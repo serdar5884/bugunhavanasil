@@ -58,7 +58,7 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True, yagmur=F
     zem = sahne_ciz(sahne, "Türkiye").convert("RGBA")
     zem.alpha_composite(Image.new("RGBA", zem.size, (5, 10, 25, 120)))
     CX = 505  # telefonda yanlar ~75 px kırpılır, sağda düğme sütunu var: içerik 105-890 arası
-    PX0, PX1, PY0, PY1 = 105, 890, 1090, 1540
+    PX0, PX1, PY0, PY1 = 105, 890, 1075, 1565
     bos = zem.copy()
     pan = zem.copy()
     cam_kart(pan, [PX0 - 25, PY0 - 40, PX1 + 20, PY1], 34, renk=((20, 40, 90), (10, 20, 60)), opak=225)
@@ -69,7 +69,7 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True, yagmur=F
     for i, c in enumerate(cumleler):
         ks = c.split()
         yer, y2 = yerlestir(ks, fo, PX0 + 20, y, PX1 - PX0 - 40, LH, d0)
-        if y2 > PY1 - 30 and seg: break  # panele sığmıyorsa kalanı at
+        if y2 > PY1 - 8 and seg: break  # panele sığmıyorsa kalanı at
         seg.append(yer); y = y2 + 10
     yal = lambda k: any(k.strip(",.!").lower().startswith(v.lower()) for v in vurgu)
     # --- zamanlama (sn)
@@ -162,8 +162,8 @@ def uret(sayi, baslik2, tarih_s, sahne, cumleler, vurgu, yol, kar=True, yagmur=F
         # CTA
         if t >= T_CTA:
             e = out_cubic((t - T_CTA) / .4)
-            d.rounded_rectangle([90, 1550 + int(60 * (1 - e)), 900, 1618 + int(60 * (1 - e))], radius=36, fill=(255, 255, 255, int(240 * e)))
-            d.text((495, 1585 + int(60 * (1 - e))), "Yoruma il ya da ilçe yaz, tahmini hemen al!", font=font("Bold", 33),
+            d.rounded_rectangle([90, 1580 + int(60 * (1 - e)), 900, 1640 + int(60 * (1 - e))], radius=36, fill=(255, 255, 255, int(240 * e)))
+            d.text((495, 1610 + int(60 * (1 - e))), "Yoruma il ya da ilçe yaz, tahmini hemen al!", font=font("Bold", 33),
                    fill=(20, 30, 60, int(255 * e)), anchor="mm")
         # kar
         if yagmur:
