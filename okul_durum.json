@@ -248,7 +248,10 @@
    "Iğdır": "Google Haberler: Valiliklerden kar tatili duyuruları peş peşe geldi! 7 Aralık okul tatili olan iller",
    "Ordu": "Google Haberler: Ordu'da bir ilçede okullar tatil edildi",
    "Bitlis": "Google Haberler: Bitlis’te kar tatili: Merkez ve Mutki’de eğitime ara verildi",
-   "Karaman": "Google Haberler: Karaman'da okullara kar tatili"
+   "Karaman": "Google Haberler: Karaman'da okullara kar tatili",
+   "Niğde": "Google Haberler: Niğde Haberleri - Niğde'de kar nedeniyle yarın eğitime ara verildi - Yerel Haberler",
+   "Düzce": "Google Haberler: Düzce'de kar yağışı etkili oldu: Eğitime 1 gün ara verildi",
+   "İstanbul": "Google Haberler: Vali Davut Gül açıkladı: İstanbul’da yarın okullar tatil edilmeyecek"
   },
   "paylasilan": [
    "Erzurum",
@@ -285,7 +288,7 @@
      "Haber Hürriyeti",
      "Medyascope"
     ],
-    "kaynak_say": 96,
+    "kaynak_say": 109,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -330,13 +333,13 @@
      "Doğanhisar"
     ],
     "tum_acik": false,
-    "ilce_sayi": 19,
+    "ilce_sayi": 22,
     "siteler": [
      "Konhaber",
      "Pusula Haber",
      "haberonses.com"
     ],
-    "kaynak_say": 35,
+    "kaynak_say": 44,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -345,19 +348,24 @@
     "kesin": true
    },
    "Kastamonu": {
-    "tum": true,
-    "ilceler": [],
+    "tum": false,
+    "ilceler": [
+     "Küre",
+     "İnebolu",
+     "Doğanyurt"
+    ],
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
      "Sabah",
-     "Kastamonu Gündem Gazetesi"
+     "Kastamonu Gündem Gazetesi",
+     "Haberton"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
    },
@@ -371,9 +379,10 @@
      "Akyazı Haber",
      "Sabah",
      "Sakarya Haber",
-     "AA"
+     "AA",
+     "Medya Gazete"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 17,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -387,18 +396,19 @@
     "kesin": true
    },
    "Erzurum": {
-    "tum": true,
+    "tum": false,
     "ilceler": [],
     "tum_acik": false,
-    "ilce_sayi": 0,
+    "ilce_sayi": 20,
     "siteler": [
      "Erzurum Pusula Gazetesi",
      "AA",
      "Medyascope",
      "Erzurum Günebakış",
-     "erzurummedya.com"
+     "erzurummedya.com",
+     "Haberton"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 14,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -420,9 +430,10 @@
     "siteler": [
      "Sabah",
      "Yeni Asır",
-     "Ekonomim"
+     "Ekonomim",
+     "T24"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -439,9 +450,10 @@
     "ilce_sayi": 0,
     "siteler": [
      "Habertürk",
-     "Afyon Star Haber"
+     "Afyon Star Haber",
+     "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -459,7 +471,7 @@
     "siteler": [
      "Bitlis Haber"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -475,13 +487,68 @@
     "siteler": [
      "Afyon Star Haber"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": false
+   },
+   "Niğde": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Hürriyet",
+     "hamlegazetesi.com",
+     "Milliyet",
+     "Gazete Vatan",
+     "Ege Alternatif"
+    ],
+    "kaynak_say": 5,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Düzce": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Bengü Türk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "İstanbul": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "CGTN Türk",
+     "Evrensel"
+    ],
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 3
