@@ -264,6 +264,7 @@ def uyari(klasor):
                 kuyruk = [q for q in kuyruk if "kapali_yollar" not in q["gorsel"]]
             kuyruk.append(dict(p, eklendi=simdi.timestamp(), deneme=0))
     kuyruk = [p for p in kuyruk if simdi.timestamp() - p.get("eklendi", 0) < KUYRUK_OMRU and p.get("deneme", 0) < 3]
+    kuyruk = [q for q in kuyruk if "kapali_yollar" not in q["gorsel"]]  # kapalı yol paylaşımları kaldırıldı
 
     def kaydet():
         json.dump(kuyruk, open(kyol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -280,8 +281,9 @@ def uyari(klasor):
         if gece and not kirmizi:
             print("Sessiz saat, sabaha bekliyor:", os.path.basename(p["gorsel"]))
             continue
-        reels_ister = p.get("tur") != "hikaye" and not p.get("reels_ok")
-        if reels_ister and (gece or (akis_sayisi() >= AKIS_SINIRI and not kirmizi)):
+        ist_ank = bool(re.search(r"İstanbul|Ankara", " ".join(p.get("caption", "").split("\n")[:3]), re.I))  # büyük şehir haberi: ayrıca Reels
+        reels_ister = (p.get("tur") != "hikaye" or ist_ank) and not p.get("reels_ok")
+        if reels_ister and (gece or (akis_sayisi() >= AKIS_SINIRI and not kirmizi and not ist_ank)):
             if gece:
                 reels_ister = False  # kırmızı uyarı gece: şimdi hikâye, Reels sabah
             else:

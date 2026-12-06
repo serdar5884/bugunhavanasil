@@ -312,7 +312,7 @@ def main():
     esik = SEVIYE[a.min_seviye][2]
     yeni_u = [u for u in uyarilar if u["id"] not in gorulen and SEVIYE[u["seviye"]][2] >= esik]
     yeni_u.sort(key=lambda u: -SEVIYE[u["seviye"]][2])
-    yeni_y = [y for y in yollar if y["id"] not in gorulen]
+    yeni_y = []  # ulaşıma kapalı yol paylaşımları kaldırıldı (kullanıcı isteği: gereksiz fazla paylaşım)
 
     os.makedirs(a.cikti, exist_ok=True)
     zaman = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).strftime("%Y%m%d_%H%M")
