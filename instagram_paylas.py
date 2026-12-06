@@ -431,6 +431,8 @@ def muzik_degistir(mp4, k, ciddi=False):
     import datetime
     parca = parcalar[(datetime.date.today().toordinal() + 5 + k * 3) % len(parcalar)]
     out = mp4[:-4] + f"_m{k}.mp4"
+    if os.path.exists(mp4[:-4] + "_konusma.mp4"):  # il Reels'inde yorum sesli: müziksiz sesli sürümün altına yeni müzik
+        mp4 = mp4[:-4] + "_konusma.mp4"
     try:
         konusma = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", mp4],
                                       capture_output=True, text=True).stdout.strip())

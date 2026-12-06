@@ -469,6 +469,14 @@ def main():
                 print("Hareketli görsel üretilemedi:", e)
             mp4, kapak, sanatci = (video(yol, hikaye=True) if hikaye_k and kod else
                                    hazir_tasarim.video(yol) if hazir else video(yol))
+            if YORUM and os.environ.get("SESLI_OKUMA", "1") == "1":  # kart altındaki hava yorumu sesli okunur
+                try:
+                    from ses import sesli_ekle
+                    ym = hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
+                                                    if tarih.isoformat() in v], tarih)
+                    print("Sesli yorum:", sesli_ekle(mp4, emojisiz(ym)))
+                except Exception as e:
+                    print("Sesli yorum eklenemedi:", e)
             if sanatci:
                 cap += f"\n\n🎵 Müzik: {sanatci} (Pixabay)"
             print("Video:", mp4)
