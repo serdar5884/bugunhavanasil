@@ -499,6 +499,8 @@ def main():
             ks = kapsam.get(il, {})
             if ks.get("elle"):
                 return True
+            if il == "Sivas":  # kendi sayfamızın ili: tek güvenilir kaynak yeter, hemen paylaşılır
+                return ks.get("kesin", True) and (len(ks.get("siteler", [])) >= 1 or bool(ks.get("tam_metin")))
             return ks.get("kesin", True) and (len(ks.get("siteler", [])) >= 2 or ks.get("tam_metin"))
         kesinler = [il for il in d["iller"] if guvenilir(il)]
         for il in set(d["iller"]) - set(kesinler):
@@ -510,7 +512,7 @@ def main():
             continue
         gecen = (simdi - datetime.datetime.fromisoformat(d["son"])).total_seconds() / 3600 if d["son"] else 99
         sayi = d.get("sayi", 0)
-        elle_var = any(kapsam.get(il, {}).get("elle") for il in kesinler)  # elle doğrulanan düzeltme: bekleme yok
+        elle_var = any(kapsam.get(il, {}).get("elle") for il in kesinler) or any(x.startswith("Sivas") for x in yeni)  # elle düzeltme / Sivas: bekleme yok
         if not elle_var and (sayi >= 3 or (sayi and len(yeni) < 3 and gecen < 2)):
             print(f"{gun_s}: {len(yeni)} yeni il, güncelleme bekliyor")
             continue
