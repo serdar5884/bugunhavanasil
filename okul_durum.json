@@ -100,7 +100,9 @@
    "Giresun": "Google Haberler: Giresun'da eğitime kar tatili",
    "Sivas": "Elle doğrulandı",
    "Gümüşhane": "Google Haberler: Gümüşhane'de kar yağışı nedeniyle eğitime ara verildi",
-   "Bolu": "Google Haberler: Göynük'te kar nedeniyle eğitime bir gün ara verildi"
+   "Bolu": "Google Haberler: Göynük'te kar nedeniyle eğitime bir gün ara verildi",
+   "Adana": "Google Haberler: Adana'nın 3 ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
+   "Bayburt": "Google Haberler: Bayburt'ta eğitime kar engeli! Okullar bir gün tatil edildi"
   },
   "paylasilan": [
    "Adıyaman (Çelikhan)",
@@ -134,12 +136,7 @@
      "https://www.aa.com.tr/tr/gundem/kocaelide-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640",
      "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758",
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
-    ],
-    "tam_metin": {
-     "metin": "Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\nİHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
-     "kaynak": "haberturk.com",
-     "link": "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
-    }
+    ]
    },
    "Konya": {
     "tum": false,
@@ -305,7 +302,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -359,7 +356,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -400,7 +397,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -418,7 +415,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -427,6 +424,42 @@
     "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
+   },
+   "Adana": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 3,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Bayburt": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Sabah"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 7
@@ -446,13 +479,13 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    }
   }
  }
