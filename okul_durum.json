@@ -1,163 +1,4 @@
 {
- "2026-12-03": {
-  "iller": {
-   "Konya": "Google Haberler: Konya'da 3 Aralık'ta o ilçede okullar tatil edildi!",
-   "Karaman": "Google Haberler: Kazımkarabekir’de Eğitime Kar Engeli: Okullar 1 Gün Tatil Edildi",
-   "Çanakkale": "Google Haberler: Çanakkale ve Konya'da eğitime kar tatili: 4 ilçede okullar tatil edildi",
-   "Aksaray": "Google Haberler: Aksaray’da Yoğun Kar Yağışı Nedeniyle Tüm Okullar Tatil Edildi",
-   "Iğdır": "Google Haberler: Okullara kar tatili verilen il ve ilçeler! Bu merkezlerde eğitim 3 Aralıkta yok",
-   "Yozgat": "Google Haberler: Yozgat'ta kar yağışı nedeniyle kent merkezinde eğitime bugün ara verildi",
-   "Kırıkkale": "Google Haberler: Kırıkkale’de Bir İlçede Eğitime Kar Engeli: 3 Aralık’ta Okullar Tatil"
-  },
-  "paylasilan": [
-   "Çanakkale (Yenice, Çan, Biga)",
-   "Karaman (Kazımkarabekir)",
-   "Konya (Selçuklu, Meram, Karatay, Ahırlı, Akören, Altınekin, Bozkır, Çumra, Güneysınır, Hadim, Kadınhanı, Sarayönü, Kulu, Taşkent)"
-  ],
-  "son": "2026-12-02T21:52:03.611934+03:00",
-  "kapsam": {
-   "Konya": {
-    "tum": false,
-    "ilceler": [
-     "Selçuklu",
-     "Meram",
-     "Karatay",
-     "Ahırlı",
-     "Akören",
-     "Altınekin",
-     "Bozkır",
-     "Çumra",
-     "Güneysınır",
-     "Hadim",
-     "Kadınhanı",
-     "Sarayönü",
-     "Kulu",
-     "Taşkent"
-    ],
-    "elle": true,
-    "tasimali": false,
-    "tum_acik": false,
-    "notlar": [],
-    "linkler": []
-   },
-   "Karaman": {
-    "tum": false,
-    "ilceler": [
-     "Kazımkarabekir",
-     "Ayrancı",
-     "Başyayla",
-     "Sarıveliler"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 4,
-    "kaynak_say": 68,
-    "tasimali_kaynak": false,
-    "notlar": [
-     "gun:1"
-    ],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true,
-    "siteler": [
-     "Bengü Türk",
-     "Karaman Haber Al"
-    ]
-   },
-   "Çanakkale": {
-    "tum": false,
-    "ilceler": [
-     "Yenice",
-     "Çan",
-     "Biga"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 4,
-    "kaynak_say": 17,
-    "tasimali_kaynak": false,
-    "notlar": [
-     "tasimali",
-     "gun:1"
-    ],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Aksaray": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "kaynak_say": 64,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true,
-    "siteler": [
-     "Canlı Gaste",
-     "Haberler"
-    ]
-   },
-   "Iğdır": {
-    "tum": false,
-    "ilceler": [
-     "Aralık"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Ekonomim",
-     "Aksaray Haberleri"
-    ],
-    "kaynak_say": 71,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Yozgat": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk",
-     "Milliyet"
-    ],
-    "kaynak_say": 30,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Kırıkkale": {
-    "tum": false,
-    "ilceler": [
-     "Çelebi"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Sonsöz Gazetesi"
-    ],
-    "kaynak_say": 1,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   }
-  },
-  "sayi": 3
- },
  "2026-12-04": {
   "iller": {
    "Konya": "Google Haberler: Konya’da yarın okullar tatil edildi! İşte tatil olan ilçeler",
@@ -254,7 +95,8 @@
    "Mersin": "Elle doğrulandı",
    "Afyonkarahisar": "Google Haberler: Afyonkarahisar'da iki ilçede okullar tatil edildi",
    "Sinop": "Google Haberler: Sinop'ta kar nedeniyle 4 ilçede taşımalı eğitime yarın ara verildi",
-   "Adıyaman": "Google Haberler: Adıyaman'ın 2 ilçesinde kar yağışı nedeniyle eğitime yarın ara verildi"
+   "Adıyaman": "Google Haberler: Adıyaman'ın 2 ilçesinde kar yağışı nedeniyle eğitime yarın ara verildi",
+   "Kahramanmaraş": "Google Haberler: Kahramanmaraş'ın iki ilçesinde eğitime kar tatili"
   },
   "paylasilan": [
    "Bitlis (Merkez)",
@@ -451,13 +293,13 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Sinop": {
     "tum": false,
@@ -467,7 +309,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -485,13 +327,29 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": true
+   },
+   "Kahramanmaraş": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 5
