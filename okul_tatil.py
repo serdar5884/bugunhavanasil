@@ -19,6 +19,24 @@ DURUM = "okul_durum.json"
 AYLAR = ["", "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
+# YALNIZCA büyük ulusal haber kuruluşları sayılır; küçük yerel siteler (yanlış/eski haber riski) dikkate alınmaz
+GUVENILIR = ("anadolu ajansı", "aa.com.tr", "ntv", "habertürk", "haberturk", "cnn türk", "cnnturk", "hürriyet", "hurriyet",
+             "milliyet", "sabah", "sözcü", "sozcu", "cumhuriyet", "trt haber", "trthaber", "yeni şafak", "yenisafak", "milli gazete",
+             "posta", "dha", "demirören", "i̇ha", "iha", "türkiye gazetesi", "turkiyegazetesi", "a haber", "ahaber", "haber global",
+             "haberglobal", "t24", "birgün", "karar", "ensonhaber", "en son haber", "gazete duvar", "bbc", "euronews", "dünya",
+             "ekonomim", "star gazete", "takvim", "yeni akit", "tgrt", "show tv", "kanal d", "atv", "fanatik", "mynet", "internet haber")
+GUVENILIR_ALAN = ("aa.com.tr", "ntv.com.tr", "haberturk.com", "cnnturk.com", "hurriyet.com.tr", "milliyet.com.tr", "sabah.com.tr",
+                  "sozcu.com.tr", "cumhuriyet.com.tr", "trthaber.com", "yenisafak.com", "milligazete.com.tr", "posta.com.tr",
+                  "dha.com.tr", "iha.com.tr", "turkiyegazetesi.com.tr", "ahaber.com.tr", "haberglobal.com.tr", "t24.com.tr",
+                  "birgun.net", "karar.com", "ensonhaber.com", "gazeteduvar.com.tr", "bbc.com", "euronews.com", "ekonomim.com",
+                  "star.com.tr", "takvim.com.tr", "yeniakit.com.tr", "atv.com.tr", "mynet.com", "internethaber.com", "gov.tr")
+
+
+def guvenilir_site(ad):
+    t = ad.replace("İ", "i").replace("I", "ı").lower().strip()
+    return any(re.search(rf"(?<![a-zçğıöşü]){re.escape(k)}(?![a-zçğıöşü])", t) for k in GUVENILIR)
+
+
 ARAMALAR = ["okullar tatil edildi", "eğitime ara verildi kar", "okullar tatil kar valilik", "yarın okullar tatil"]
 KAYNAKLAR = [("Google Haberler", "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=tr&gl=TR&ceid=TR:tr")
              for q in ARAMALAR] + [
@@ -79,7 +97,8 @@ def ilceler_haberden(il, gun, simdi):
     for o in re.findall(r"<item\b[^>]*>(.*?)</item>", xml, re.S | re.I)[:8]:
         l = _etiket(o, "link")
         u = urllib.parse.parse_qs(urllib.parse.urlparse(l).query).get("url", [l])[0]
-        linkler.append(u)
+        if any(x in urllib.parse.urlparse(u).netloc for x in GUVENILIR_ALAN):
+            linkler.append(u)
     sayac = {}
     for u in linkler[:6]:
         try:
@@ -189,6 +208,11 @@ def duyurular(simdi):
             gun = hedef_gun(baslik_temiz if kaynak == "Google Haberler" else metin, yayin, saatle=(kaynak == "Google Haberler"))
             if not iller or gun not in (simdi.date(), simdi.date() + datetime.timedelta(days=1)):
                 continue
+            if kaynak == "Google Haberler":
+                site_ad = baslik.rsplit(" - ", 1)[1] if " - " in baslik else ""
+                if not guvenilir_site(site_ad):
+                    print("Yerel/bilinmeyen site, sayılmadı:", site_ad, "|", baslik_temiz[:70])
+                    continue
             kay = re.sub(r"\s+-\s+[^-]+$", "", baslik) if kaynak == "Google Haberler" else baslik
             link = _etiket(o, "link").strip()
             bolumler = re.split(r",|;|\bama\b|\bfakat\b|\bancak\b|\bise\b|\s[-–]\s", baslik_temiz)
