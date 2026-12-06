@@ -503,6 +503,10 @@ def main():
                     ks["tam_metin"] = r
                     if "taşımalı" in r["metin"].lower() and not re.search(r"tüm (eğitim|okul)|yüz yüze", r["metin"], re.I):
                         ks["tasimali"] = True
+        for il in kesinler:  # haber sitesi artıkları (giriş/güncelleme saati, paylaşım düğmeleri) kartta/açıklamada olmasın
+            if kapsam[il].get("tam_metin"):
+                from valilik_metin import sitecopu
+                kapsam[il]["tam_metin"]["metin"] = sitecopu(kapsam[il]["tam_metin"]["metin"])
         kararlar = [(f"{il} Valiliği", kapsam[il]["tam_metin"]["metin"] + f"\n(Kaynak: {kapsam[il]['tam_metin']['kaynak']})"
                      if kapsam[il].get("tam_metin") else karar_metni(il, kapsam[il], tarih_yazi)) for il in sirala(kesinler)]
         for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):

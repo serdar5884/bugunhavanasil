@@ -96,7 +96,23 @@ def siteden_duyuru(il, simdi):
     return None
 
 
+_COP = re.compile(r"(?is)(açıklamasında bulundu\s*)?(\w+\s+){0,2}(Haber\s+Ajansı|Haber\s+Merkezi)?\s*(Giriş|Güncelleme)\s*:.{0,320}?"
+                  r"(tıklayın|tıklayınız|abone\s+ol\w*|paylaş)\b[.!]?")
+_COP_KELIME = re.compile(r"(?i)\b(facebook|twitter(-x)?|nsosyal|linkedin|whatsapp|mail\s+print|copy|e-?posta|yazdır|"
+                         r"haber kaynağınızı|google.?da|tıklayın|abone ol|ilgili haberler|son dakika haber|reklam|"
+                         r"giriş\s*:|güncelleme\s*:|fotoğraf\s*:|foto\s*:|editör|muhabir|haber merkezi|haber ajansı)\b")
+
+
+def sitecopu(t):
+    """Haber sitesi artıkları: giriş/güncelleme saati, paylaşım düğmeleri, 'kaynak olarak seç' satırı vb."""
+    t = _COP.sub(" ", t)
+    cumleler = re.split(r"(?<=[.!?])\s+|\n+", t)
+    temiz = [c for c in cumleler if c.strip() and not _COP_KELIME.search(c)]
+    return " ".join(temiz) if "\n" not in t else "\n".join(temiz)
+
+
 def temizle(t):
+    t = sitecopu(t)
     t = re.sub(r"#\w+", "", t)
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
