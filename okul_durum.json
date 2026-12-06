@@ -245,53 +245,35 @@
    "Kastamonu": "Google Haberler: Kastamonu'da yarın okullar tatil m, açıklama geldi mii? 7 Aralık Pazartesi kar yağışı etki",
    "Sakarya": "Google Haberler: Sakarya'da okullar tatil edildi",
    "Erzurum": "Google Haberler: Erzurum'da eğitime 1 gün ara verildi",
-   "Iğdır": "Google Haberler: Valiliklerden kar tatili duyuruları peş peşe geldi! 7 Aralık okul tatili olan iller",
    "Ordu": "Google Haberler: Ordu'da bir ilçede okullar tatil edildi",
    "Bitlis": "Google Haberler: Bitlis’te kar tatili: Merkez ve Mutki’de eğitime ara verildi",
    "Karaman": "Google Haberler: Karaman'da okullara kar tatili",
    "Niğde": "Google Haberler: Niğde Haberleri - Niğde'de kar nedeniyle yarın eğitime ara verildi - Yerel Haberler",
    "Düzce": "Google Haberler: Düzce'de kar yağışı etkili oldu: Eğitime 1 gün ara verildi",
-   "İstanbul": "Google Haberler: Vali Davut Gül açıkladı: İstanbul’da yarın okullar tatil edilmeyecek",
-   "Nevşehir": "Google Haberler: Nevşehir'de yarın okullar tatil edildi"
+   "Malatya": "Google Haberler: Arapgir’de Kar Engeli: Eğitime 1 Gün Ara Verildi",
+   "Mersin": "Elle doğrulandı"
   },
   "paylasilan": [
+   "Bitlis (Merkez)",
+   "Düzce",
    "Erzurum",
-   "Iğdır (Aralık)",
-   "Kastamonu",
+   "Karaman (Merkez)",
+   "Kastamonu (Küre, İnebolu)",
    "Kocaeli",
-   "Konya (Akşehir, Beyşehir, Halkapınar, Ilgın, Tuzlukçu, Ereğli, Selçuklu, Meram, Karatay, Karapınar, Taşkent, Kadınhanı, Ahırlı, Bozkır, Emirgazi, Akören, Çumra, Yalıhüyük, Hadim, Derbent, Doğanhisar)",
+   "Konya (Akşehir, Tuzlukçu, Beyşehir, Halkapınar, Emirgazi, Ereğli, Ilgın, Kadınhanı, Taşkent, Hadim, Bozkır, Ahırlı, Yalıhüyük, Çumra, Akören, Derbent, Doğanhisar, Güneysınır, Karapınar, Yunak, Derebucak, Sarayönü)",
+   "Mersin (Gülnar)",
+   "Niğde",
    "Ordu (Akkuş)",
    "Sakarya (yalnızca taşımalı eğitim)"
   ],
-  "son": "2026-12-06T21:01:26.105706+03:00",
+  "son": "2026-12-06T22:16:42.138032+03:00",
   "kapsam": {
    "Kocaeli": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Milliyet",
-     "Habertürk",
-     "Posta",
-     "Canlı Gaste",
-     "Diken",
-     "AA",
-     "Bengü Türk",
-     "Anka Haber",
-     "Haberton",
-     "Karamürsel Aktif Haber",
-     "T24",
-     "GazeteKalem",
-     "Sözcü 18",
-     "İlke TV",
-     "Haber Vakti",
-     "Haber Hürriyeti",
-     "Medyascope",
-     "Sabah"
-    ],
-    "kaynak_say": 125,
-    "tasimali_kaynak": false,
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
     "notlar": [
      "gun:1"
     ],
@@ -300,11 +282,8 @@
      "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758",
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
     ],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true,
     "tam_metin": {
-     "metin": "açıklamasında bulundu İhlas Haber Ajansı Giriş: 06 Aralık 2026 - 17:30 Güncelleme: 06 Aralık 2026 - 17:45 facebook twitter-x nsosyal linkedin whatsapp mail print copy Google’da haber kaynağınızı Habertürk olarak seçmek için tıklayın Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\n İHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
+     "metin": "Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\nİHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
      "kaynak": "haberturk.com",
      "link": "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
     }
@@ -345,224 +324,126 @@
     "tum": false,
     "ilceler": [
      "Küre",
-     "İnebolu",
-     "Doğanyurt"
+     "İnebolu"
     ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Sabah",
-     "Kastamonu Gündem Gazetesi",
-     "Haberton"
-    ],
-    "kaynak_say": 7,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": true,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Sakarya": {
     "tum": true,
     "ilceler": [],
+    "elle": true,
+    "tasimali": true,
     "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "halk54.com",
-     "Akyazı Haber",
-     "Sabah",
-     "Sakarya Haber",
-     "AA",
-     "Medya Gazete"
-    ],
-    "kaynak_say": 21,
-    "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
      "gun:1"
     ],
     "linkler": [
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
-    ],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true
+    ]
    },
    "Erzurum": {
-    "tum": false,
+    "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 20,
-    "siteler": [
-     "Erzurum Pusula Gazetesi",
-     "AA",
-     "Medyascope",
-     "Erzurum Günebakış",
-     "erzurummedya.com",
-     "Haberton"
-    ],
-    "kaynak_say": 21,
-    "tasimali_kaynak": false,
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
     "notlar": [
      "gun:1"
     ],
     "linkler": [
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
-    ],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Iğdır": {
-    "tum": false,
-    "ilceler": [
-     "Aralık"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Sabah",
-     "Yeni Asır",
-     "Ekonomim",
-     "T24"
-    ],
-    "kaynak_say": 18,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true
+    ]
    },
    "Ordu": {
     "tum": false,
     "ilceler": [
      "Akkuş"
     ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk",
-     "Afyon Star Haber",
-     "DHA | Demirören Haber Ajansı"
-    ],
-    "kaynak_say": 8,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": true,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Bitlis": {
     "tum": false,
     "ilceler": [
-     "Mutki"
+     "Merkez"
     ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Bitlis Haber"
-    ],
-    "kaynak_say": 3,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": true,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Karaman": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Afyon Star Haber",
-     "Kars Manşet"
+    "tum": false,
+    "ilceler": [
+     "Merkez"
     ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Niğde": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Hürriyet",
-     "hamlegazetesi.com",
-     "Milliyet",
-     "Gazete Vatan",
-     "Ege Alternatif"
-    ],
-    "kaynak_say": 9,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
    },
    "Düzce": {
     "tum": true,
     "ilceler": [],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": []
+   },
+   "Malatya": {
+    "tum": false,
+    "ilceler": [
+     "Arapgir"
+    ],
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Bengü Türk",
-     "Habertürk"
+     "Malatya Flaş Haber"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 1,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
     "linkler": [],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
    },
-   "İstanbul": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "CGTN Türk",
-     "Evrensel"
+   "Mersin": {
+    "tum": false,
+    "ilceler": [
+     "Gülnar"
     ],
-    "kaynak_say": 6,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
-   },
-   "Nevşehir": {
-    "tum": true,
-    "ilceler": [],
     "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "lalehaber.com"
-    ],
-    "kaynak_say": 1,
-    "tasimali_kaynak": false,
     "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": false
+    "linkler": []
    }
   },
-  "sayi": 3
+  "sayi": 4
  }
 }
