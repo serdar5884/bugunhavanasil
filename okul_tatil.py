@@ -92,8 +92,14 @@ def ilceler_haberden(il, gun, simdi):
             pl = p.lower()
             if not re.search(r"ara veril|tatil edil", pl) or "taşımalı" in pl:
                 continue
-            if gun_y not in pl and zaman not in pl and AYLAR[gun.month] in pl:
-                continue  # başka günün kararı
+            # YALNIZCA hedef günün açıkça yazıldığı paragraflar ("7 Aralık"); tarihsiz paragraf eski günün kararı olabilir
+            diger_tarih = re.search(r"\b\d{1,2}\s+(" + "|".join(AYLAR[1:]) + r")\b", pl)
+            if gun_y not in pl and not (zaman in pl and not diger_tarih):
+                continue
+            if diger_tarih and gun_y not in pl:
+                continue
+            if re.search(r"edilmedi|yapılmadı|yapılmamıştır|bekleniyor|beklen|\bmı\b|\bmi\b|kısmi|kısmen|mahalle", pl):
+                continue  # olumsuz / belirsiz / kısmi (yalnızca bazı mahalleler) ifadeler ilçeyi tam tatil saymaz
             for x in ilceleri_bul(p, il):
                 sayac[x] = sayac.get(x, 0) + 1
     # en az 2 haberde/paragrafta geçen ilçeler (tek kaynaklı yanlışa karşı); sıra korunur
