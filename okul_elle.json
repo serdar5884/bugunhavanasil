@@ -37,6 +37,27 @@
   ]
  },
  "2026-12-07": {
+  "Kocaeli": [],
+  "Düzce": [],
+  "Erzurum": [],
+  "Niğde": [],
+  "Karaman": [
+   "Merkez"
+  ],
+  "Sakarya": "tasimali",
+  "Kastamonu": [
+   "Küre",
+   "İnebolu"
+  ],
+  "Ordu": [
+   "Akkuş"
+  ],
+  "Bitlis": [
+   "Merkez"
+  ],
+  "Mersin": [
+   "Gülnar"
+  ],
   "Konya": [
    "Akşehir",
    "Tuzlukçu",
@@ -60,6 +81,10 @@
    "Yunak",
    "Derebucak",
    "Sarayönü"
-  ]
+  ],
+  "İstanbul": "yok",
+  "Iğdır": "yok",
+  "Nevşehir": "yok",
+  "Çanakkale": "yok"
  }
 }

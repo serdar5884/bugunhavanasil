@@ -415,6 +415,7 @@ def main():
         if simdi.hour >= 15 or simdi.hour < 10:  # kararlar akşam/sabah açıklanır
             for gun_s, iller in valilik_kararlari(simdi).items():  # resmi karar haberin yerine geçer
                 bulunan.setdefault(gun_s, {}).update(iller)
+    yok = set()
     # elle eklenen, doğrulanmış duyurular: okul_elle.json {"2026-12-01": {"Kırklareli": ["Kofçaz", "Vize"], "Kars": []}}
     # (boş liste = ilin tamamı)
     if os.path.exists("okul_elle.json"):
@@ -423,6 +424,10 @@ def main():
                 continue
             for il, ilc in iller.items():
                 # elle doğrulanan kapsam haberlerden çıkarılanın yerine geçer ("tasimali" = yalnızca taşımalı eğitim)
+                if ilc == "yok":  # doğrulanamayan / yanlış çıkarılan il: o günün listesinden tamamen çıkar
+                    bulunan.setdefault(gun_s, {}).pop(il, None)
+                    yok.add((gun_s, il))
+                    continue
                 tas = ilc == "tasimali"
                 bulunan.setdefault(gun_s, {})[il] = {"kaynak": "Elle doğrulandı", "tum": tas or not ilc,
                                                      "ilceler": [] if tas else list(ilc), "elle": True, "tasimali": tas}
@@ -430,6 +435,10 @@ def main():
     for gun_s, iller in sorted(bulunan.items()):
         d = durum.setdefault(gun_s, {"iller": {}, "paylasilan": [], "son": ""})
         kapsam = d.setdefault("kapsam", {})
+        for (g_, il_) in yok:
+            if g_ == gun_s:
+                d["iller"].pop(il_, None); kapsam.pop(il_, None)
+                d["paylasilan"] = [x for x in d["paylasilan"] if x.split(" (")[0] != il_]
         for il, k in iller.items():
             if isinstance(k, str):  # demo
                 k = {"kaynak": k, "tum": True, "ilceler": []}
@@ -477,7 +486,8 @@ def main():
             continue
         gecen = (simdi - datetime.datetime.fromisoformat(d["son"])).total_seconds() / 3600 if d["son"] else 99
         sayi = d.get("sayi", 0)
-        if sayi >= 3 or (sayi and len(yeni) < 3 and gecen < 2):
+        elle_var = any(kapsam.get(il, {}).get("elle") for il in kesinler)  # elle doğrulanan düzeltme: bekleme yok
+        if not elle_var and (sayi >= 3 or (sayi and len(yeni) < 3 and gecen < 2)):
             print(f"{gun_s}: {len(yeni)} yeni il, güncelleme bekliyor")
             continue
         gun = datetime.date.fromisoformat(gun_s)
