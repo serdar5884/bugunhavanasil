@@ -425,7 +425,7 @@ def muzik_degistir(mp4, k, ciddi=False):
                                       capture_output=True, text=True).stdout.strip())
         if konusma:  # videoda sesli okuma var: müzik altta kısık çalar
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-ss", "8", "-i", parca, "-filter_complex",
-                            "[1:a]volume=0.2,afade=t=in:d=0.8[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]",
+                            "[1:a]volume=0.16,afade=t=in:d=0.8[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]",
                             "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
                             "-movflags", "+faststart", out], check=True)
         else:

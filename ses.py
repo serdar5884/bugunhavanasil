@@ -2,7 +2,7 @@
 import asyncio, os, subprocess, time
 
 SES = "tr-TR-AhmetNeural"
-HIZ, PERDE = "+18%", "+4Hz"
+HIZ, PERDE = "+12%", "+2Hz"  # NeHaberÖzet ile aynı ses ayarı
 
 
 def sure(yol):
