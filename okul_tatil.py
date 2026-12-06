@@ -512,7 +512,8 @@ def main():
         o["caption"] = o["caption"].replace("\n\nListe yeni", "\n\n🏛️ Valilik kararları:\n" +
                                             "\n\n".join(f"• {b}: {m.split(': ', 1)[1] if m.startswith(tarih_yazi) else m}" for b, m in kararlar) + "\n\nListe yeni", 1)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
-                         "hareket": "kar", "acil": True})
+                         "hareket": "kar", "acil": True,
+                         "anons": f"Okullar tatil! {len(kesinler)} ilde, {tarih_yazi} günü eğitime ara verildi."})
         d["paylasilan"] = tum
         d["son"] = simdi.isoformat()
         d["sayi"] = sayi + 1

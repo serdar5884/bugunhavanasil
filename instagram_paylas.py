@@ -324,6 +324,17 @@ def uyari(klasor):
                     mp4 = birlesik
                 except Exception as e:
                     print("İl listesi sayfası eklenemedi:", e)
+            if mp4 and p.get("anons"):  # kısa sesli anons (ilk kartın üstünde); olmazsa sessiz devam
+                try:
+                    from ses import konus
+                    sy, _ = konus(p["anons"], mp4[:-4] + "_anons.mp3")
+                    sl = mp4[:-4] + "_sesli.mp4"
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", sy, "-filter_complex",
+                                    "[1:a]adelay=500|500,apad[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy",
+                                    "-c:a", "aac", "-shortest", sl], check=True)
+                    mp4 = sl
+                except Exception as e:
+                    print("Sesli anons eklenemedi:", e)
             caption = p["caption"]
             if mp4:  # sel, hortum, kapalı yol dahil tüm uyarı/haber videolarına müzik
                 ilk = caption.split("\n")[0]

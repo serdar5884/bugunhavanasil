@@ -221,7 +221,7 @@ def genel_video(klasor, mp4, sesli=None):
         sayi, b2 = None, _satirla(baslik)
     ses = None
     if sesli is None:
-        sesli = os.environ.get("SESLI_OKUMA") == "1"
+        sesli = os.environ.get("SESLI_OKUMA", "1") == "1"
     if sesli:
         try:
             from ses import konus, kucuk
