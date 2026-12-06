@@ -262,9 +262,13 @@
      "Diken",
      "AA",
      "Bengü Türk",
-     "Anka Haber"
+     "Anka Haber",
+     "Haberton",
+     "Karamürsel Aktif Haber",
+     "T24",
+     "GazeteKalem"
     ],
-    "kaynak_say": 24,
+    "kaynak_say": 41,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -285,14 +289,19 @@
    "Konya": {
     "tum": false,
     "ilceler": [
-     "Akşehir"
+     "Akşehir",
+     "Beyşehir",
+     "Halkapınar",
+     "Ilgın",
+     "Tuzlukçu",
+     "Ereğli"
     ],
     "tum_acik": false,
-    "ilce_sayi": 0,
+    "ilce_sayi": 6,
     "siteler": [
      "Konhaber"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
