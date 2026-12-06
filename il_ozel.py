@@ -347,7 +347,7 @@ def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0,
                 from hazir_tasarim import guvenli, guvenli_zemin
                 if i == 0:
                     zemin_g = guvenli_zemin(kare)
-                kare = guvenli(kare, zemin_g)
+                kare = guvenli(kare, zemin_g, oran=0.92)  # yanlar telefonda kırpılsa da kart büyük kalsın
                 if i == 0:
                     kare.save(yol[:-4] + "_kapak.jpg", quality=93)
                 kare.save(k_yol, quality=90)
@@ -395,7 +395,7 @@ def video(gorsel_yolu, sure=12, hikaye=False):
         komut += ["-map", f"{ses}:a", "-af", f"afade=t=in:d=0.8,afade=t=out:st={sure - 2}:d=2",
                   "-c:a", "aac", "-b:a", "128k"]
     subprocess.run(komut + ["-t", str(sure), mp4], check=True)
-    if not hikaye:
+    if not hikaye and not os.path.exists(hareketli):  # hareketli kareler zaten güvenli alanda; ikinci kez küçültme
         from hareket import guvenli_alan
         guvenli_alan(mp4)  # tam ekranda kırpılmasın
     return mp4, kapak, sanatci
