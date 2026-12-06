@@ -2,7 +2,7 @@ name: Sesli okuma örneği (paylaşmaz)
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -14,7 +14,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
           pip install -q -r requirements.txt
           python -u ses_ornek.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sesli-ornek
-          path: ornek/*.mp4
+      - run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          mkdir /tmp/c && cp ornek/*.mp4 /tmp/c/ && git checkout -q --orphan sesli-ornek && git rm -rf -q . && cp /tmp/c/*.mp4 . && git add *.mp4
+          git commit -qm "sesli örnek" && git push -f origin HEAD:refs/heads/sesli-ornek
