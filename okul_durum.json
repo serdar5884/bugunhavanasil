@@ -260,9 +260,11 @@
      "Posta",
      "Canlı Gaste",
      "Diken",
-     "AA"
+     "AA",
+     "Bengü Türk",
+     "Anka Haber"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -290,7 +292,7 @@
     "siteler": [
      "Konhaber"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -306,7 +308,7 @@
     "siteler": [
      "Sabah"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
