@@ -242,7 +242,9 @@
   "iller": {
    "Kocaeli": "Google Haberler: Son dakika… Kocaeli Valiliği duyurdu: Yarın tüm okullar tatil edildi",
    "Konya": "Google Haberler: Konya’da 7 Aralık kar tatili! İki ilçede eğitime ara verildi",
-   "Kastamonu": "Google Haberler: Kastamonu'da yarın okullar tatil m, açıklama geldi mii? 7 Aralık Pazartesi kar yağışı etki"
+   "Kastamonu": "Google Haberler: Kastamonu'da yarın okullar tatil m, açıklama geldi mii? 7 Aralık Pazartesi kar yağışı etki",
+   "Sakarya": "Google Haberler: Sakarya'da okullar tatil edildi",
+   "Erzurum": "Google Haberler: Erzurum'da eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Kocaeli"
@@ -266,9 +268,11 @@
      "Haberton",
      "Karamürsel Aktif Haber",
      "T24",
-     "GazeteKalem"
+     "GazeteKalem",
+     "Sözcü 18",
+     "İlke TV"
     ],
-    "kaynak_say": 41,
+    "kaynak_say": 54,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -294,14 +298,21 @@
      "Halkapınar",
      "Ilgın",
      "Tuzlukçu",
-     "Ereğli"
+     "Ereğli",
+     "Selçuklu",
+     "Meram",
+     "Karatay",
+     "Karapınar",
+     "Taşkent"
     ],
     "tum_acik": false,
-    "ilce_sayi": 6,
+    "ilce_sayi": 12,
     "siteler": [
-     "Konhaber"
+     "Konhaber",
+     "Pusula Haber",
+     "haberonses.com"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 13,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -320,6 +331,41 @@
     "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Sakarya": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "halk54.com",
+     "Akyazı Haber"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Erzurum": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Erzurum Pusula Gazetesi"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
