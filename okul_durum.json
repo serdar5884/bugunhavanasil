@@ -102,7 +102,8 @@
    "Gümüşhane": "Google Haberler: Gümüşhane'de kar yağışı nedeniyle eğitime ara verildi",
    "Bolu": "Google Haberler: Göynük'te kar nedeniyle eğitime bir gün ara verildi",
    "Adana": "Google Haberler: Adana'nın 3 ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
-   "Bayburt": "Google Haberler: Bayburt'ta eğitime kar engeli! Okullar bir gün tatil edildi"
+   "Bayburt": "Google Haberler: Bayburt'ta eğitime kar engeli! Okullar bir gün tatil edildi",
+   "Ankara": "Google Haberler: İstanbul ve Ankara'da kar tatili açıklamaları! Valiler duyurdu"
   },
   "paylasilan": [
    "Adıyaman (Çelikhan)",
@@ -273,7 +274,7 @@
      "Malatya Flaş Haber",
      "Bu Sabah Malatya"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -302,7 +303,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -359,7 +360,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -375,13 +376,13 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Sivas": {
     "tum": true,
@@ -400,7 +401,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -418,7 +419,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -436,7 +437,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -454,11 +455,27 @@
     "siteler": [
      "Sabah"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Ankara": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Ekonomim"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
@@ -482,7 +499,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
