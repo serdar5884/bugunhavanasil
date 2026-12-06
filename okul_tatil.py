@@ -545,6 +545,12 @@ def main():
             if kapsam[il].get("tam_metin"):
                 from valilik_metin import sitecopu
                 kapsam[il]["tam_metin"]["metin"] = sitecopu(kapsam[il]["tam_metin"]["metin"])
+        # kısa valilik kararı kartları (il başına tek satır); haber sitesinden alınan uzun metinler kartlara ve açıklamaya konmaz
+        kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi)) for il in sirala(kesinler)]
+        for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):
+            hh = p.replace(".jpg", "_hikaye.jpg")
+            ub.dikey(p, hh)
+            h2.append(hh)
         o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True,
