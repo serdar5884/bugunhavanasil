@@ -421,9 +421,17 @@ def muzik_degistir(mp4, k, ciddi=False):
     parca = parcalar[(datetime.date.today().toordinal() + 5 + k * 3) % len(parcalar)]
     out = mp4[:-4] + f"_m{k}.mp4"
     try:
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-ss", "8", "-i", parca, "-map", "0:v", "-map", "1:a",
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-af", "afade=t=in:d=0.8", "-shortest",
-                        "-movflags", "+faststart", out], check=True)
+        konusma = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", mp4],
+                                      capture_output=True, text=True).stdout.strip())
+        if konusma:  # videoda sesli okuma var: müzik altta kısık çalar
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-ss", "8", "-i", parca, "-filter_complex",
+                            "[1:a]volume=0.2,afade=t=in:d=0.8[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[a]",
+                            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                            "-movflags", "+faststart", out], check=True)
+        else:
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-ss", "8", "-i", parca, "-map", "0:v", "-map", "1:a",
+                            "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-af", "afade=t=in:d=0.8", "-shortest",
+                            "-movflags", "+faststart", out], check=True)
     except Exception as e:
         print("Müzik değiştirilemedi:", e)
         return None
