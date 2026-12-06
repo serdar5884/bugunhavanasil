@@ -251,7 +251,9 @@
    "Niğde": "Google Haberler: Niğde Haberleri - Niğde'de kar nedeniyle yarın eğitime ara verildi - Yerel Haberler",
    "Düzce": "Google Haberler: Düzce'de kar yağışı etkili oldu: Eğitime 1 gün ara verildi",
    "Malatya": "Google Haberler: Arapgir’de Kar Engeli: Eğitime 1 Gün Ara Verildi",
-   "Mersin": "Elle doğrulandı"
+   "Mersin": "Elle doğrulandı",
+   "Afyonkarahisar": "Google Haberler: Afyonkarahisar'da iki ilçede okullar tatil edildi",
+   "Sinop": "Google Haberler: Sinop'ta kar nedeniyle 4 ilçede taşımalı eğitime yarın ara verildi"
   },
   "paylasilan": [
    "Bitlis (Merkez)",
@@ -261,12 +263,13 @@
    "Kastamonu (Küre, İnebolu)",
    "Kocaeli",
    "Konya (Akşehir, Tuzlukçu, Beyşehir, Halkapınar, Emirgazi, Ereğli, Ilgın, Kadınhanı, Taşkent, Hadim, Bozkır, Ahırlı, Yalıhüyük, Çumra, Akören, Derbent, Doğanhisar, Güneysınır, Karapınar, Yunak, Derebucak, Sarayönü)",
+   "Malatya (Arapgir)",
    "Mersin (Gülnar)",
    "Niğde",
    "Ordu (Akkuş)",
    "Sakarya (yalnızca taşımalı eğitim)"
   ],
-  "son": "2026-12-06T22:16:42.138032+03:00",
+  "son": "2026-12-06T23:01:40.987669+03:00",
   "kapsam": {
    "Kocaeli": {
     "tum": true,
@@ -281,7 +284,12 @@
      "https://www.aa.com.tr/tr/gundem/kocaelide-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640",
      "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758",
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
-    ]
+    ],
+    "tam_metin": {
+     "metin": "Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\nİHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
+     "kaynak": "haberturk.com",
+     "link": "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
+    }
    },
    "Konya": {
     "tum": false,
@@ -415,9 +423,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Malatya Flaş Haber"
+     "Malatya Flaş Haber",
+     "Bu Sabah Malatya"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -437,8 +446,42 @@
     "tum_acik": false,
     "notlar": [],
     "linkler": []
+   },
+   "Afyonkarahisar": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Sinop": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 4,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
    }
   },
-  "sayi": 4
+  "sayi": 5
  }
 }
