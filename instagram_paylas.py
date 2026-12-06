@@ -52,7 +52,15 @@ def caption_duzenle(c, reels=False):
     i = satirlar.index("", 1) if "" in satirlar[1:k] else 1
     satirlar[i:i] = ["", paylas, ""]
     c = re.sub(r"\n{3,}", "\n\n", "\n".join(satirlar)).strip()
-    return etiket_sinirla(c)
+    c = etiket_sinirla(c)
+    if len(c) > 2190 and "🏛️ Valilik kararları:" in c:  # Instagram sınırı 2200: ayrıntılı valilik metinleri kartlarda zaten var
+        bas, son = c.split("🏛️ Valilik kararları:", 1)
+        j = son.find("Liste yeni")
+        c = bas + "🏛️ Valilik kararlarının tam metni kartlarda." + ("\n\n" + son[j:] if j >= 0 else "")
+    if len(c) > 2190:  # son çare: sondaki hashtag'leri koruyup ortadan kes
+        etk = c[c.rfind("\n#"):] if "\n#" in c else ""
+        c = c[:2190 - len(etk) - 2].rstrip() + "…" + etk
+    return c
 
 
 def istek(yol, veri=None, yontem="POST"):
