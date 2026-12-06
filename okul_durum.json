@@ -251,7 +251,8 @@
    "Karaman": "Google Haberler: Karaman'da okullara kar tatili",
    "Niğde": "Google Haberler: Niğde Haberleri - Niğde'de kar nedeniyle yarın eğitime ara verildi - Yerel Haberler",
    "Düzce": "Google Haberler: Düzce'de kar yağışı etkili oldu: Eğitime 1 gün ara verildi",
-   "İstanbul": "Google Haberler: Vali Davut Gül açıkladı: İstanbul’da yarın okullar tatil edilmeyecek"
+   "İstanbul": "Google Haberler: Vali Davut Gül açıkladı: İstanbul’da yarın okullar tatil edilmeyecek",
+   "Nevşehir": "Google Haberler: Nevşehir'de yarın okullar tatil edildi"
   },
   "paylasilan": [
    "Erzurum",
@@ -286,9 +287,10 @@
      "İlke TV",
      "Haber Vakti",
      "Haber Hürriyeti",
-     "Medyascope"
+     "Medyascope",
+     "Sabah"
     ],
-    "kaynak_say": 109,
+    "kaynak_say": 125,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -311,41 +313,33 @@
     "tum": false,
     "ilceler": [
      "Akşehir",
+     "Tuzlukçu",
      "Beyşehir",
      "Halkapınar",
-     "Ilgın",
-     "Tuzlukçu",
-     "Ereğli",
-     "Selçuklu",
-     "Meram",
-     "Karatay",
-     "Karapınar",
-     "Taşkent",
-     "Kadınhanı",
-     "Ahırlı",
-     "Bozkır",
      "Emirgazi",
-     "Akören",
-     "Çumra",
-     "Yalıhüyük",
+     "Ereğli",
+     "Ilgın",
+     "Kadınhanı",
+     "Taşkent",
      "Hadim",
+     "Bozkır",
+     "Ahırlı",
+     "Yalıhüyük",
+     "Çumra",
+     "Akören",
      "Derbent",
-     "Doğanhisar"
+     "Doğanhisar",
+     "Güneysınır",
+     "Karapınar",
+     "Yunak",
+     "Derebucak",
+     "Sarayönü"
     ],
-    "tum_acik": false,
-    "ilce_sayi": 22,
-    "siteler": [
-     "Konhaber",
-     "Pusula Haber",
-     "haberonses.com"
-    ],
-    "kaynak_say": 44,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Kastamonu": {
     "tum": false,
@@ -361,7 +355,7 @@
      "Kastamonu Gündem Gazetesi",
      "Haberton"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -382,7 +376,7 @@
      "AA",
      "Medya Gazete"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 21,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -408,7 +402,7 @@
      "erzurummedya.com",
      "Haberton"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -433,7 +427,7 @@
      "Ekonomim",
      "T24"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -453,7 +447,7 @@
      "Afyon Star Haber",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -471,7 +465,7 @@
     "siteler": [
      "Bitlis Haber"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -485,15 +479,16 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Afyon Star Haber"
+     "Afyon Star Haber",
+     "Kars Manşet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Niğde": {
     "tum": true,
@@ -507,7 +502,7 @@
      "Gazete Vatan",
      "Ege Alternatif"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -521,9 +516,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Bengü Türk"
+     "Bengü Türk",
+     "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -531,7 +527,7 @@
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "İstanbul": {
     "tum": true,
@@ -542,13 +538,29 @@
      "CGTN Türk",
      "Evrensel"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": true
+   },
+   "Nevşehir": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "lalehaber.com"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 3
