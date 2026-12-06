@@ -98,10 +98,12 @@
    "Adıyaman": "Google Haberler: Adıyaman'ın 2 ilçesinde kar yağışı nedeniyle eğitime yarın ara verildi",
    "Kahramanmaraş": "Google Haberler: Kahramanmaraş'ın iki ilçesinde eğitime kar tatili",
    "Giresun": "Google Haberler: Giresun'da eğitime kar tatili",
-   "Sivas": "Elle doğrulandı"
+   "Sivas": "Elle doğrulandı",
+   "Gümüşhane": "Google Haberler: Gümüşhane'de kar yağışı nedeniyle eğitime ara verildi",
+   "Bolu": "Google Haberler: Göynük'te kar nedeniyle eğitime bir gün ara verildi"
   },
   "paylasilan": [
-   "Adıyaman (bazı ilçeler)",
+   "Adıyaman (Çelikhan)",
    "Bitlis (Merkez)",
    "Düzce",
    "Erzurum",
@@ -114,9 +116,10 @@
    "Niğde",
    "Ordu (Akkuş)",
    "Sakarya (yalnızca taşımalı eğitim)",
+   "Sinop (yalnızca taşımalı eğitim)",
    "Sivas"
   ],
-  "son": "2026-12-07T00:19:49.542302+03:00",
+  "son": "2026-12-07T01:02:04.756429+03:00",
   "kapsam": {
    "Kocaeli": {
     "tum": true,
@@ -131,7 +134,12 @@
      "https://www.aa.com.tr/tr/gundem/kocaelide-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640",
      "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758",
      "https://www.aa.com.tr/tr/gundem/kocaeli-erzurum-ve-sakaryada-kar-nedeniyle-egitime-bir-gun-ara-verildi/4149640"
-    ]
+    ],
+    "tam_metin": {
+     "metin": "Kocaeli'de okullar yarın tatil edildi Kocaeli 'de beklenen kuvvetli kar yağışı nedeniyle il genelindeki tüm okullarda ve eğitim kurumlarında yarın eğitime bir gün ara verildi.\nİHA'da yer alan habere göre Kocaeli Valiliğinden yapılan açıklamada, meteorolojik değerlendirmeler doğrultusunda 7 Aralık Pazartesi günü resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitim öğretime ara verildiği bildirilerek şunlar kaydedildi:",
+     "kaynak": "haberturk.com",
+     "link": "https://www.haberturk.com/gundem/son-dakika-kocaeli-de-okullar-yarin-tatil-edildi-3932758"
+    }
    },
    "Konya": {
     "tum": false,
@@ -297,7 +305,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -311,9 +319,10 @@
     "tum_acik": false,
     "ilce_sayi": 4,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -325,14 +334,16 @@
    },
    "Adıyaman": {
     "tum": false,
-    "ilceler": [],
+    "ilceler": [
+     "Çelikhan"
+    ],
     "tum_acik": false,
     "ilce_sayi": 2,
     "siteler": [
      "Habertürk",
      "Milliyet"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -344,11 +355,11 @@
     "tum": false,
     "ilceler": [],
     "tum_acik": false,
-    "ilce_sayi": 0,
+    "ilce_sayi": 4,
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -380,9 +391,45 @@
     "tum_acik": true,
     "notlar": [],
     "linkler": []
+   },
+   "Gümüşhane": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Bolu": {
+    "tum": false,
+    "ilceler": [
+     "Göynük"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
    }
   },
-  "sayi": 6
+  "sayi": 7
  },
  "2026-12-08": {
   "iller": {
@@ -399,7 +446,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
