@@ -152,7 +152,20 @@ def sarmala(kullanici, govdeler, kaynak_zorunlu=False):
 
 
 # ---------------- OKUL TATİLİ ----------------
+def _gece():
+    """Gece/sabaha karşı (21:00-10:00): kararlar büyük ölçüde açıklanmıştır; 'akşama doğru gelir' denmez."""
+    import datetime
+    h = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).hour
+    return h >= 21 or h < 10
+
+
 def okul_yok(yer, tyazi):
+    if _gece():
+        return sec("o_yok_g", [
+            f"{yer} için {tyazi} tatil duyurusu görmedik, şu an okullar açık görünüyor 🙂 Sabah yeni bir karar çıkarsa hemen paylaşırız 🔔",
+            f"Şu an {yer} tatil listesinde değil ({tyazi}). Valilik yeni bir karar açıklarsa sayfamızda olacak, bildirimleri açık tut 🔔",
+            f"{yer} için ({tyazi}) resmi bir tatil kararı yok, okullar açık. Değişirse ilk biz yazarız 🤞",
+            f"ℹ️ {yer} için {tyazi} tatil kararı gelmedi; eğitim normal devam ediyor görünüyor. Sabah son durumu paylaşırız 🙂"])
     return sec("o_yok", [
         f"😔 {yer} için {tyazi} tatil kararı henüz çıkmadı. Valilik açıklarsa ilk biz paylaşırız, takipte kal 🙏",
         f"Şimdilik {yer} için {tyazi} tatil haberi yok 🤞 Karar çıkarsa hemen sayfamızda olur, bildirimleri açık tut 🔔",
@@ -190,6 +203,11 @@ def okul_bazi(il, tyazi):
 
 
 def okul_notu_yok():
+    if _gece():
+        return sec("o_not_g", [
+            "Şu an için tatil kararı görmedik, okullar açık görünüyor 🙂 Sabah yeni bir karar çıkarsa hemen paylaşırız 🔔",
+            "Resmi bir tatil duyurusu yok; değişirse sayfamızda olacak, bildirimleri açık tut 🔔",
+            "Valilikten tatil kararı gelmedi. Yeni bir açıklama olursa ilk biz haber veririz 🤞"])
     return sec("o_not", [
         "😔 Henüz tatil kararı çıkmadı. Kararı valilik verir; genelde bir akşam önce açıklanır. Gelirse ilk biz paylaşırız, takipte kal 🙏",
         "🤞 Şimdilik bir tatil kararı yok. Valilik açıklayınca sayfamızda olur, bildirimleri açık tut 🔔",
