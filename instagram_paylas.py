@@ -335,7 +335,7 @@ def uyari(klasor):
                     mp4 = sl
                 except Exception as e:
                     print("Sesli anons eklenemedi:", e)
-            caption = p["caption"]
+            caption = p["caption"][:2190]  # Instagram açıklama sınırı 2200
             if mp4:  # sel, hortum, kapalı yol dahil tüm uyarı/haber videolarına müzik
                 ilk = caption.split("\n")[0]
                 ciddi = bool(re.search(r"SEL|HORTUM|FIRTINA|KAPAN|KAPALI|ÇIĞ|DOLU|TURUNCU|KIRMIZI|TAŞKIN|HEYELAN", ilk.upper()))
