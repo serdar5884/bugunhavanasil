@@ -610,7 +610,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -627,7 +627,7 @@
      "Milliyet",
      "KARAR"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -687,7 +687,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -707,7 +707,7 @@
      "Sözcü Gazetesi",
      "Ekonomim"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -764,7 +764,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -784,7 +784,7 @@
     "siteler": [
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -802,7 +802,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -810,7 +810,7 @@
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    }
   },
   "sayi": 4
