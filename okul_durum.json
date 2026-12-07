@@ -106,7 +106,8 @@
    "Ankara": "Google Haberler: İstanbul ve Ankara'da kar tatili açıklamaları! Valiler duyurdu",
    "Tunceli": "Google Haberler: Tunceli'nin dört ilçesinde kar yağışı nedeniyle taşımalı eğitime ara verildi",
    "Zonguldak": "Google Haberler: Zonguldak'ta kar yağışı nedeniyle taşımalı eğitime 1 gün ara verildi",
-   "Erzincan": "Google Haberler: Erzincan'da kar nedeniyle eğitime 1 gün ara verildi"
+   "Erzincan": "Google Haberler: Erzincan'da kar nedeniyle eğitime 1 gün ara verildi",
+   "Kayseri": "Google Haberler: Kayseri'de beyaz güzellik Kar şehirde etkisini gösterdi, 6 ilçede eğitime ara verildi"
   },
   "paylasilan": [
    "Adana (Tufanbeyli)",
@@ -307,7 +308,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -365,7 +366,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -406,7 +407,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 18,
+    "kaynak_say": 19,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -445,7 +446,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 24,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -481,7 +482,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -497,7 +498,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -515,7 +516,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -534,7 +535,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -543,6 +544,27 @@
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": false
+   },
+   "Kayseri": {
+    "tum": false,
+    "ilceler": [
+     "Pınarbaşı",
+     "Sarız",
+     "Yahyalı",
+     "Develi"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 8
@@ -562,7 +584,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
