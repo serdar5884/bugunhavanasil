@@ -1,84 +1,4 @@
 {
- "2026-12-04": {
-  "iller": {
-   "Konya": "Google Haberler: Konya’da yarın okullar tatil edildi! İşte tatil olan ilçeler",
-   "Yozgat": "Elle doğrulandı",
-   "Çorum": "Google Haberler: Çorum İskilip'te deprem sonrası okullar tatil edildi"
-  },
-  "paylasilan": [
-   "Yozgat (Merkez)"
-  ],
-  "son": "2026-12-04T09:26:11.952531+03:00",
-  "kapsam": {
-   "Konya": {
-    "tum": false,
-    "ilceler": [
-     "Selçuklu",
-     "Meram",
-     "Karatay"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Bundle"
-    ],
-    "kaynak_say": 3,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Yozgat": {
-    "tum": false,
-    "ilceler": [
-     "Merkez"
-    ],
-    "elle": true,
-    "tasimali": false,
-    "tum_acik": false,
-    "notlar": [],
-    "linkler": []
-   },
-   "Çorum": {
-    "tum": false,
-    "ilceler": [
-     "İskilip"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Sözcü Gazetesi",
-     "CNN Türk",
-     "Cumhuriyet",
-     "Notbir",
-     "Ege Postası",
-     "Howl.Link",
-     "T24",
-     "Yeni Yaşam Gazetesi",
-     "Halk TV",
-     "İşte Kocaeli Gazetesi",
-     "Haber7",
-     "Samsun Gazetesi",
-     "dokuz8HABER",
-     "Evrensel",
-     "Manşet Haber",
-     "Ege Saati"
-    ],
-    "kaynak_say": 167,
-    "tasimali_kaynak": false,
-    "notlar": [
-     "gun:1"
-    ],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true
-   }
-  },
-  "sayi": 1
- },
  "2026-12-07": {
   "iller": {
    "Kocaeli": "Google Haberler: Son dakika… Kocaeli Valiliği duyurdu: Yarın tüm okullar tatil edildi",
@@ -605,11 +525,12 @@
    "Bingöl (Karlıova, Kiğı)",
    "Erzincan",
    "Giresun (Görele, Çamoluk)",
+   "İstanbul",
    "Kayseri",
    "Ordu (Akkuş, Altınordu, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Fatsa, Gölköy, Gülyalı, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Ulubey, Ünye)",
    "Sakarya (Hendek)"
   ],
-  "son": "2026-12-07T22:55:25.969460+03:00",
+  "son": "2026-12-08T00:01:25.858249+03:00",
   "kapsam": {
    "Kırşehir": {
     "tum": true,
@@ -686,7 +607,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -702,7 +623,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -761,7 +682,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -777,9 +698,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Haber Global"
+     "Haber Global",
+     "Sözcü Gazetesi"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -836,7 +758,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -856,7 +778,7 @@
     "siteler": [
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -867,6 +789,6 @@
     "kesin": true
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }
