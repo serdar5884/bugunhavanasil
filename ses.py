@@ -44,25 +44,36 @@ def okunur(metin):
     return re.sub(r"\s+", " ", m).strip()
 
 
+def seslendir(mp4, sy, d, cikti, muzik=None, min_sure=12, gecik=0.9, nefes=0.8):
+    """Sesi videoya koyar. Hiçbir zaman hızlandırmaz: konuşma videodan uzunsa video son karesiyle uzatılır.
+    muzik: videoda ses varsa müziğin ses seviyesi (ör. 0.16), yoksa None. Süre = en az min_sure ve konuşma+nefes."""
+    video = sure(mp4)
+    toplam = max(min_sure, video, gecik + d + nefes)
+    uz = max(0.0, toplam - video)
+    vf = f"[0:v]tpad=stop_mode=clone:stop_duration={uz:.2f}[v]" if uz > 0.05 else "[0:v]null[v]"
+    if muzik is None:
+        af = f"[1:a]adelay={int(gecik * 1000)}|{int(gecik * 1000)},apad[a]"
+    else:
+        af = (f"[0:a]volume={muzik},apad[m];[1:a]adelay={int(gecik * 1000)}|{int(gecik * 1000)},apad[s];"
+              "[m][s]amix=inputs=2:duration=first:normalize=0[a]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", sy, "-filter_complex", f"{vf};{af}",
+                    "-map", "[v]", "-map", "[a]", "-t", f"{toplam:.2f}", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", cikti], check=True)
+    return cikti
+
+
 def sesli_ekle(mp4, metin, sure=12):
     """Hareketli kart videosuna yorumu okur; müzik altta %16'ya iner. Müzikli kopyalar için sade sesli sürüm
-    <ad>_konusma.mp4 olarak ayrıca saklanır. Hata olursa videoya dokunmaz. Döner: True/False."""
+    <ad>_konusma.mp4 olarak ayrıca saklanır. Hiç hızlandırmaz, süreyi uzatır. Hata olursa videoya dokunmaz. Döner: True/False."""
     try:
         sy, d = konus(okunur(metin), mp4[:-4] + "_yorum.mp3")
-        tempo = ""
-        if d > sure - 2:
-            tempo = f"atempo={min(1.3, d / (sure - 2)):.3f},"
-        v = f"[1:a]{tempo}adelay=900|900,volume=1.0,apad[v]"
         konusma = mp4[:-4] + "_konusma.mp4"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", sy, "-filter_complex", v, "-map", "0:v",
-                        "-map", "[v]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", str(sure), konusma], check=True)
+        seslendir(mp4, sy, d, konusma, None, sure)
         var = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", mp4],
                                   capture_output=True, text=True).stdout.strip())
-        yeni = mp4[:-4] + "_s.mp4"
         if var:
-            fc = f"[1:a]{tempo}adelay=900|900,apad[v];[0:a]volume=0.16[m];[m][v]amix=inputs=2:duration=first:normalize=0[a]"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", sy, "-filter_complex", fc, "-map", "0:v",
-                            "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", str(sure), yeni], check=True)
+            yeni = mp4[:-4] + "_s.mp4"
+            seslendir(mp4, sy, d, yeni, 0.16, sure)
             os.replace(yeni, mp4)
         else:
             os.replace(konusma, mp4)

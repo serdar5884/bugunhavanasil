@@ -214,23 +214,37 @@ def kart(o, yol):
 
     # iller artık 2. sayfada (il_listesi_karti); bu kartta büyük başlık + büyük açıklama
     alt = H - 250
-    f_p = font("SemiBold", 56)
     metin = paragraf(o)
-    sat_p, s = [], ""
-    for k in metin.split():
-        if d.textlength((s + " " + k).strip(), font=f_p) <= W - 2 * M - 40:
-            s = (s + " " + k).strip()
-        else:
-            sat_p.append(s); s = k
-    sat_p.append(s)
-    p_h = len(sat_p) * 72
-    f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 120, W - 2 * M - 40)
+    il_metin = " · ".join(o.get("il_satir") or [])
     alt_baslik = o.get("alt_baslik") or f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde"
     f_ab = font("ExtraBold", 58)
     ipucu = o.get("ipucu") or (f"{len(o['iller'])} ilin listesi sonraki sayfada »" if o.get("iller") else "")
     f_i = font("Bold", 44)
     i_h = 70 if ipucu else 0
-    y0 = alt - 30 - i_h - p_h - 30 - f_b.size - 20 - f_ab.size - 10
+
+    def _sar(metin_, f_, genis):
+        satirlar, s_ = [], ""
+        for k_ in metin_.split(" "):  # boşluk ile böl: 'il\u00a0geneli' gibi bağlı ifadeler bölünmez
+            if d.textlength((s_ + " " + k_).strip(), font=f_) <= genis:
+                s_ = (s_ + " " + k_).strip()
+            else:
+                satirlar.append(s_); s_ = k_
+        if s_:
+            satirlar.append(s_)
+        return satirlar
+
+    genis = W - 2 * M - 40
+    boyutlar = ((56, 46), (50, 42), (46, 38), (42, 36), (40, 34), (38, 32), (36, 30)) if il_metin else ((56, 46),)  # çok il varsa küçülür
+    for pb, lb in boyutlar:
+        f_p, f_l = font("SemiBold", pb), font("Bold", lb)
+        sat_p = _sar(metin, f_p, genis)
+        sat_l = _sar(il_metin, f_l, genis) if il_metin else []
+        p_h = len(sat_p) * (pb + 16)
+        l_h = len(sat_l) * (lb + 14) + 30 if sat_l else 0
+        f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 120, genis)
+        y0 = alt - 30 - i_h - p_h - l_h - 30 - f_b.size - 20 - f_ab.size - 10
+        if y0 >= 150:
+            break
     d.rectangle([M, y0 + 8, M + 10, alt - 30 - i_h], fill=SARI)
     tx = M + 34
     d.text((tx, y0), alt_baslik, font=f_ab, fill=SARI)
@@ -239,7 +253,12 @@ def kart(o, yol):
     d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
     for s in sat_p:
-        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245)); y += 72
+        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245)); y += pb + 16
+    if sat_l:
+        y += 18
+        for s in sat_l:
+            d.text((tx, y), s, font=f_l, fill=SARI); y += lb + 14
+        y += 12
     if ipucu:
         d.rounded_rectangle([tx - 6, y + 14, tx + d.textlength(ipucu, font=f_i) + 30, y + 74], radius=30, fill=SARI)
         d.text((tx + 12, y + 20), ipucu, font=f_i, fill=(14, 24, 46))
@@ -306,7 +325,11 @@ def il_listesi_karti(o, yol):
         d.rounded_rectangle([x, y + 4, x + gw, y + sh - 6], radius=int((sh - 10) / 2), fill=(255, 255, 255, 40),
                             outline=(255, 255, 255, 90))
         ff = metni_sigdir(d, il, "Bold", fs, gw - 30)
-        d.text((x + 20, y + sh / 2 - 1), il, font=ff, fill="white", anchor="lm")
+        if n <= 16 or sut == 2:  # ilin tamamı: adın altında küçük 'il geneli'
+            d.text((x + 20, y + sh * 0.36), il, font=ff, fill="white", anchor="lm")
+            d.text((x + 20, y + sh * 0.76), "il geneli", font=font("SemiBold", max(22, int(fs * 0.5))), fill=SARI, anchor="lm")
+        else:
+            d.text((x + 20, y + sh / 2 - 1), il, font=ff, fill="white", anchor="lm")
     return [_liste_bitir(img, d, M, o, yol)]
 
 
@@ -340,6 +363,8 @@ def _detayli_liste(o, yol, iller):
         y = ust
         for il, ilc in sf:
             d.text((M, y), il, font=f_il, fill=SARI if ilc else "white")
+            if not ilc:  # ilin tamamı
+                d.text((M + d.textlength(il, font=f_il) + 28, y + 14), "il geneli", font=font("Bold", 34), fill=SARI)
             y += 66
             x = M
             for c in ilc:

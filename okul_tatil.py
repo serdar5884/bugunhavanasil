@@ -330,6 +330,70 @@ def ilk5(etiket_):
     return ", ".join(ilc[:-1]) + f" ve {ilc[-1]} ilçelerinde"
 
 
+def _ilceler(x):
+    """'Konya (A, B)' -> {'A', 'B'}; il geneli / taşımalı / 'bazı ilçeler' için None."""
+    if " (" not in x or "taşımalı" in x or "bazı ilçeler" in x:
+        return None
+    return set(x.split(" (", 1)[1].rstrip(")").split(", "))
+
+
+def fark(tum, once):
+    """Daha önce paylaşılan illeri tekrar yazmamak için: yalnızca yeni il, yeni ilçe ya da il geneli olan kalır."""
+    eski = {}
+    for x in once:
+        eski.setdefault(x.split(" (")[0], x)
+    out = []
+    for x in tum:
+        if x in once:
+            continue
+        il = x.split(" (")[0]
+        e = eski.get(il)
+        if e is None:
+            out.append(x)
+            continue
+        yeni_ilc, eski_ilc = _ilceler(x), _ilceler(e)
+        if yeni_ilc is None or eski_ilc is None:  # tamamı oldu ya da durumu değişti: il bilgisinin tamamını yaz
+            out.append(il if " (" not in x else x)
+        else:
+            ek = yeni_ilc - eski_ilc
+            if ek:
+                out.append(f"{il} ({', '.join(sorted(ek, key=ub.tr_sira))})")
+    return out
+
+
+def etiket_gosterim(x, ilce_ac=False):
+    """Ana kartta görünen ad: 'Düzce (il geneli)', 'Konya (bazı ilçeler)', 'Sakarya (yalnızca taşımalı eğitim)'.
+    İlçe adları yalnızca ilçe_ac (hepsi ana karta sığıyorsa) doğruysa yazılır; yoksa ilçeler sonraki sayfada kalır."""
+    il = x.split(" (")[0]
+    if "taşımalı" in x:
+        return f"{il} (yalnızca taşımalı eğitim)"
+    if " (" not in x:
+        return f"{il} (il\u00a0geneli)"
+    if ilce_ac and "bazı ilçeler" not in x:
+        return x
+    return f"{il} (bazı ilçeler)"
+
+
+def _bir(liste):
+    return liste[0] if len(liste) == 1 else ", ".join(liste[:-1]) + " ve " + liste[-1]
+
+
+def anons_metni(iller, tarih_yazi):
+    """İlk kartta yazanların aynısı, sesli okunur: il merkezleri (il geneli / bazı ilçeler / taşımalı). İlçe adları okunmaz."""
+    tam, kismi, tas = [], [], []
+    for x in iller:
+        il = x.split(" (")[0]
+        (tas if "taşımalı" in x else kismi if " (" in x else tam).append(il)
+    parca = [f"{tarih_yazi}, okullar tatil!"]
+    if tam:
+        parca.append(f"{_bir(tam)} il genelinde tatil.")
+    if kismi:
+        parca.append(f"{_bir(kismi)} bazı ilçelerinde tatil.")
+    if tas:
+        parca.append(f"{_bir(tas)} okullar açık, yalnızca taşımalı eğitime ara verildi.")
+    return " ".join(parca)
+
+
 def kart_bilgisi(gun, iller, simdi):
     ad = "Bugün" if gun == simdi.date() else "Yarın"
     tas = [x for x in iller if "taşımalı" in x]
@@ -371,13 +435,15 @@ def kart_bilgisi(gun, iller, simdi):
         ekstra = dict(ipucu="İller ve ilçeler sonraki sayfada »")
     tarih_buyuk = f"{gun.day} {AYLAR[gun.month].upper().replace('I', 'I')} {GUNLER[gun.weekday()].upper()}"
     sayi_yazi = f"{n} İLDE OKULLAR TATİL!" if not kismi else "OKULLAR TATİL!"
-    caption = (f"🏫❄️ {tarih_buyuk} ({ad.upper()}): {sayi_yazi}\n\n{paragraf}\n\n📍 {', '.join(iller)}\n\n"
+    ilce_say = sum(len(_ilceler(x) or ()) for x in iller)
+    gosterim = [etiket_gosterim(x, ilce_say <= 6) for x in iller]  # ilçeler ana karta sığarsa oraya, yoksa 2. sayfaya
+    caption = (f"🏫❄️ {tarih_buyuk} ({ad.upper()}): {sayi_yazi}\n\n{paragraf}\n\n📍 {', '.join(gosterim)}\n\n"
                "Liste yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\n"
                "Kaynak: Valilik açıklamaları (haber siteleri)\n\n" + etiketler(iller))
     baslik = "OKULLAR TATİL!" if n else "TAŞIMALI EĞİTİME ARA!"
     if not n:
         caption = caption.replace(sayi_yazi, f"{len(tas)} İLDE TAŞIMALI EĞİTİME ARA!")
-    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, baslik=baslik,
+    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, il_satir=gosterim, baslik=baslik,
              alt_baslik=tarih_yazi if kismi else f"{tarih_yazi} · {n or len(tas)} ilde", paragraf=paragraf, caption=caption,
              kaynak="Kaynak: Valilik / kaymakamlık açıklamaları")
     if ekstra.pop("baslik_ozel", None):
@@ -507,7 +573,8 @@ def main():
             print("Kapsam belirsiz, bekleniyor:", il)
         tum = sirala([etiket(il, kapsam) for il in kesinler])
         once = set(d["paylasilan"])
-        yeni = [il for il in tum if il not in once]  # yeni il ya da kapsamı değişen il (yeni ilçe)
+        yeni_liste = fark(tum, list(once))  # daha önce paylaşılanlar tekrar yazılmaz
+        yeni = [x.split(" (")[0] for x in yeni_liste]
         if not yeni:
             continue
         gecen = (simdi - datetime.datetime.fromisoformat(d["son"])).total_seconds() / 3600 if d["son"] else 99
@@ -521,7 +588,7 @@ def main():
         if gun < simdi.date() or (gun == simdi.date() and simdi.hour >= 10):
             print(f"{gun_s}: tatil günü sabahı geçti, paylaşılmaz")
             continue
-        o = kart_bilgisi(gun, tum, simdi)
+        o = kart_bilgisi(gun, yeni_liste, simdi)
         if d.pop("duzeltme", None):  # önceki paylaşımdaki hata düzeltildi
             o["caption"] = "⚠️ DÜZELTME: Önceki paylaşımımızdaki kapsam bilgisi hatalıydı, doğrusu aşağıdadır.\n\n" + o["caption"]
         g = os.path.join(a.cikti, f"okul_{gun:%Y%m%d}_{len(tum)}.jpg")
@@ -548,7 +615,7 @@ def main():
                 from valilik_metin import sitecopu
                 kapsam[il]["tam_metin"]["metin"] = sitecopu(kapsam[il]["tam_metin"]["metin"])
         # kısa valilik kararı kartları (il başına tek satır); haber sitesinden alınan uzun metinler kartlara ve açıklamaya konmaz
-        kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi)) for il in sirala(kesinler)]
+        kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi)) for il in sirala(kesinler) if il in yeni]
         for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):
             hh = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, hh)
@@ -556,7 +623,7 @@ def main():
         o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True,
-                         "anons": f"Okullar tatil! {sum(1 for i in kesinler if not kapsam[i].get('tasimali'))} ilde, {tarih_yazi} günü eğitime ara verildi."})
+                         "anons": anons_metni(yeni_liste, tarih_yazi)})
         d["paylasilan"] = tum
         d["son"] = simdi.isoformat()
         d["sayi"] = sayi + 1
