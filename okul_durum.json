@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 27,
+    "kaynak_say": 28,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -454,7 +454,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 41,
+    "kaynak_say": 42,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 26,
+    "kaynak_say": 27,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 19,
+    "kaynak_say": 20,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -544,7 +544,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 18,
+    "kaynak_say": 19,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -630,7 +630,7 @@
     "siteler": [
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
