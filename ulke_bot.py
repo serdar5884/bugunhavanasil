@@ -218,7 +218,7 @@ def renkli_zemin(tarih):
         c = rng.choice(renkler)
         dv.ellipse([x - r, y - r, x + r, y + r], fill=c + (rng.randint(40, 95),))
     import math  # büyük kar taneleri: 6 kollu kristal şekli
-    for _ in range(22):
+    for _ in range(12):
         R = rng.randint(34, 78)
         cx, cy = rng.randint(0, W), rng.randint(0, H)
         a = rng.randint(150, 235)
