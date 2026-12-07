@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 30,
+    "kaynak_say": 31,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 28,
+    "kaynak_say": 30,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 22,
+    "kaynak_say": 23,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -588,7 +588,9 @@
    "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime bir gün ara verildi",
    "Giresun": "Google Haberler: Giresun'un bazı ilçelerinde kar yağışı nedeniyle eğitime yarın ara verildi",
    "Bayburt": "Google Haberler: Bayburt'ta kar yağışı nedeniyle yarın eğitime ara verildi",
-   "Ağrı": "Google Haberler: Ağrı'da kar nedeniyle eğitime yarın ara verildi"
+   "Ağrı": "Google Haberler: Ağrı'da kar nedeniyle eğitime yarın ara verildi",
+   "Tunceli": "Google Haberler: Tunceli'nin 3 ilçesinde kar yağışı nedeniyle yarın eğitime ara verildi",
+   "İstanbul": "Google Haberler: Kar tatili haberleri peş peşe geldi: İstanbul kararını verdi, 15 ilde eğitime ara"
   },
   "paylasilan": [
    "Ordu (bazı ilçeler)"
@@ -638,7 +640,7 @@
      "DHA | Demirören Haber Ajansı",
      "Hürriyet"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -658,7 +660,7 @@
      "Habertürk",
      "Milliyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -674,13 +676,13 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Kars": {
     "tum": true,
@@ -690,7 +692,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -698,7 +700,7 @@
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Giresun": {
     "tum": false,
@@ -708,13 +710,13 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Bayburt": {
     "tum": true,
@@ -739,6 +741,40 @@
     "ilce_sayi": 0,
     "siteler": [
      "Milliyet"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Tunceli": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 3,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "İstanbul": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Haber Global"
     ],
     "kaynak_say": 1,
     "tasimali_kaynak": false,
