@@ -580,7 +580,7 @@ def main():
         gecen = (simdi - datetime.datetime.fromisoformat(d["son"])).total_seconds() / 3600 if d["son"] else 99
         sayi = d.get("sayi", 0)
         elle_var = any(kapsam.get(il, {}).get("elle") for il in kesinler) or any(x.startswith("Sivas") for x in yeni)  # elle düzeltme / Sivas: bekleme yok
-        if not elle_var and (sayi >= 3 or (sayi and len(yeni) < 3 and gecen < 2)):
+        if not elle_var and (sayi >= 3 or (sayi and len(yeni) < 3 and gecen < 1)):
             print(f"{gun_s}: {len(yeni)} yeni il, güncelleme bekliyor")
             continue
         gun = datetime.date.fromisoformat(gun_s)
