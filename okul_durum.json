@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 28,
+    "kaynak_say": 29,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -454,7 +454,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 42,
+    "kaynak_say": 43,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 20,
+    "kaynak_say": 21,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -544,7 +544,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 19,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -583,10 +583,17 @@
    "Kırşehir": "Google Haberler: Kırşehir'de kar yağışı nedeniyle yarın eğitime ara verildi",
    "Kayseri": "Google Haberler: Kayseri'de kar yağışı nedeniyle bugün öğleden sonra ve yarın okullar tatil edildi",
    "Ordu": "Google Haberler: Ordu’da 18 ilçede eğitime kar tatili",
-   "Bingöl": "Google Haberler: Bingöl'de kar yağışı nedeniyle araçlar mahsur kaldı; 1 ilçede eğitime ara verildi"
+   "Bingöl": "Google Haberler: Bingöl'de kar yağışı nedeniyle araçlar mahsur kaldı; 1 ilçede eğitime ara verildi",
+   "Gümüşhane": "Google Haberler: Gümüşhane'de kar yağışı nedeniyle eğitime ara verildi",
+   "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime bir gün ara verildi",
+   "Giresun": "Google Haberler: Giresun'un bazı ilçelerinde kar yağışı nedeniyle eğitime yarın ara verildi",
+   "Bayburt": "Google Haberler: Bayburt'ta kar yağışı nedeniyle yarın eğitime ara verildi",
+   "Ağrı": "Google Haberler: Ağrı'da kar nedeniyle eğitime yarın ara verildi"
   },
-  "paylasilan": [],
-  "son": "",
+  "paylasilan": [
+   "Ordu (bazı ilçeler)"
+  ],
+  "son": "2026-12-07T21:31:26.106811+03:00",
   "kapsam": {
    "Kırşehir": {
     "tum": true,
@@ -628,9 +635,10 @@
     "tum_acik": false,
     "ilce_sayi": 18,
     "siteler": [
-     "DHA | Demirören Haber Ajansı"
+     "DHA | Demirören Haber Ajansı",
+     "Hürriyet"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -656,7 +664,90 @@
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": true
+   },
+   "Gümüşhane": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milliyet"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Kars": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milliyet"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Giresun": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milliyet"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Bayburt": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milliyet"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   },
+   "Ağrı": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milliyet"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
-  }
+  },
+  "sayi": 1
  }
 }
