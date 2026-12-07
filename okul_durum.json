@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 24,
+    "kaynak_say": 25,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -544,7 +544,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -567,7 +567,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 19,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -581,7 +581,8 @@
  "2026-12-08": {
   "iller": {
    "Kırşehir": "Google Haberler: Kırşehir'de kar yağışı nedeniyle yarın eğitime ara verildi",
-   "Kayseri": "Google Haberler: Kayseri'de kar yağışı nedeniyle bugün öğleden sonra ve yarın okullar tatil edildi"
+   "Kayseri": "Google Haberler: Kayseri'de kar yağışı nedeniyle bugün öğleden sonra ve yarın okullar tatil edildi",
+   "Ordu": "Google Haberler: Ordu’da 18 ilçede eğitime kar tatili"
   },
   "paylasilan": [],
   "son": "",
@@ -610,11 +611,27 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 30,
+    "kaynak_say": 32,
     "tasimali_kaynak": false,
     "notlar": [
      "yarim"
     ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Ordu": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 18,
+    "siteler": [
+     "DHA | Demirören Haber Ajansı"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
