@@ -104,7 +104,9 @@
    "Adana": "Google Haberler: Adana'nın 3 ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
    "Bayburt": "Google Haberler: Bayburt'ta eğitime kar engeli! Okullar bir gün tatil edildi",
    "Ankara": "Google Haberler: İstanbul ve Ankara'da kar tatili açıklamaları! Valiler duyurdu",
-   "Tunceli": "Google Haberler: Tunceli'nin dört ilçesinde kar yağışı nedeniyle taşımalı eğitime ara verildi"
+   "Tunceli": "Google Haberler: Tunceli'nin dört ilçesinde kar yağışı nedeniyle taşımalı eğitime ara verildi",
+   "Zonguldak": "Google Haberler: Zonguldak'ta kar yağışı nedeniyle taşımalı eğitime 1 gün ara verildi",
+   "Erzincan": "Google Haberler: Erzincan'da kar nedeniyle eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Adana (Tufanbeyli)",
@@ -276,7 +278,7 @@
      "Malatya Flaş Haber",
      "Bu Sabah Malatya"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -363,7 +365,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 22,
+    "kaynak_say": 23,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -404,7 +406,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -422,7 +424,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -443,7 +445,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 22,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -479,7 +481,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -495,7 +497,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -504,6 +506,43 @@
     "tam_kaynak": false,
     "tasimali": true,
     "kesin": true
+   },
+   "Zonguldak": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Yeni Şafak"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
+   },
+   "Erzincan": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 8
@@ -523,7 +562,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
