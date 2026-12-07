@@ -280,7 +280,7 @@
      "Bu Sabah Malatya",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -302,16 +302,19 @@
     "linkler": []
    },
    "Afyonkarahisar": {
-    "tum": false,
+    "tum": true,
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Yeni Şafak"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
@@ -367,7 +370,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 33,
+    "kaynak_say": 34,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -439,7 +442,11 @@
    "Adana": {
     "tum": false,
     "ilceler": [
-     "Tufanbeyli"
+     "Tufanbeyli",
+     "Feke",
+     "Saimbeyli",
+     "Pozantı",
+     "Aladağ"
     ],
     "tum_acik": false,
     "ilce_sayi": 5,
@@ -447,7 +454,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 37,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -483,7 +490,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -499,7 +506,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -559,7 +566,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -602,7 +609,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 14,
     "tasimali_kaynak": false,
     "notlar": [
      "yarim"
