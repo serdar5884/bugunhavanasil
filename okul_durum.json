@@ -280,7 +280,7 @@
      "Bu Sabah Malatya",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 18,
+    "kaynak_say": 19,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -370,7 +370,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 34,
+    "kaynak_say": 35,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -506,7 +506,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -524,7 +524,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -543,7 +543,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -566,7 +566,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -609,7 +609,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [
      "yarim"
