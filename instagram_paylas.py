@@ -36,6 +36,28 @@ def etiket_sinirla(metin, n=5):
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"[ \t]+\n", "\n", metin))
 
 
+def otomatik_etiket(c):
+    """Hashtag'i olmayan açıklamaya (haber, son dakika, hava uyarısı) olay, il ve genel etiketleri üretir."""
+    ilk = c.split("\n")[0]
+    alt = c.lower()
+    et = ["#havadurumu", "#hava"]
+    if "SON DAKİKA" in ilk.upper():
+        et.append("#sondakika")
+    elif "UYARI" in ilk.upper():
+        et.append("#uyarı")
+    for kok, etk in (("kar", "#kar"), ("sel", "#sel"), ("çığ", "#çığ"), ("fırtına", "#fırtına"), ("sağanak", "#sağanak"),
+                     ("don", "#don"), ("dolu", "#dolu"), ("hortum", "#hortum"), ("yağmur", "#yağmur"), ("sis", "#sis"),
+                     ("buzlanma", "#buzlanma"), ("soğuk", "#soğukhava"), ("sıcak", "#sıcakhava")):
+        if re.search(rf"(?<![a-zçğıöşü]){kok}", alt):
+            et.append(etk)
+            break
+    m = re.search(r"\|\s*([^:|\n]+?)\s*(?::|felaket)", ilk)
+    if m:  # il adı: 'İstanbul' -> #istanbul
+        et.append("#" + m.group(1).strip().replace("İ", "i").replace("I", "ı").lower().replace(" ", ""))
+    et += ["#meteoroloji", "#bugunhavanasil"]
+    return " ".join(dict.fromkeys(et))
+
+
 def caption_duzenle(c, reels=False):
     """Tüm açıklamalar: paylaşma çağrısı en üstte (algoritmanın en güçlü sinyali), kısa takip satırı, en fazla 5 hashtag."""
     satirlar = c.split("\n")
@@ -52,6 +74,8 @@ def caption_duzenle(c, reels=False):
     i = satirlar.index("", 1) if "" in satirlar[1:k] else 1
     satirlar[i:i] = ["", paylas, ""]
     c = re.sub(r"\n{3,}", "\n\n", "\n".join(satirlar)).strip()
+    if "#" not in c:  # her açıklamada hashtag olsun (haber, son dakika, uyarı dahil)
+        c = c + "\n\n" + otomatik_etiket(c)
     c = etiket_sinirla(c)
     if len(c) > 2190 and "🏛️ Valilik kararları:" in c:  # Instagram sınırı 2200: ayrıntılı valilik metinleri kartlarda zaten var
         bas, son = c.split("🏛️ Valilik kararları:", 1)
