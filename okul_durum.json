@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 32,
+    "kaynak_say": 34,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 24,
+    "kaynak_say": 25,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -594,7 +594,8 @@
    "Ardahan": "Elle doğrulandı",
    "Erzincan": "Elle doğrulandı",
    "Sakarya": "Elle doğrulandı",
-   "Adıyaman": "Elle doğrulandı"
+   "Adıyaman": "Elle doğrulandı",
+   "Samsun": "Google Haberler: Samsun'da kar nedeniyle eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Adıyaman (Çelikhan, Sincik)",
@@ -684,7 +685,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -700,7 +701,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -759,7 +760,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -777,13 +778,13 @@
     "siteler": [
      "Haber Global"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Ardahan": {
     "tum": true,
@@ -825,6 +826,24 @@
     "tum_acik": false,
     "notlar": [],
     "linkler": []
+   },
+   "Samsun": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 2
