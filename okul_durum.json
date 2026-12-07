@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 29,
+    "kaynak_say": 30,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 27,
+    "kaynak_say": 28,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 22,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -544,7 +544,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 20,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -638,7 +638,7 @@
      "DHA | Demirören Haber Ajansı",
      "Hürriyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -655,9 +655,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -673,7 +674,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -689,7 +690,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -707,7 +708,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -723,7 +724,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
