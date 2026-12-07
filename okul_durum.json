@@ -516,21 +516,24 @@
    "Sakarya": "Elle doğrulandı",
    "Adıyaman": "Elle doğrulandı",
    "Samsun": "Google Haberler: Samsun'da kar nedeniyle eğitime 1 gün ara verildi",
-   "Elazığ": "Google Haberler: Elazığ merkezde kar yağışı nedeniyle eğitime 1 gün ara verildi"
+   "Elazığ": "Google Haberler: Elazığ merkezde kar yağışı nedeniyle eğitime 1 gün ara verildi",
+   "Van": "Google Haberler: Van'da kar nedeniyle eğitime bir gün ara verildi"
   },
   "paylasilan": [
    "Adıyaman (Çelikhan, Sincik)",
    "Ağrı",
    "Ardahan",
+   "Bayburt",
    "Bingöl (Karlıova, Kiğı)",
    "Erzincan",
    "Giresun (Görele, Çamoluk)",
    "İstanbul",
+   "Kars",
    "Kayseri",
    "Ordu (Akkuş, Altınordu, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Fatsa, Gölköy, Gülyalı, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Ulubey, Ünye)",
    "Sakarya (Hendek)"
   ],
-  "son": "2026-12-08T00:01:25.858249+03:00",
+  "son": "2026-12-08T00:47:07.037130+03:00",
   "kapsam": {
    "Kırşehir": {
     "tum": true,
@@ -607,7 +610,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -621,9 +624,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Milliyet"
+     "Milliyet",
+     "KARAR"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -651,15 +655,16 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Milliyet"
+     "Milliyet",
+     "KARAR"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Ağrı": {
     "tum": true,
@@ -682,7 +687,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 14,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -699,9 +704,10 @@
     "ilce_sayi": 0,
     "siteler": [
      "Haber Global",
-     "Sözcü Gazetesi"
+     "Sözcü Gazetesi",
+     "Ekonomim"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -758,7 +764,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -778,7 +784,7 @@
     "siteler": [
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -787,8 +793,26 @@
     "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
+   },
+   "Van": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
-  "sayi": 3
+  "sayi": 4
  }
 }
