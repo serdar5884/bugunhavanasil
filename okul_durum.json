@@ -310,7 +310,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 22,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -544,7 +544,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -567,7 +567,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -610,7 +610,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 26,
+    "kaynak_say": 28,
     "tasimali_kaynak": false,
     "notlar": [
      "yarim"
