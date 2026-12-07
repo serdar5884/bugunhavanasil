@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 34,
+    "kaynak_say": 36,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 26,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -595,7 +595,8 @@
    "Erzincan": "Elle doğrulandı",
    "Sakarya": "Elle doğrulandı",
    "Adıyaman": "Elle doğrulandı",
-   "Samsun": "Google Haberler: Samsun'da kar nedeniyle eğitime 1 gün ara verildi"
+   "Samsun": "Google Haberler: Samsun'da kar nedeniyle eğitime 1 gün ara verildi",
+   "Elazığ": "Google Haberler: Elazığ merkezde kar yağışı nedeniyle eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Adıyaman (Çelikhan, Sincik)",
@@ -685,7 +686,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -701,7 +702,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -760,7 +761,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -778,7 +779,7 @@
     "siteler": [
      "Haber Global"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -835,7 +836,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -844,6 +845,26 @@
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": false
+   },
+   "Elazığ": {
+    "tum": false,
+    "ilceler": [
+     "Merkez"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "DHA | Demirören Haber Ajansı"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 2
