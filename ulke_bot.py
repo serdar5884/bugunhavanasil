@@ -217,10 +217,26 @@ def renkli_zemin(tarih):
         x, y = rng.randint(-40, W + 40), rng.randint(-40, H + 40)
         c = rng.choice(renkler)
         dv.ellipse([x - r, y - r, x + r, y + r], fill=c + (rng.randint(40, 95),))
-    for _ in range(90):  # kar taneleri / ışıltılar
-        r = rng.randint(3, 9)
+    import math  # büyük kar taneleri: 6 kollu kristal şekli
+    for _ in range(22):
+        R = rng.randint(34, 78)
+        cx, cy = rng.randint(0, W), rng.randint(0, H)
+        a = rng.randint(150, 235)
+        w = max(4, R // 9)
+        for k in range(6):
+            t = math.radians(60 * k + rng.randint(-6, 6))
+            ex, ey = cx + R * math.cos(t), cy + R * math.sin(t)
+            dv.line([(cx, cy), (ex, ey)], fill=(255, 255, 255, a), width=w)
+            for f in (0.5, 0.75):  # kollardaki küçük dallar
+                mx, my = cx + R * f * math.cos(t), cy + R * f * math.sin(t)
+                for sg in (-1, 1):
+                    bt = t + sg * math.radians(45)
+                    dv.line([(mx, my), (mx + R * 0.28 * math.cos(bt), my + R * 0.28 * math.sin(bt))], fill=(255, 255, 255, a), width=max(3, w - 2))
+        dv.ellipse([cx - w, cy - w, cx + w, cy + w], fill=(255, 255, 255, a))
+    for _ in range(40):  # küçük ışıltılar
+        r = rng.randint(3, 7)
         x, y = rng.randint(0, W), rng.randint(0, H)
-        dv.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randint(120, 230)))
+        dv.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randint(120, 220)))
     img = Image.alpha_composite(img.convert("RGBA"), ov.filter(ImageFilter.GaussianBlur(2))).convert("RGB")
     return img
 
