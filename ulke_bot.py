@@ -194,14 +194,49 @@ def fotograf(sahne, tarih):
     return src.crop((x, y, x + W, y + H))
 
 
+def renkli_zemin(tarih):
+    """Okul tatili için canlı, çocuklara hitap eden zemin: mor-pembe-mavi gradyan, renkli baloncuklar, kar taneleri."""
+    import random
+    from PIL import ImageFilter
+    img = Image.new("RGB", (W, H))
+    d0 = ImageDraw.Draw(img)
+    stops = [(0.0, (106, 27, 154)), (0.5, (216, 27, 96)), (1.0, (21, 101, 192))]
+    for y in range(H):
+        t = y / (H - 1)
+        for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+            if t0 <= t <= t1:
+                k = (t - t0) / (t1 - t0)
+                d0.line([(0, y), (W, y)], fill=tuple(int(c0[i] + (c1[i] - c0[i]) * k) for i in range(3)))
+                break
+    rng = random.Random(tarih.toordinal())
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dv = ImageDraw.Draw(ov, "RGBA")
+    renkler = [(255, 205, 0), (0, 229, 255), (255, 112, 67), (105, 240, 174), (255, 255, 255)]
+    for _ in range(16):  # renkli baloncuklar
+        r = rng.randint(40, 170)
+        x, y = rng.randint(-40, W + 40), rng.randint(-40, H + 40)
+        c = rng.choice(renkler)
+        dv.ellipse([x - r, y - r, x + r, y + r], fill=c + (rng.randint(40, 95),))
+    for _ in range(90):  # kar taneleri / ışıltılar
+        r = rng.randint(3, 9)
+        x, y = rng.randint(0, W), rng.randint(0, H)
+        dv.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randint(120, 230)))
+    img = Image.alpha_composite(img.convert("RGBA"), ov.filter(ImageFilter.GaussianBlur(2))).convert("RGB")
+    return img
+
+
 def kart(o, yol):
-    img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
-    img = ImageEnhance.Brightness(img).enhance(0.8)  # RGB kalmalı: RGBA çizim üstüne karışsın
+    renk = o.get("tema") == "renkli"
+    if renk:
+        img = renkli_zemin(o["tarih"])
+    else:
+        img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
+        img = ImageEnhance.Brightness(img).enhance(0.8)  # RGB kalmalı: RGBA çizim üstüne karışsın
     d = ImageDraw.Draw(img, "RGBA")
-    # alttan koyulaşan perde (yazı okunsun)
-    for y in range(H // 3, H):
-        a = int(235 * ((y - H / 3) / (H * 2 / 3)) ** 0.6)
-        d.line([(0, y), (W, y)], fill=(8, 14, 28, a))
+    if not renk:  # alttan koyulaşan perde (yazı okunsun)
+        for y in range(H // 3, H):
+            a = int(235 * ((y - H / 3) / (H * 2 / 3)) ** 0.6)
+            d.line([(0, y), (W, y)], fill=(8, 14, 28, a))
     M = 64
     f1, f2 = font("ExtraBold", 40), font("Bold", 26)
     d.text((M, 46), "BUGÜN", font=f1, fill=SARI)
@@ -249,11 +284,18 @@ def kart(o, yol):
     tx = M + 34
     d.text((tx, y0), alt_baslik, font=f_ab, fill=SARI)
     y = y0 + f_ab.size + 18
-    d.text((tx + 4, y + 4), o["baslik"], font=f_b, fill=(0, 0, 0, 140))
-    d.text((tx, y), o["baslik"], font=f_b, fill="white")
+    if renk:  # çocuklara hitap: sarı başlık, koyu kontur
+        d.text((tx, y), o["baslik"], font=f_b, fill=(255, 221, 40), stroke_width=7, stroke_fill=(30, 8, 60))
+    else:
+        d.text((tx + 4, y + 4), o["baslik"], font=f_b, fill=(0, 0, 0, 140))
+        d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
     for s in sat_p:
-        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245)); y += pb + 16
+        if renk:
+            d.text((tx, y), s, font=f_p, fill=(255, 255, 255), stroke_width=2, stroke_fill=(30, 8, 60))
+        else:
+            d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245))
+        y += pb + 16
     if sat_l:
         y += 18
         for s in sat_l:
@@ -278,10 +320,14 @@ def tr_sira(ad):
 
 
 def _liste_zemin(o, devam=False):
-    img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
-    img = ImageEnhance.Brightness(img).enhance(0.55)
+    renk = o.get("tema") == "renkli"
+    if renk:
+        img = renkli_zemin(o["tarih"])
+    else:
+        img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
+        img = ImageEnhance.Brightness(img).enhance(0.55)
     d = ImageDraw.Draw(img, "RGBA")
-    d.rectangle([0, 0, W, H], fill=(8, 14, 28, 120))
+    d.rectangle([0, 0, W, H], fill=(8, 14, 28, 50 if renk else 120))
     M = 64
     f1, f2 = font("ExtraBold", 40), font("Bold", 26)
     d.text((M, 46), "BUGÜN", font=f1, fill=SARI)

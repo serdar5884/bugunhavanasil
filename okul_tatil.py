@@ -443,7 +443,7 @@ def kart_bilgisi(gun, iller, simdi):
     baslik = "OKULLAR TATİL!" if n else "TAŞIMALI EĞİTİME ARA!"
     if not n:
         caption = caption.replace(sayi_yazi, f"{len(tas)} İLDE TAŞIMALI EĞİTİME ARA!")
-    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, il_satir=gosterim, baslik=baslik,
+    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, il_satir=gosterim, tema="renkli", baslik=baslik,
              alt_baslik=tarih_yazi if kismi else f"{tarih_yazi} · {n or len(tas)} ilde", paragraf=paragraf, caption=caption,
              kaynak="Kaynak: Valilik / kaymakamlık açıklamaları")
     if ekstra.pop("baslik_ozel", None):
