@@ -507,7 +507,7 @@
      "Habertürk",
      "Yeni Şafak"
     ],
-    "kaynak_say": 30,
+    "kaynak_say": 32,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -525,7 +525,7 @@
     "siteler": [
      "Yeni Şafak"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 24,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -590,12 +590,24 @@
    "Bayburt": "Google Haberler: Bayburt'ta kar yağışı nedeniyle yarın eğitime ara verildi",
    "Ağrı": "Google Haberler: Ağrı'da kar nedeniyle eğitime yarın ara verildi",
    "Tunceli": "Google Haberler: Tunceli'nin 3 ilçesinde kar yağışı nedeniyle yarın eğitime ara verildi",
-   "İstanbul": "Google Haberler: Kar tatili haberleri peş peşe geldi: İstanbul kararını verdi, 15 ilde eğitime ara"
+   "İstanbul": "Google Haberler: Kar tatili haberleri peş peşe geldi: İstanbul kararını verdi, 15 ilde eğitime ara",
+   "Ardahan": "Elle doğrulandı",
+   "Erzincan": "Elle doğrulandı",
+   "Sakarya": "Elle doğrulandı",
+   "Adıyaman": "Elle doğrulandı"
   },
   "paylasilan": [
-   "Ordu (bazı ilçeler)"
+   "Adıyaman (Çelikhan, Sincik)",
+   "Ağrı",
+   "Ardahan",
+   "Bingöl (Karlıova, Kiğı)",
+   "Erzincan",
+   "Giresun (Görele, Çamoluk)",
+   "Kayseri",
+   "Ordu (Akkuş, Altınordu, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Fatsa, Gölköy, Gülyalı, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Ulubey, Ünye)",
+   "Sakarya (Hendek)"
   ],
-  "son": "2026-12-07T21:31:26.106811+03:00",
+  "son": "2026-12-07T22:55:25.969460+03:00",
   "kapsam": {
    "Kırşehir": {
     "tum": true,
@@ -616,37 +628,41 @@
    "Kayseri": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 35,
-    "tasimali_kaynak": false,
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
     "notlar": [
      "yarim"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
+    "linkler": []
    },
    "Ordu": {
     "tum": false,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 18,
-    "siteler": [
-     "DHA | Demirören Haber Ajansı",
-     "Hürriyet"
+    "ilceler": [
+     "Akkuş",
+     "Altınordu",
+     "Aybastı",
+     "Çamaş",
+     "Çatalpınar",
+     "Çaybaşı",
+     "Fatsa",
+     "Gölköy",
+     "Gülyalı",
+     "Gürgentepe",
+     "İkizce",
+     "Kabadüz",
+     "Kabataş",
+     "Korgan",
+     "Kumru",
+     "Mesudiye",
+     "Ulubey",
+     "Ünye"
     ],
-    "kaynak_say": 6,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Bingöl": {
     "tum": false,
@@ -654,19 +670,11 @@
      "Karlıova",
      "Kiğı"
     ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk",
-     "Milliyet"
-    ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Gümüşhane": {
     "tum": true,
@@ -676,7 +684,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -692,7 +700,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -704,19 +712,15 @@
    },
    "Giresun": {
     "tum": false,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Milliyet"
+    "ilceler": [
+     "Görele",
+     "Çamoluk"
     ],
-    "kaynak_say": 3,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Bayburt": {
     "tum": true,
@@ -737,28 +741,25 @@
    "Ağrı": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Milliyet"
-    ],
-    "kaynak_say": 1,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": false
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
    },
    "Tunceli": {
     "tum": false,
-    "ilceler": [],
+    "ilceler": [
+     "Ovacık",
+     "Nazımiye",
+     "Pülümür"
+    ],
     "tum_acik": false,
     "ilce_sayi": 3,
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -776,15 +777,56 @@
     "siteler": [
      "Haber Global"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": false
+   },
+   "Ardahan": {
+    "tum": true,
+    "ilceler": [],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
+   },
+   "Erzincan": {
+    "tum": true,
+    "ilceler": [],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
+   },
+   "Sakarya": {
+    "tum": false,
+    "ilceler": [
+     "Hendek"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Adıyaman": {
+    "tum": false,
+    "ilceler": [
+     "Çelikhan",
+     "Sincik"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }

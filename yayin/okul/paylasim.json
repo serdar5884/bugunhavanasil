@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261208_9_hikaye.jpg",
+  "ek": [
+   "yayin/okul/okul_20261208_9_iller_hikaye.jpg",
+   "yayin/okul/okul_20261208_9_iller_2_hikaye.jpg",
+   "yayin/okul/okul_20261208_9_karar_hikaye.jpg",
+   "yayin/okul/okul_20261208_9_karar_2_hikaye.jpg",
+   "yayin/okul/okul_20261208_9_karar_3_hikaye.jpg"
+  ],
+  "gonderi_gorsel": "yayin/okul/okul_20261208_9.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 8 ARALIK SALI (YARIN): OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (8 Aralık Salı) 9 ilde eğitime ara verildi (bazılarında yalnızca belirli ilçelerde). \n\n📍 Adıyaman (bazı ilçeler), Ağrı (il geneli), Ardahan (il geneli), Bingöl (bazı ilçeler), Erzincan (il geneli), Giresun (bazı ilçeler), Kayseri (il geneli), Ordu (bazı ilçeler), Sakarya (bazı ilçeler)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Kayseriokultatil #Sakaryaokultatil #Orduokultatil #Ağrıokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "anons": "8 Aralık Salı, okullar tatil! Ağrı, Ardahan, Erzincan ve Kayseri il genelinde tatil. Adıyaman, Bingöl, Giresun, Ordu ve Sakarya bazı ilçelerinde tatil."
+ }
+]
