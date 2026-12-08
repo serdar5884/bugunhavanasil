@@ -144,6 +144,38 @@
    "Merkez",
    "Beytüşşebap",
    "Uludere"
-  ]
+  ],
+  "Ağrı": [],
+  "Ardahan": [],
+  "Bitlis": [],
+  "Kastamonu": [
+   "Küre",
+   "Şenpazar",
+   "Ağlı"
+  ],
+  "Siirt": [
+   "Eruh",
+   "Pervari",
+   "Tillo"
+  ],
+  "Rize": [
+   "Güneysu",
+   "Kalkandere",
+   "İkizdere",
+   "Çamlıhemşin"
+  ],
+  "Giresun": [
+   "Çanakçı",
+   "Doğankent",
+   "Eynesil",
+   "Görele",
+   "Güce",
+   "Tirebolu"
+  ],
+  "Gümüşhane": [
+   "Kürtün"
+  ],
+  "Sinop": "tasimali",
+  "Karabük": "tasimali"
  }
 }
