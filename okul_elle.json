@@ -115,5 +115,35 @@
    "Hendek"
   ],
   "İstanbul": "yok"
+ },
+ "2026-12-09": {
+  "Kars": [],
+  "Erzurum": [
+   "Aziziye",
+   "Palandöken",
+   "Yakutiye"
+  ],
+  "Ordu": [
+   "Akkuş",
+   "Aybastı",
+   "Çamaş",
+   "Çatalpınar",
+   "Çaybaşı",
+   "Gölköy",
+   "Gürgentepe",
+   "İkizce",
+   "Kabadüz",
+   "Kabataş",
+   "Korgan",
+   "Kumru",
+   "Mesudiye",
+   "Perşembe",
+   "Ulubey"
+  ],
+  "Şırnak": [
+   "Merkez",
+   "Beytüşşebap",
+   "Uludere"
+  ]
  }
 }
