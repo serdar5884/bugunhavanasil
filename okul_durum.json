@@ -796,7 +796,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 55,
+    "kaynak_say": 56,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -894,11 +894,15 @@
     "ilce_sayi": 0,
     "siteler": [
      "CNN Türk",
-     "Habertürk"
+     "Habertürk",
+     "Cumhuriyet",
+     "Aksaray İnternet Haber Gazetesi"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [
      "https://www.cnnturk.com/turkiye/egitime-kar-engeli-aksarayda-okullar-tatil-edildi-3504067"
     ],
@@ -927,7 +931,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
