@@ -30,7 +30,10 @@ def etiket_sinirla(metin, n=5):
         return metin
     def puan(e):
         k = e.lower()
+        if e in IL_ONCELIK:
+            return 0.5   # il etiketleri (#İstanbulkar) #havadurumu'ndan hemen sonra
         return 0 if k == "#havadurumu" else 4 if k in GENEL_ETIKET else 2 if k.endswith("havadurumu") else 1 if OLAY.search(k) else 3
+    IL_ONCELIK = set(il_etiketleri(metin))
     kalan = set(sorted(etiketler, key=puan)[:n])
     metin = re.sub(r"#[\wçğıöşüÇĞİÖŞÜ]+", lambda m: m.group(0) if m.group(0) in kalan and not kalan.discard(m.group(0)) else "", metin)
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"[ \t]+\n", "\n", metin))
@@ -58,6 +61,30 @@ def otomatik_etiket(c):
     return " ".join(dict.fromkeys(et))
 
 
+IL_OLAY = (("kar", "kar"), ("sel", "sel"), ("çığ", "çığ"), ("heyelan", "heyelan"), ("fırtına", "fırtına"),
+           ("hortum", "hortum"), ("sağanak", "sağanak"), ("yağmur", "yağmur"), ("dolu", "dolu"), ("sis", "sis"),
+           ("buzlanma", "buzlanma"), ("ayaz", "ayaz"), ("don", "don"), ("soğuk", "soğuk"), ("sıcak", "sıcak"))
+
+
+def il_etiketleri(c):
+    """Bir-iki ili ilgilendiren paylaşıma il etiketi: #İstanbulkar #İstanbulhavadurumu (çok illi listelerde eklenmez)."""
+    from uyari_bot import PLAKA
+    bas = "\n".join(c.split("\n")[:3]) + "\n" + "\n".join(x for x in c.split("\n") if x.startswith("📍"))
+    iller = [il for il in PLAKA[1:] if re.search(rf"(?<![\wçğıöşü]){re.escape(il)}(?![a-zçğıöşü]{{0,1}}[a-zçğıöşü]{{3,}})", bas)]
+    iller = [il for il in iller if not any(il != o and il in o for o in iller)]   # "Kars" ⊂ "Karsta" gibi çakışmalar
+    if not 1 <= len(iller) <= 2:
+        return []
+    alt = c.split("\n")[0].lower()
+    olay = next((e for k, e in IL_OLAY if re.search(rf"(?<![a-zçğıöşü]){k}", alt)), "")
+    et = []
+    for il in iller:
+        ad = il.replace(" ", "")
+        if olay:
+            et.append(f"#{ad}{olay}")
+        et.append(f"#{ad}havadurumu")
+    return et
+
+
 def caption_duzenle(c, reels=False):
     """Tüm açıklamalar: paylaşma çağrısı en üstte (algoritmanın en güçlü sinyali), kısa takip satırı, en fazla 5 hashtag."""
     satirlar = c.split("\n")
@@ -76,6 +103,10 @@ def caption_duzenle(c, reels=False):
     c = re.sub(r"\n{3,}", "\n\n", "\n".join(satirlar)).strip()
     if "#" not in c:  # her açıklamada hashtag olsun (haber, son dakika, uyarı dahil)
         c = c + "\n\n" + otomatik_etiket(c)
+    kucuk = lambda t: t.replace("İ", "i").replace("I", "ı").lower()
+    ek = [e for e in il_etiketleri(c) if not re.search(re.escape(kucuk(e)) + r"(?![\wçğıöşü])", kucuk(c))]
+    if ek:  # il etiketleri en sona eklenir, 5 etiket sınırında öncelikli kalır
+        c = c.rstrip() + " " + " ".join(ek)
     c = etiket_sinirla(c)
     if len(c) > 2190 and "🏛️ Valilik kararları:" in c:  # Instagram sınırı 2200: ayrıntılı valilik metinleri kartlarda zaten var
         bas, son = c.split("🏛️ Valilik kararları:", 1)
