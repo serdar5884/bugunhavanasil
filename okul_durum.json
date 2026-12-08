@@ -533,9 +533,10 @@
    "Kayseri",
    "Ordu (Akkuş, Altınordu, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Fatsa, Gölköy, Gülyalı, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Ulubey, Ünye)",
    "Sakarya (Hendek)",
+   "Samsun",
    "Tunceli (Ovacık, Nazımiye, Pülümür)"
   ],
-  "son": "2026-12-08T03:31:07.597524+03:00",
+  "son": "2026-12-08T04:01:30.575467+03:00",
   "kapsam": {
    "Kırşehir": {
     "tum": true,
@@ -612,7 +613,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -630,7 +631,7 @@
      "KARAR",
      "Habertürk"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -691,7 +692,7 @@
      "Habertürk",
      "CNN Türk"
     ],
-    "kaynak_say": 24,
+    "kaynak_say": 25,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -712,7 +713,7 @@
      "Ekonomim",
      "NTV Haber"
     ],
-    "kaynak_say": 42,
+    "kaynak_say": 48,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -767,9 +768,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 9,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -789,7 +791,7 @@
     "siteler": [
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -807,7 +809,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -827,7 +829,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -836,6 +838,6 @@
     "kesin": true
    }
   },
-  "sayi": 5
+  "sayi": 6
  }
 }
