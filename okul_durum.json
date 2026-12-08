@@ -928,7 +928,7 @@
      "Aksaray İnternet Haber Gazetesi",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 33,
+    "kaynak_say": 34,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1141,7 +1141,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -1160,7 +1160,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
