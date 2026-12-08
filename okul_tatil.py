@@ -404,12 +404,12 @@ def kart_bilgisi(gun, iller, simdi):
     kismi = any("(" in x and "taşımalı" not in x for x in iller)
     tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
     paragraf = ((f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {n} ilde eğitime ara verildi"
-                 + (" (bazılarında yalnızca belirli ilçelerde)" if kismi else "")
+                 + ((" (yalnızca belirli ilçelerde)" if n == 1 else " (bazılarında yalnızca belirli ilçelerde)") if kismi else "")
                  + (f"; {len(tas)} ilde ise okullar açık, yalnızca taşımalı eğitime ara verildi. " if tas else ". "))
                 if n else
                 f"Valilik açıklamalarına göre {ad.lower()} ({tarih_yazi}) {len(tas)} ilde yalnızca taşımalı eğitime ara verildi; okullar açık. ")
 
-    if len(iller) <= 3 and (kismi or tas):  # az il: her ilin durumu tek tek ve net
+    if False:  # ilk kartta il/ilçe adı yazılmaz (kullanıcı isteği): sadece kaç ilde tatil olduğu; liste 2. sayfada
         parca = []
         for x in iller:
             il = x.split(" (")[0]
@@ -428,13 +428,9 @@ def kart_bilgisi(gun, iller, simdi):
     if n == 1 and kismi and not tas:  # tek il, bazı ilçeler: ilk kartta ilçe adı yok (merak), ilçeler 2. sayfada
         il = iller[0].split(" (")[0]
         ilc = iller[0].split(" (")[1].rstrip(")").split(", ") if "bazı" not in iller[0] else []
-        ek = tamlayan(il)
-        paragraf = (f"{il} Valiliği'nin açıklamasına göre {ad.lower()} ({tarih_yazi}) {il}{ek} "
-                    + (f"{ilk5(iller[0])} eğitime ara verildi." if ilc else "bazı ilçelerinde eğitime ara verildi."))
-        ekstra = dict(baslik_ozel=f"{il.upper()}'{ek[1:].upper()} BAZI İLÇELERİNDE",
-                      ipucu=(f"Tatil olan {len(ilc)} ilçe sonraki sayfada »" if ilc else "Ayrıntılar sonraki sayfada »"),
+        ekstra = dict(ipucu="İller ve ilçeler sonraki sayfada »",
                       liste=sorted(ilc, key=ub.tr_sira) or [iller[0]], liste_baslik="TATİL OLAN İLÇELER", liste_alt_baslik=f"{tarih_yazi} · {il}")
-    elif kismi:
+    else:  # ilk kart: sadece il sayısı, iller ve ilçeler 2. sayfada
         ekstra = dict(ipucu="İller ve ilçeler sonraki sayfada »")
     tarih_buyuk = f"{gun.day} {AYLAR[gun.month].upper().replace('I', 'I')} {GUNLER[gun.weekday()].upper()}"
     sayi_yazi = f"{n} İLDE OKULLAR TATİL!" if not kismi else "OKULLAR TATİL!"
@@ -446,7 +442,7 @@ def kart_bilgisi(gun, iller, simdi):
     baslik = "OKULLAR TATİL!" if n else "TAŞIMALI EĞİTİME ARA!"
     if not n:
         caption = caption.replace(sayi_yazi, f"{len(tas)} İLDE TAŞIMALI EĞİTİME ARA!")
-    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, il_satir=gosterim, tema="renkli", baslik=baslik,
+    o = dict(tur="KAR", sahne="karli", foto="karli", tarih=gun, iller=iller, il_satir=[], tema="renkli", baslik=baslik,
              alt_baslik=tarih_yazi if kismi else f"{tarih_yazi} · {n or len(tas)} ilde", paragraf=paragraf, caption=caption,
              kaynak="Kaynak: Valilik / kaymakamlık açıklamaları")
     if ekstra.pop("baslik_ozel", None):
