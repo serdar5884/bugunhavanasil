@@ -893,7 +893,9 @@
    "Rize": "Elle doğrulandı",
    "Giresun": "Elle doğrulandı",
    "Gümüşhane": "Elle doğrulandı",
-   "Karabük": "Elle doğrulandı"
+   "Karabük": "Elle doğrulandı",
+   "Samsun": "Google Haberler: Samsun'da kar nedeniyle 8 ilçede tüm eğitim kurumlarında, 8 ilçede ise taşımalı eğitime 1 ",
+   "Trabzon": "Google Haberler: Trabzon'un 2 İlçesinde taşımalı eğitime kar tatili"
   },
   "paylasilan": [
    "Ağrı",
@@ -926,7 +928,7 @@
      "Aksaray İnternet Haber Gazetesi",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 32,
+    "kaynak_say": 33,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1128,6 +1130,45 @@
     "tum_acik": false,
     "notlar": [],
     "linkler": []
+   },
+   "Samsun": {
+    "tum": false,
+    "ilceler": [
+     "Çarşamba"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 8,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Trabzon": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
    }
   },
   "sayi": 3
