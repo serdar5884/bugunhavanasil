@@ -613,7 +613,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -631,7 +631,7 @@
      "KARAR",
      "Habertürk"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -692,7 +692,7 @@
      "Habertürk",
      "CNN Türk"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -713,7 +713,7 @@
      "Ekonomim",
      "NTV Haber"
     ],
-    "kaynak_say": 48,
+    "kaynak_say": 54,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -771,7 +771,7 @@
      "Habertürk",
      "Milliyet"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -791,7 +791,7 @@
     "siteler": [
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -809,7 +809,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -829,7 +829,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
