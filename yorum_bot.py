@@ -92,7 +92,7 @@ GENEL_KELIME = {"pazar", "cay", "kale", "bor", "saray", "kas", "merkez", "guney"
                 # günlük konuşmada sık geçen kelimelerle aynı ilçe adları ("ne olur", "olur mu", "hava bulanık"...):
                 # sadece ili de yazılmışsa ilçe sayılır
                 "olur", "bulanik", "kumru", "cinar", "kulp", "dicle", "arac", "dikmen", "dinar", "bozkir", "derbent",
-                "celtik", "gole", "hayrat", "ovacik", "ilica", "erenler", "yatagan", "tire"}
+                "celtik", "gole", "hayrat", "ovacik", "ilica", "erenler", "yatagan", "tire", "aralik"}
 EK = (r"(?:'?(?:dede|dada|tede|tada|dami|demi|daki|deki|taki|teki|da|de|ta|te|ya|ye|a|e|in|un|ın|nin|nun|dan|den|tan|ten|"
       r"li|lu|lar|ler|ilcesi|ilcesinde))?")
 _ILCE = {}
@@ -125,10 +125,34 @@ def ilceleri_yukle():
     return _ILCE
 
 
+AY_DESEN = r"(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)"
+TARIH_DESEN = rf"(?<!\d)(\d{{1,2}})\s*\.?\s*{AY_DESEN}[a-z']*"
+
+
+def tarih_sil(s):
+    """'9 aralık', '10 ocakta' gibi tarih ifadelerini (sade metinde) boşlukla değiştirir: ay adı ilçe sanılmasın."""
+    return re.sub(TARIH_DESEN, lambda m: " " * len(m.group()), s)
+
+
+def tarih_bul(s, bugun):
+    """Sade metindeki '9 aralık' ifadesini tarihe çevirir (yoksa None)."""
+    m = re.search(TARIH_DESEN, s)
+    if not m:
+        return None
+    ay = AY_NO.get(m.group(2))
+    try:
+        t = datetime.date(bugun.year, ay, int(m.group(1)))
+    except (ValueError, TypeError):
+        return None
+    if (t - bugun).days < -180:  # Aralık'ta "3 ocak" -> gelecek yıl
+        t = t.replace(year=bugun.year + 1)
+    return t
+
+
 def hedefleri_bul(metin):
     """Yorumdaki il/ilçeleri bulur: [(etiket, istasyon no), ...] (yorumdaki sıraya göre, en fazla 3)"""
-    s = sade(metin)
-    iller = illeri_bul(metin)
+    s = tarih_sil(sade(metin))
+    iller = illeri_bul(s)
     merkez = merkezleri_yukle()
     bulunan = []  # (konum, etiket, istno, il)
     SON_BELIRSIZ.clear()
@@ -277,6 +301,9 @@ GUN_EK = r"(?:'?(?:ya|ye|a|e|ki|gunu|gunku|dan|den))?(?![a-z])"
 
 def istenen_gun(s, bugun, haric=()):
     """Yorumdaki gün adını/ifadesini tarihe çevirir: (tarih, ad) ya da None"""
+    t = tarih_bul(s, bugun)
+    if t:
+        return t, ("bugün" if t == bugun else "yarın" if (t - bugun).days == 1 else GUN_UZUN[t.weekday()])
     if re.search(r"obur gun|obur gun|yarindan sonra|ertesi gun", s):
         t = bugun + datetime.timedelta(days=2)
         return t, GUN_UZUN[t.weekday()]
@@ -364,9 +391,21 @@ def cevap_metni(yorum, kullanici, baglam=None, sadece_govde=False):
 OKUL_SORU = re.compile(r"okul|tatil|eğitim|egitim|ders(ler)? (var|yok)|kar tatili", re.I)
 
 
+def sorulan_gun(s, bugun):
+    """Okul sorusundaki hedef gün: açık tarih / gün adı / yarın / bugün; belirtilmemişse None."""
+    g = istenen_gun(s, bugun)
+    if g:
+        return g[0]
+    if "yarin" in s:
+        return bugun + datetime.timedelta(days=1)
+    if "bugun" in s:
+        return bugun
+    return None
+
+
 def okul_notu(yorum):
     """Okul tatili soran yoruma eklenecek not. Valilik duyurusu (okul_durum.json) varsa onu söyler; yoksa kararı
-    valiliğin verdiğini hatırlatır. Tahmin/olasılık vermez."""
+    valiliğin verdiğini hatırlatır. Tahmin/olasılık vermez. Gün sorulmuşsa ("yarın", "9 aralık") yalnızca o gün."""
     if not OKUL_SORU.search(yorum or ""):
         return ""
     try:
@@ -374,17 +413,25 @@ def okul_notu(yorum):
     except Exception:
         durum = {}
     bugun = datetime.datetime.now(TR).date()
+    hedef = sorulan_gun(sade(yorum), bugun)
     yerler = [e for e, _ in hedefleri_bul(yorum)]
     iller = {(e.split(" (")[1].rstrip(")") if " (" in e else e) for e in yerler}
     duyuru = []
-    for gun in (bugun, bugun + datetime.timedelta(days=1)):
+    for gun in ([hedef] if hedef else [bugun, bugun + datetime.timedelta(days=1)]):
+        tyazi = f"{'bugün' if gun == bugun else 'yarın' if (gun - bugun).days == 1 else GUN_UZUN[gun.weekday()]} {gun.day} {AYLAR[gun.month]}"
         for il in iller:
             if il in durum.get(gun.isoformat(), {}).get("iller", {}):
                 k = durum[gun.isoformat()].get("kapsam", {}).get(il, {"tum": True})
+                if k.get("tasimali"):
+                    duyuru.append(cevap_dili.okul_tasimali(bulunma_eki(il), tyazi)); continue
                 yer = (bulunma_eki(il) if k.get("tum") else
                        f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} {', '.join(k['ilceler'])} ilçe{'lerinde' if len(k['ilceler']) > 1 else 'sinde'}"
                        if k.get("ilceler") else f"{il}'{'in' if il[-1] not in 'aeıioöuü' else 'nin'} bazı ilçelerinde")
-                duyuru.append(cevap_dili.okul_var(yer, f"{'bugün' if gun == bugun else 'yarın'} ({gun.day} {AYLAR[gun.month]})"))
+                duyuru.append(cevap_dili.okul_var(yer, tyazi))
+            elif hedef and (hedef - bugun).days >= 2:  # öbür gün ve sonrası: karar henüz açıklanmaz
+                duyuru.append(cevap_dili.okul_erken(il, tyazi))
+            elif hedef:
+                duyuru.append(cevap_dili.okul_yok(il, tyazi))
     if duyuru:
         return "\n\n" + "\n".join(duyuru)
     return "\n\n" + cevap_dili.okul_notu_yok()
@@ -449,6 +496,32 @@ def soru_mu(metin):
     """İl/ilçe yazılmamış ama hava sorusu gibi görünen yorum mu? (teşekkür, emoji vb. hariç)"""
     t = (metin or "").strip()
     return len(t) >= 6 and not t.startswith("@") and bool(SORU_KELIME.search(t))
+
+
+def dizi_baglami(metin, y, ham, hesap):
+    """Yanıtta il/ilçe yoksa aynı kişinin ana yorumundan ve önceki yanıtlarından yer adını alır; önceki mesajlar okul
+    tatili soruyorsa konu da devralınır. Hesabımızın kendi cevapları bağlam sayılmaz."""
+    ust = next((x for x in ham if x["id"] == y["ust"]), None)
+    if not ust:
+        return metin
+    onceki = []
+    if ust.get("username") == y.get("username"):
+        onceki.append(ust.get("text", ""))
+    for r in (ust.get("replies") or {}).get("data", []):
+        if r.get("username") == y.get("username") and r.get("timestamp", "") < y.get("timestamp", "") and r["id"] != y["id"]:
+            onceki.append(r.get("text", ""))
+    if not onceki:  # başkasının yorumunun altına soru: o yorumdaki yer
+        onceki = [ust.get("text", "")] if ust.get("username") != hesap else []
+    ek = []
+    if not hedefleri_bul(metin):
+        for t in reversed(onceki):  # en yeni mesajdaki yer
+            yerler = hedefleri_bul(t)
+            if yerler:
+                ek += [(f"{e.split(' (')[1].rstrip(')')} {e.split(' (')[0]}" if " (" in e else e) for e, _ in yerler]
+                break
+    if not OKUL_SORU.search(metin) and any(OKUL_SORU.search(t) for t in onceki):
+        ek.append("tatil")
+    return (metin + " " + " ".join(ek)).strip() if ek else metin
 
 
 def main():
@@ -523,6 +596,9 @@ def main():
                 print("Zaten cevaplanmış, atlandı:", y.get("username"))
                 continue
             metin_y = y.get("text", "")
+            if yanit:
+                metin_y = dizi_baglami(metin_y, y, ham, hesap)
+                y = dict(y, text=metin_y)
             bek = durum.setdefault("belirsiz_bekleyen", {}).get(y.get("username", ""))
             if bek and illeri_bul(metin_y) and set(illeri_bul(metin_y)) & set(bek["iller"]) and not any(
                     b[0] != bek["ilce"] for b in [(x.split(" (")[0],) for x, _ in hedefleri_bul(metin_y) if " (" in x]):

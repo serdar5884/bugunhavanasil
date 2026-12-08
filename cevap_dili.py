@@ -202,6 +202,13 @@ def okul_bazi(il, tyazi):
                           f"{tyazi} için {il}'de tatil bazı ilçelerde; hangi ilçeler olduğu netleşince paylaşacağız, kendi ilçeni de valilikten kontrol et."])
 
 
+def okul_erken(yer, tyazi):
+    return sec("o_erken", [
+        f"{yer} için {tyazi} tatil kararı henüz açıklanmadı. Valilikler kararı genelde bir gün önce akşam duyurur; çıkarsa hemen paylaşırız 🔔",
+        f"{tyazi} için {yer} adına henüz bir karar yok, açıklama genelde bir akşam önce gelir. Takipte kal, ilk biz yazarız 🤞",
+        f"Şimdilik {yer} için {tyazi} tarihli bir tatil duyurusu yok. Karar çıkınca sayfamızda olacak 🙂"])
+
+
 def okul_notu_yok():
     if _gece():
         return sec("o_not_g", [
