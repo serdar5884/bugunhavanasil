@@ -796,7 +796,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 53,
+    "kaynak_say": 54,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -876,5 +876,30 @@
    }
   },
   "sayi": 8
+ },
+ "2026-12-09": {
+  "iller": {
+   "Aksaray": "Google Haberler: Eğitime kar engeli! Aksaray’da okullar tatil edildi"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Aksaray": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "CNN Türk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   }
+  }
  }
 }
