@@ -13,6 +13,7 @@ import argparse, datetime, json, os, re, urllib.parse
 from uyari_bot import PLAKA, http_get
 import ulke_bot as ub
 import valilik_metin
+import claude_teyit
 
 TR = datetime.timezone(datetime.timedelta(hours=3))
 DURUM = "okul_durum.json"
@@ -571,6 +572,36 @@ def main():
         kesinler = [il for il in d["iller"] if guvenilir(il)]
         for il in set(d["iller"]) - set(kesinler):
             print("Kapsam belirsiz, bekleniyor:", il)
+        # Claude teyidi: paylaşılmamış her il, paylaşımdan önce internette araştırılıp doğrulanır (elle doğrulananlar hariç)
+        gun_ = datetime.date.fromisoformat(gun_s)
+        paylasilmis = {x.split(" (")[0] for x in d["paylasilan"]}
+        if not a.demo and not (gun_ < simdi.date() or (gun_ == simdi.date() and simdi.hour >= 10)):
+            gun_yazi = f"{gun_.day} {AYLAR[gun_.month].capitalize()} {gun_.year} {GUNLER[gun_.weekday()]}"
+            bugun_yazi = f"{simdi.day} {AYLAR[simdi.month].capitalize()} {simdi.year} saat {simdi:%H:%M}"
+            for il in list(kesinler):
+                ks = kapsam.setdefault(il, {"tum": True, "ilceler": []})
+                if ks.get("elle") or il in paylasilmis:
+                    continue
+                t = ks.get("teyit")
+                eski = t and (simdi - datetime.datetime.fromisoformat(t["zaman"])).total_seconds() > 3600
+                if not t or (not t["dogru"] and eski):  # reddedilen il en erken 1 saat sonra yeniden sorulur
+                    kz = "taşımalı eğitim" if ks.get("tasimali") else ("il geneli" if ks.get("tum") else
+                                                                       "ilçeler: " + ", ".join(ks.get("ilceler", [])))
+                    t = claude_teyit.teyit(il, gun_yazi, bugun_yazi, kz, d["iller"].get(il, ""))
+                    t["zaman"] = simdi.isoformat()
+                    ks["teyit"] = t
+                    print(f"Claude teyidi {il}: {'DOĞRU' if t['dogru'] else 'RED'} ({t.get('kapsam')}) {t.get('not', '')}")
+                if not t["dogru"]:
+                    kesinler.remove(il)
+                    continue
+                # Claude'un bulduğu kapsam (il geneli / ilçeler / taşımalı) esas alınır
+                ks["tasimali"] = t["kapsam"] == "tasimali"
+                ks["tum"] = t["kapsam"] in ("il_geneli", "tasimali")
+                ks["tum_acik"] = t["kapsam"] == "il_geneli"
+                if t["kapsam"] == "ilceler":
+                    ks["ilceler"] = t["ilceler"]
+                if t.get("kaynak"):
+                    ks["linkler"] = [t["kaynak"]] + [x for x in ks.get("linkler", []) if x != t["kaynak"]]
         tum = sirala([etiket(il, kapsam) for il in kesinler])
         once = set(d["paylasilan"])
         yeni_liste = fark(tum, list(once))  # daha önce paylaşılanlar tekrar yazılmaz
