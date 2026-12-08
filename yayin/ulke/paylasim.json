@@ -1,12 +1,22 @@
 [
  {
   "ek": [
-   "yayin/ulke/20261208_ruzgar_iller_hikaye.jpg"
+   "yayin/ulke/20261210_yagmur_iller_hikaye.jpg"
   ],
-  "gorsel": "yayin/ulke/20261208_ruzgar_hikaye.jpg",
-  "gonderi_gorsel": "yayin/ulke/20261208_ruzgar.jpg",
+  "gorsel": "yayin/ulke/20261210_yagmur_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20261210_yagmur.jpg",
   "tur": "hikaye+gonderi",
-  "caption": "⚠️ KUVVETLİ RÜZGAR!\n\nMGM tahminlerine göre yarın (8 Aralık) 9 il merkezinde kuvvetli rüzgar bekleniyor. En çok etkilenecek bölgeler: Güneydoğu Anadolu (3 il) ve Ege (2 il). Çatı uçması ve devrilmelere karşı tedbirli olun.\n\n📍 9 il: Aydın, Muğla, Kahramanmaraş, Osmaniye, Elazığ, Malatya, Adıyaman, Gaziantep, Kilis\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #fırtına #rüzgar",
+  "caption": "⚠️ YAĞMUR DEVAM EDİYOR!\n\nMGM tahminlerine göre Perşembe (10 Aralık) 28 il merkezinde yağmur ve sağanak bekleniyor. En çok etkilenecek bölgeler: Marmara (11 il) ve Ege (8 il). Şemsiyenizi yanınıza almayı unutmayın.\n\n📍 28 il: Balıkesir, Bilecik, Bursa, Çanakkale, Edirne, İstanbul, Kırklareli, Kocaeli, Sakarya, Tekirdağ, Yalova, Afyonkarahisar, Aydın, Denizli, İzmir, Kütahya, Manisa, Muğla, Uşak, Adana, Antalya, Burdur, Hatay, Isparta, Mersin, Bartın, Düzce, Zonguldak\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #yağmur #sağanak",
+  "hareket": "yagmur"
+ },
+ {
+  "ek": [
+   "yayin/ulke/20261210_ayaz_iller_hikaye.jpg"
+  ],
+  "gorsel": "yayin/ulke/20261210_ayaz_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20261210_ayaz.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "⚠️ AYAZ VE DON GELİYOR!\n\nMGM tahminlerine göre Perşembe (10 Aralık) 47 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (14 il) ve İç Anadolu (13 il). En soğuk il Ardahan: -21°C. Buzlanma ve don olaylarına karşı dikkatli olun.\n\n📍 47 il: Ardahan, Hakkari, Erzurum, Kars, Bayburt, Ağrı, Muş, Gümüşhane, Karabük, Bingöl, Erzincan, Van, Sivas, Bitlis, Malatya, Tunceli, Karaman, Bolu, Elazığ, Niğde, Kastamonu, Kayseri, Konya, Yozgat, Şırnak, Çankırı, Artvin, Bartın, Çorum, Aksaray, Ankara, Kırşehir, Amasya, Düzce, Tokat, Iğdır, Bilecik, Afyonkarahisar, Kırıkkale, Nevşehir, Diyarbakır, Uşak, Eskişehir, Adıyaman, Batman, Gaziantep, Mardin\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #ayaz #don #buzlanma",
   "hareket": null
  }
 ]
