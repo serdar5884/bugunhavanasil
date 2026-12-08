@@ -4,7 +4,7 @@
 
   olcum     Kış (Kasım–Mart) sabahları: MGM'nin ölçtüğü en düşük sıcaklıklar ("Bu sabah en soğuk yer ...")
   haftalik  Pazartesi sabahı: "Bu hafta hava nasıl?" (Pzt–Cuma gidişatı)
-  tatil     Bayram / uzun tatil başlamadan 2 gün önce: yolculuk öncesi hava ve kapalı yollar
+  tatil     Bayram / uzun tatil başlamadan 2 gün önce: yolculuk öncesi hava
 
 `zamanlayici` uyarı kontrolünde (30 dk'da bir) çağrılır; zamanı gelen kartı üretir, her biri günde/haftada bir.
 Çıktı: yayin/ozel/paylasim.json (instagram_paylas.py uyari ile paylaşılır)
@@ -172,17 +172,11 @@ def tatil(veri, ad, bas, son):
                     riskli.setdefault(il, set()).add(tur)
     adlar = {"KAR": "kar", "YAGIS": "kuvvetli yağış", "SIS": "sis", "RUZGAR": "kuvvetli rüzgar", "FIRTINA": "gök gürültülü sağanak"}
     say = Counter(t for s in riskli.values() for t in s)
-    try:
-        from uyari_bot import kgm_kapali_yollar
-        yollar = kgm_kapali_yollar()
-    except Exception:
-        yollar = []
     aralik = f"{bas.day}-{son.day} {AYLAR[son.month]}" if bas.month == son.month else f"{bas.day} {AYLAR[bas.month]} - {son.day} {AYLAR[son.month]}"
     if riskli:
         risk_metin = ", ".join(f"{n} ilde {adlar[t]}" for t, n in say.most_common())
         baslik, foto, sahne = "YOLA ÇIKMADAN ÖNCE OKU!", ("karli" if say["KAR"] else "yagmurlu"), ("karli" if say["KAR"] else "yagmurlu")
         metin = (f"MGM tahminlerine göre {ad} tatilinde ({aralik}) {risk_metin} bekleniyor. "
-                 + (f"Şu an {len(yollar)} yol hava koşulları nedeniyle ulaşıma kapalı. " if yollar else "")
                  + "Yola çıkmadan önce güzergâhınızdaki hava ve yol durumunu kontrol edin; kış lastiği, zincir ve battaniyenizi unutmayın.")
         cip = sorted(riskli, key=lambda il: -len(riskli[il]))
     else:
@@ -197,8 +191,8 @@ def tatil(veri, ad, bas, son):
                     + "📌 Kaydet, yola çıkacak sevdiklerine gönder!\n"
                     "💬 Gideceğin il ya da ilçeyi yorumlara yaz, tahminini hemen gönderelim.\n"
                     "🔔 Takip edip bildirimleri açarak destek olun 👉 @bugun.hava.nasil\n\n"
-                    "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · Karayolları Genel Müdürlüğü\n\n"
-                    "#havadurumu #bayram #yolculuk #trafik #kapalıyollar #mgm")
+                    "Kaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
+                    "#havadurumu #bayram #yolculuk #trafik #mgm")
     return o
 
 

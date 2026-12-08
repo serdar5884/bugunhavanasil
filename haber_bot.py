@@ -30,14 +30,15 @@ OLAYLAR = [
     ("SEL", (40, 120, 200), r"\bsel(\b|e\b|de\b|den\b|i\b| felaketi| suları)|\btaşkın|\bsu baskını|\bsu bastı|\bsağanak.{0,30}(bastı|bodrum|su bastı)"),
     ("HORTUM", (110, 110, 130), r"\bhortum(\b|u\b|un\b)"),
     ("FIRTINA", (80, 90, 140), r"\bfırtına(\b|da\b|nın\b|sı\b|sında\b)|\blodos\b|\bkuvvetli rüzgar|\bçatı(sı|ları)? uçtu"),
-    ("KAR", (150, 180, 220), r"\b(yoğun |kuvvetli )?kar (yağışı|nedeniyle|esareti|kalınlığı|geliyor|uyarısı|bekleniyor|alarmı|yağacak)|\bkar yağacak|\btipi\b|\bkardan kapan|\bkar.{0,25}kapandı"),
+    ("KAR", (150, 180, 220), r"\b(yoğun |kuvvetli )?kar (yağışı|nedeniyle|esareti|kalınlığı|geliyor|uyarısı|bekleniyor|alarmı|yağacak)|\bkar yağacak|\btipi\b"),
     ("YAĞIŞ", (60, 110, 170), r"\bkuvvetli (yağış|sağanak)|\bsağanak yağış|\bşiddetli yağış|\byoğun yağış"),
     ("DOLU", (120, 150, 170), r"\bdolu (yağışı|yağdı|vurdu)"),
     ("YILDIRIM", (200, 170, 40), r"\byıldırım (düştü|isabet)"),
     ("SİS", (130, 140, 155), r"\b(yoğun |kesif )?sis (nedeniyle|etkili|uyarısı|bekleniyor|alarmı)|\bsis(ten| yüzünden)|\bsisli hava|\bgörüş mesafesi"),
 ]
 HARIC = (r"hava durumu|bugün hava|yarın hava|hafta sonu hava|hava nasıl olacak|"
-         r"maç|lig\b|derbi|fırtına gibi|fırtına kopardı|siyasi|şehit|helikopter|kaza kırım|hikaye|hikayesi")
+         r"maç|lig\b|derbi|fırtına gibi|fırtına kopardı|siyasi|şehit|helikopter|kaza kırım|hikaye|hikayesi|"
+         r"yol\w* (ulaşıma |trafiğe )?kapa|ulaşıma kapa|trafiğe kapa|kapalı yol|yollar kapalı|köy yol")  # kapalı yol haberleri paylaşılmaz
 # Olay henüz olmamışsa (bekleniyor, uyarı, risk, -acak/-ecek) "HAVA UYARISI" olarak paylaşılır
 TAHMIN = r"bekleniyor|beklenen|uyarı|alarm|risk|tehlike|geliyor|kapıda|\b\w+(acak|ecek|acağı|eceği)\b"
 GUNLUK_SINIR = 8

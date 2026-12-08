@@ -64,7 +64,7 @@ def gorsel2(yol):
         ("kar", "Her gün 17:00", "Yarın kar ve yağmur yağacak iller listesi"),
         ("bulut", "Her Cuma 17:47", "Hafta sonu hava durumu"),
         ("firtina", "Anında", "MGM turuncu ve kırmızı kodlu uyarılar"),
-        ("yagmur", "Son dakika", "Sel, kar, sis haberleri ve kapalı yollar"),
+        ("yagmur", "Son dakika", "Sel, kar ve sis haberleri"),
         ("az_bulut", "Yorumlarda", "İl, ilçe ya da gün yaz: 5 günlük tahmin"),
     ]
     y = 240
@@ -74,7 +74,7 @@ def gorsel2(yol):
         d.text((225, y + 14), ust, font=font("ExtraBold", 38), fill=SARI)
         d.text((225, y + 64), alt, font=metni_sigdir(d, alt, "SemiBold", 33, W - 300), fill="white")
         y += 130
-    ortala(d, y + 8, "Veriler: Meteoroloji Genel Müdürlüğü (MGM) · Karayolları", font("Regular", 26), (255, 255, 255, 200))
+    ortala(d, y + 8, "Veriler: Meteoroloji Genel Müdürlüğü (MGM)", font("Regular", 26), (255, 255, 255, 200))
     destek_bandi(d, 56, H - 150, W - 56, H - 50)
     img.save(yol, quality=93)
 
@@ -158,7 +158,6 @@ if __name__ == "__main__":
         "📋 Her gün 17:00 – Yarın kar ve yağmur yağacak iller listesi\n"
         "📅 Her Cuma 17:47 – Hafta sonu hava durumu\n"
         "⚠️ MGM turuncu ve kırmızı kodlu uyarılar\n"
-        "🚧 Kar, heyelan, sel nedeniyle kapalı yollar\n"
         "🔴 Son dakika hava haberleri (sel, kar, sis, fırtına)\n\n"
         "🔔 Takip edip bildirimleri açarak destek olun, hiçbir uyarıyı kaçırmayın!\n"
         "📤 Sevdiklerinle paylaş 👉 @bugun.hava.nasil\n\n"
