@@ -796,7 +796,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 58,
+    "kaynak_say": 59,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -902,7 +902,7 @@
      "Cumhuriyet",
      "Aksaray İnternet Haber Gazetesi"
     ],
-    "kaynak_say": 19,
+    "kaynak_say": 23,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -935,7 +935,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -951,13 +951,13 @@
     "siteler": [
      "iha"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Ordu": {
     "tum": false,
@@ -986,7 +986,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1005,7 +1005,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1023,7 +1023,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
