@@ -652,10 +652,14 @@ def main():
         kurumsal_okul(o, g, h, simdi)  # ilk sayfa: kurumsal tasarım (Aralık 2026)
         g2 = g.replace(".jpg", "_iller.jpg")
         h2 = []
-        for p in ub.il_listesi_karti(o, g2):
+        ek_sure = {}  # sonraki sayfaların Reels/hikâyedeki süresi: okunacak kadar (kelime başına ~0.4 sn, 5-14 sn)
+        sayfalar = ub.il_listesi_karti(o, g2)
+        kelime = sum(len(x.replace("(", " ").replace(",", " ").split()) for x in yeni_liste)
+        for p in sayfalar:
             hh = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, hh)
             h2.append(hh)
+            ek_sure[os.path.basename(hh)] = round(min(14, max(5, 3 + 0.4 * kelime / len(sayfalar))), 1)
         tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
         for il in kesinler:  # valiliğin kendi açıklamasının tam metni
             ks = kapsam.setdefault(il, {"tum": True})
@@ -671,13 +675,15 @@ def main():
                 kapsam[il]["tam_metin"]["metin"] = sitecopu(kapsam[il]["tam_metin"]["metin"])
         # kısa valilik kararı kartları (il başına tek satır); haber sitesinden alınan uzun metinler kartlara ve açıklamaya konmaz
         kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi)) for il in sirala(kesinler) if il in yeni]
-        for p in ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar):
+        ksay = ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar)
+        for p in ksay:
             hh = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, hh)
             h2.append(hh)
+            ek_sure[os.path.basename(hh)] = round(min(14, max(5, 3 + 2.2 * len(kararlar) / len(ksay))), 1)
         o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
-                         "hareket": "kar", "acil": True, "soluk": [(0.04, 0.3, 0.96, 0.95)],
+                         "hareket": "kar", "acil": True, "ek_sure": ek_sure, "soluk": [(0.04, 0.3, 0.96, 0.95)],
                          "anons": anons_metni(yeni_liste, tarih_yazi)})
         d["paylasilan"] = tum
         d["son"] = simdi.isoformat()
