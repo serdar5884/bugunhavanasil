@@ -7,7 +7,7 @@ açık buz mavisi karlı zemin, üstte büyük kar kristali, parlak mavi başlı
 Metinde *yıldız arası* kırmızı-kalın yazılır.
 Kullanım (örnek üretir): python kurumsal_kart.py --cikti yayin/ornek
 """
-import argparse, math, os, random
+import argparse, math, os, random, re
 from PIL import Image, ImageDraw, ImageFilter
 from hava_bot import font
 
@@ -95,29 +95,45 @@ def kar_kapagi(d, x0, y, x1, kal=22):
 
 # ---------------------------------------------------------------- yazı
 def zengin_sat(d, metin, fn, fk, genis):
-    """'*kırmızı*' işaretli metni satırlara böler: [[(kelime, kirmizi_mi), ...], ...]"""
-    parcalar, kirmizi = [], False
-    for i, p in enumerate(metin.split("*")):
-        for k in p.split():
-            parcalar.append((k, i % 2 == 1))
+    """'*kırmızı*' işaretli metni satırlara böler. Kelime = [(parça, kırmızı_mı), ...]: '(*bazı*)' gibi
+    yapışık parçalar boşluksuz kalır. Döner: [[kelime, ...], ...]"""
+    kelimeler, kirmizi, kel = [], False, []
+    for i, p in enumerate(re.split(r"(\*)", metin)):
+        if p == "*":
+            kirmizi = not kirmizi; continue
+        for j, k in enumerate(re.split(r"(\s+)", p)):
+            if not k:
+                continue
+            if k.isspace():
+                if kel:
+                    kelimeler.append(kel); kel = []
+            else:
+                kel.append((k, kirmizi))
+    if kel:
+        kelimeler.append(kel)
+    bosluk = d.textlength(" ", font=fn)
+    gen = lambda kl: sum(d.textlength(t, font=fk if r else fn) for t, r in kl)
     satirlar, sat, gw = [], [], 0
-    for k, kr in parcalar:
-        w = d.textlength(k + " ", font=fk if kr else fn)
+    for kl in kelimeler:
+        w = gen(kl)
         if sat and gw + w > genis:
             satirlar.append(sat); sat, gw = [], 0
-        sat.append((k, kr)); gw += w
+        sat.append(kl); gw += w + bosluk
     if sat:
         satirlar.append(sat)
     return satirlar
 
 
 def zengin_yaz(d, x, y, satirlar, fn, fk, aralik, genis, ortala=False):
+    bosluk = d.textlength(" ", font=fn)
     for sat in satirlar:
-        tw = sum(d.textlength(k + " ", font=fk if kr else fn) for k, kr in sat)
+        tw = sum(sum(d.textlength(t, font=fk if r else fn) for t, r in kl) + bosluk for kl in sat) - bosluk
         xx = x + (genis - tw) / 2 if ortala else x
-        for k, kr in sat:
-            d.text((xx, y), k, font=fk if kr else fn, fill=KIRMIZI if kr else LACI)
-            xx += d.textlength(k + " ", font=fk if kr else fn)
+        for kl in sat:
+            for t, r in kl:
+                d.text((xx, y), t, font=fk if r else fn, fill=KIRMIZI if r else LACI)
+                xx += d.textlength(t, font=fk if r else fn)
+            xx += bosluk
         y += aralik
     return y
 

@@ -451,6 +451,33 @@ def kart_bilgisi(gun, iller, simdi):
     return o
 
 
+def kurumsal_okul(o, g, h, simdi):
+    """İlk sayfa: kurumsal (valilik duyurusu tarzı) kart – 4:5 gönderi (g) ve 9:16 hikâye/Reels (h)."""
+    import kurumsal_kart
+    gun = o["tarih"]
+    p1 = o["paragraf"].replace("*", "").strip()
+    for desen in (r"\d+ ilde", r"eğitime ara verildi", r"taşımalı eğitime ara verildi", r"okullar açık",
+                  r"(bazılarında )?yalnızca belirli ilçelerde", r"bazı ilçelerinde"):
+        p1 = re.sub(desen, lambda m: f"*{m.group()}*", p1, count=1)
+    p1 = p1.replace("**", "")
+    liste = o.get("liste_alt_baslik", "")
+    if " · " in liste and not re.search(r"\d+ ilde", o.get("alt_baslik", "")):
+        baslik2 = f"{liste.split(' · ')[-1].upper()} BAZI İLÇELERİNDE"
+    else:
+        n = len([x for x in o["iller"] if "taşımalı" not in x])
+        baslik2 = f"{n} İLDE EĞİTİME ARA" if n else "OKULLAR AÇIK"
+    fark = (gun - simdi.date()).days
+    rozet = (str(gun.day), AYLAR[gun.month].upper().replace("i", "İ"),
+             GUNLER[gun.weekday()].upper().replace("i", "İ") + (" · YARIN" if fark == 1 else " · BUGÜN" if fark == 0 else ""))
+    k = dict(baslik1=o["baslik"].rstrip("!"), baslik2=baslik2, tema="kar", tarih=rozet, kaynak="Kaynak: Valilikler",
+             paragraflar=[p1, "Tatil olan il ve ilçelerin tam listesi *sonraki sayfada.* İlinin hava tahmini için "
+                              "yorumlara ilini yaz, hemen cevaplayalım!"],
+             ipuclari=[("okul", "Karar valilikten."), ("ev", "Tadını evde çıkar."), ("arac", "Yolda dikkatli ol."),
+                       ("bilgi", "Liste sonraki sayfada.")], tohum=gun.toordinal() % 97)
+    kurumsal_kart.kart(yol=g, **k)
+    kurumsal_kart.kart(yol=h, h=1920, **k)
+
+
 def valilik_kararlari(simdi):
     """ÖNCE valiliklerin kendi duyuruları: 81 valiliğin .gov.tr sitesi + bilinen Instagram hesapları.
     Bulunan resmi karar, haberlerden çıkarılanın yerine geçer. {gun_s: {il: {...}}}"""
@@ -621,9 +648,8 @@ def main():
         if d.pop("duzeltme", None):  # önceki paylaşımdaki hata düzeltildi
             o["caption"] = "⚠️ DÜZELTME: Önceki paylaşımımızdaki kapsam bilgisi hatalıydı, doğrusu aşağıdadır.\n\n" + o["caption"]
         g = os.path.join(a.cikti, f"okul_{gun:%Y%m%d}_{len(tum)}.jpg")
-        ub.kart(o, g)
         h = g.replace(".jpg", "_hikaye.jpg")
-        ub.dikey(g, h)
+        kurumsal_okul(o, g, h, simdi)  # ilk sayfa: kurumsal tasarım (Aralık 2026)
         g2 = g.replace(".jpg", "_iller.jpg")
         h2 = []
         for p in ub.il_listesi_karti(o, g2):
@@ -651,7 +677,7 @@ def main():
             h2.append(hh)
         o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
-                         "hareket": "kar", "acil": True,
+                         "hareket": "kar", "acil": True, "soluk": [(0.04, 0.3, 0.96, 0.95)],
                          "anons": anons_metni(yeni_liste, tarih_yazi)})
         d["paylasilan"] = tum
         d["son"] = simdi.isoformat()

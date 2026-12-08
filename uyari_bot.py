@@ -158,6 +158,13 @@ def _saat(iso):
 
 
 def uyari_gorseli(u, yol):
+    """9:16 hikâye/Reels kartı – kurumsal (valilik duyurusu tarzı) tasarım (Aralık 2026)."""
+    import kurumsal_kart, kurumsal_uyari
+    k, _ = kurumsal_uyari.bilgi(u)
+    kurumsal_kart.kart(yol=yol, h=1920, **k)
+
+
+def uyari_gorseli_eski(u, yol):
     renk, ad, _ = SEVIYE[u["seviye"]]
     img = _zemin((22, 22, 30), tuple(int(c * .45) for c in renk))
     d = ImageDraw.Draw(img, "RGBA")
@@ -259,7 +266,7 @@ def uyari_caption(u):
     _, ad, _ = SEVIYE[u["seviye"]]
     return (f"⚠️ {ad} KODLU UYARI: {', '.join(u['hadise'])}\n\n"
             f"📍 {', '.join(u['iller'])}\n\n"
-            "Lütfen tedbirli olun, resmi kurumların açıklamalarını takip edin.\n"
+            "Tedbirli ol, gelişmeleri takip et.\n"
             "Kaynak: Meteoroloji Genel Müdürlüğü\n\n"
             "📤 Uyarıdan haberi olmayan yakınlarınla paylaş.\n🔔 Sayfamızı takip edip bildirimleri açarak destek olun: @bugun.hava.nasil\n\n#meteorolojikuyarı #havadurumu #"
             + "".join(c for c in ad.lower() if c.isalpha()) + "kod")
@@ -320,10 +327,14 @@ def main():
     for i, u in enumerate(yeni_u):
         p = os.path.join(a.cikti, f"{zaman}_uyari_{i + 1}_{u['seviye']}.jpg")
         uyari_gorseli(u, p)
+        import kurumsal_kart, kurumsal_uyari
+        k, hk = kurumsal_uyari.bilgi(u)
         kayit = {"gorsel": p, "tur": "hikaye" if u["seviye"] == "yellow" else "hikaye+gonderi",
-                 "caption": uyari_caption(u)}
-        if "gonderi" in kayit["tur"]:
-            kayit["gonderi_gorsel"] = gonderi_surumu(p)
+                 "caption": uyari_caption(u), "soluk": kurumsal_uyari.SOLUK}
+        if hk:
+            kayit["hareket"] = hk
+        if "gonderi" in kayit["tur"]:  # 4:5 gönderi aynı tasarımla doğrudan çizilir
+            kayit["gonderi_gorsel"] = kurumsal_kart.kart(yol=p.replace(".jpg", "_gonderi.jpg"), **k)
         paylasim.append(kayit)
     if yeni_y:
         p = os.path.join(a.cikti, f"{zaman}_kapali_yollar.jpg")
