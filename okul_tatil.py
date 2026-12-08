@@ -515,6 +515,18 @@ def valilik_kararlari(simdi):
     return sonuc
 
 
+def tarama_saati_mi(simdi, durum):
+    """Akşam 19:00-01:00 ve sabah 05:30-09:30 (gece/sabah ani kararlar için); son taramadan en az 15 dk geçmiş olmalı."""
+    dk = simdi.hour * 60 + simdi.minute
+    if not (dk >= 19 * 60 or dk < 60 or 5 * 60 + 30 <= dk < 9 * 60 + 30):
+        return False
+    try:
+        son = datetime.datetime.fromisoformat(durum.get("_son_tarama", ""))
+        return (simdi - son).total_seconds() >= 15 * 60
+    except ValueError:
+        return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", default="yayin/okul")
@@ -526,7 +538,13 @@ def main():
     if a.demo:
         bulunan = {(simdi.date() + datetime.timedelta(days=1)).isoformat():
                    {il: "demo" for il in ["Sivas", "Kars", "Ardahan", "Erzurum", "Ağrı", "Bayburt", "Yozgat", "Tokat"]}}
+    elif not tarama_saati_mi(simdi, durum):
+        # Gündüz karar çıkmaz: haber/kaynak taraması yalnızca 19:00-01:00 ve 05:30-09:30 arasında, en az 15 dk arayla.
+        # Elle eklenen kararlar (okul_elle.json) bu saatlerin dışında da paylaşılır.
+        print("Okul tatili taraması bu saatte yapılmıyor (19:00-01:00 ve 05:30-09:30, en az 15 dk arayla).")
+        bulunan = {}
     else:
+        durum["_son_tarama"] = simdi.isoformat()
         bulunan = duyurular(simdi)
         if simdi.hour >= 15 or simdi.hour < 10:  # kararlar akşam/sabah açıklanır
             for gun_s, iller in valilik_kararlari(simdi).items():  # resmi karar haberin yerine geçer
