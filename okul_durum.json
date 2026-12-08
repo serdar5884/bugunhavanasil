@@ -796,7 +796,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 54,
+    "kaynak_say": 55,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -864,7 +864,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -879,20 +879,55 @@
  },
  "2026-12-09": {
   "iller": {
-   "Aksaray": "Google Haberler: Eğitime kar engeli! Aksaray’da okullar tatil edildi"
+   "Aksaray": "Google Haberler: Eğitime kar engeli! Aksaray’da okullar tatil edildi",
+   "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime yarın da ara verildi"
   },
-  "paylasilan": [],
-  "son": "",
+  "paylasilan": [
+   "Aksaray"
+  ],
+  "son": "2026-12-08T20:01:37.936843+03:00",
   "kapsam": {
    "Aksaray": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": true,
+    "ilce_sayi": 0,
+    "siteler": [
+     "CNN Türk",
+     "Habertürk"
+    ],
+    "kaynak_say": 5,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.cnnturk.com/turkiye/egitime-kar-engeli-aksarayda-okullar-tatil-edildi-3504067"
+    ],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "il_geneli",
+     "ilceler": [],
+     "kaynak": "https://www.cnnturk.com/turkiye/egitime-kar-engeli-aksarayda-okullar-tatil-edildi-3504067",
+     "not": "CNN Türk, Aksaray Valiliği'nin 9 Aralık 2026 Çarşamba günü için il genelindeki tüm resmi ve özel eğitim kurumlarında eğitime 1 gün ara verdiğini aktarıyor. Yerel kaynaklar da aynı kararı doğruluyor. TGRT'nin 'resmi açıklama yok' haberi daha eski; sonradan gelen duyuruyla aşıldı.",
+     "zaman": "2026-12-08T20:01:37.936843+03:00"
+    },
+    "tam_metin": {
+     "metin": "kavga çıkardı\n YARIN OKULLAR TATİL Mİ?\n9 Aralık 2026 okul var mı, yok mu?\nİstanbul, Ankara, İzmir, Bursa...\nGözler kar tatili için valiliklerde!\nKARS \n KARS’ta yaşanan olumsuz hava şartları sebebiyle okullarda tatil bir gün daha uzatıldı.\nBugün okulları tatil eden Valilik, 9 Aralık Çarşamba günü de tatil kararı aldı.\nKamu kurumlarında çalışan hamile, engelli ve kronik hastalığı olan personel ile anaokulu ve kreşlere devam eden çocuğu bulunan kadın personel de (kurum çalışma işleyişinde mesaisi zaruri olanlar hariç) (1) bir gün idari izinli sayılacaktır",
+     "kaynak": "cnnturk.com",
+     "link": "https://www.cnnturk.com/turkiye/egitime-kar-engeli-aksarayda-okullar-tatil-edildi-3504067"
+    }
+   },
+   "Kars": {
     "tum": true,
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "CNN Türk"
+     "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 1,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -900,6 +935,7 @@
     "tasimali": false,
     "kesin": false
    }
-  }
+  },
+  "sayi": 1
  }
 }
