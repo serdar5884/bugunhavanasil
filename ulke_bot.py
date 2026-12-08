@@ -195,12 +195,13 @@ def fotograf(sahne, tarih):
 
 
 def renkli_zemin(tarih):
-    """Okul tatili için canlı, çocuklara hitap eden zemin: mor-pembe-mavi gradyan, renkli baloncuklar, kar taneleri."""
-    import random
+    """Okul tatili zemini (sade, "buz mavisi"): gece mavisinden petrole koyu gradyan + birkaç küçük net kar tanesi.
+    (Tema adı geriye uyumluluk için "renkli" kaldı; Aralık 2026'da çok renkli tasarımdan sade tasarıma geçildi.)"""
+    import random, math
     from PIL import ImageFilter
     img = Image.new("RGB", (W, H))
     d0 = ImageDraw.Draw(img)
-    stops = [(0.0, (106, 27, 154)), (0.5, (216, 27, 96)), (1.0, (21, 101, 192))]
+    stops = [(0.0, (12, 52, 86)), (0.6, (10, 34, 60)), (1.0, (6, 18, 34))]
     for y in range(H):
         t = y / (H - 1)
         for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
@@ -211,34 +212,17 @@ def renkli_zemin(tarih):
     rng = random.Random(tarih.toordinal())
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dv = ImageDraw.Draw(ov, "RGBA")
-    renkler = [(255, 205, 0), (0, 229, 255), (255, 112, 67), (105, 240, 174), (255, 255, 255)]
-    for _ in range(16):  # renkli baloncuklar
-        r = rng.randint(40, 170)
-        x, y = rng.randint(-40, W + 40), rng.randint(-40, H + 40)
-        c = rng.choice(renkler)
-        dv.ellipse([x - r, y - r, x + r, y + r], fill=c + (rng.randint(40, 95),))
-    import math  # büyük kar taneleri: 6 kollu kristal şekli
-    for _ in range(12):
-        R = rng.randint(34, 78)
-        cx, cy = rng.randint(0, W), rng.randint(0, H)
-        a = rng.randint(150, 235)
-        w = max(4, R // 9)
+    for _ in range(7):  # küçük, silik kar kristalleri (üst yarıda)
+        cx, cy, R = rng.randint(60, W - 60), rng.randint(120, H // 2), rng.randint(18, 34)
         for k in range(6):
-            t = math.radians(60 * k + rng.randint(-6, 6))
-            ex, ey = cx + R * math.cos(t), cy + R * math.sin(t)
-            dv.line([(cx, cy), (ex, ey)], fill=(255, 255, 255, a), width=w)
-            for f in (0.5, 0.75):  # kollardaki küçük dallar
+            t = math.radians(60 * k + 30)
+            dv.line([(cx, cy), (cx + R * math.cos(t), cy + R * math.sin(t))], fill=(255, 255, 255, 70), width=3)
+            for f in (0.45, 0.7):
                 mx, my = cx + R * f * math.cos(t), cy + R * f * math.sin(t)
                 for sg in (-1, 1):
                     bt = t + sg * math.radians(45)
-                    dv.line([(mx, my), (mx + R * 0.28 * math.cos(bt), my + R * 0.28 * math.sin(bt))], fill=(255, 255, 255, a), width=max(3, w - 2))
-        dv.ellipse([cx - w, cy - w, cx + w, cy + w], fill=(255, 255, 255, a))
-    for _ in range(40):  # küçük ışıltılar
-        r = rng.randint(3, 7)
-        x, y = rng.randint(0, W), rng.randint(0, H)
-        dv.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randint(120, 220)))
-    img = Image.alpha_composite(img.convert("RGBA"), ov.filter(ImageFilter.GaussianBlur(2))).convert("RGB")
-    return img
+                    dv.line([(mx, my), (mx + R * .25 * math.cos(bt), my + R * .25 * math.sin(bt))], fill=(255, 255, 255, 70), width=3)
+    return Image.alpha_composite(img.convert("RGBA"), ov.filter(ImageFilter.GaussianBlur(1))).convert("RGB")
 
 
 def kart(o, yol):
@@ -300,17 +284,11 @@ def kart(o, yol):
     tx = M + 34
     d.text((tx, y0), alt_baslik, font=f_ab, fill=SARI)
     y = y0 + f_ab.size + 18
-    if renk:  # çocuklara hitap: sarı başlık, koyu kontur
-        d.text((tx, y), o["baslik"], font=f_b, fill=(255, 221, 40), stroke_width=7, stroke_fill=(30, 8, 60))
-    else:
-        d.text((tx + 4, y + 4), o["baslik"], font=f_b, fill=(0, 0, 0, 140))
-        d.text((tx, y), o["baslik"], font=f_b, fill="white")
+    d.text((tx + 4, y + 4), o["baslik"], font=f_b, fill=(0, 0, 0, 140))  # sade: beyaz başlık + hafif gölge
+    d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
     for s in sat_p:
-        if renk:
-            d.text((tx, y), s, font=f_p, fill=(255, 255, 255), stroke_width=2, stroke_fill=(30, 8, 60))
-        else:
-            d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245))
+        d.text((tx, y), s, font=f_p, fill=(255, 255, 255, 245))
         y += pb + 16
     if sat_l:
         y += 18
