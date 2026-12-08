@@ -1,5 +1,8 @@
-name: Tanıtım gönderisi (sabitlenecek)
-on: workflow_dispatch
+name: Sabitlenecek tanıtım (Reels + kartlı gönderi)
+on:
+  workflow_dispatch:
+    inputs:
+      paylas: {description: "Instagram'da paylaş (evet/hayır)", default: "hayır"}
 permissions:
   contents: write
 jobs:
@@ -14,19 +17,20 @@ jobs:
         with: {python-version: "3.12"}
       - run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
-          pip install -q -r requirements.txt
-      - name: Görselleri üret ve kaydet
-        run: |
-          python tanitim.py yayin/tanitim --reels
+          pip install -q -r requirements.txt edge-tts
+          python -u tanitim_reels.py yayin/tanitim2
           git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
-          git add -A yayin/tanitim && git commit -qm "Tanıtım gönderisi" && for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
-      - name: Paylaş ve sabit listesine ekle
+          git add yayin/tanitim2/*.jpg yayin/tanitim2/*.txt; git commit -qm "Tanıtım kartları" || true
+          for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
+      - name: Paylaş (önce Reels, sonra kartlı gönderi)
+        if: ${{ inputs.paylas == 'evet' }}
         run: |
-          python - <<'PY'
-          import json, os, instagram_paylas as ig
-          mid = ig.reels("yayin/tanitim")
-          d = json.load(open("yorum_durum.json", encoding="utf-8")) if os.path.exists("yorum_durum.json") else {}
-          d.setdefault("sabit_gonderiler", []).append(mid)
-          json.dump(d, open("yorum_durum.json", "w", encoding="utf-8"), ensure_ascii=False)
-          PY
-          git add yorum_durum.json && git commit -qm "Sabit gönderi kaydı" && for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
+          python -u instagram_paylas.py reels yayin/tanitim2
+          python -u instagram_paylas.py karusel yayin/tanitim2
+      - name: Önizlemeyi 'onizleme' dalına koy
+        if: ${{ inputs.paylas != 'evet' }}
+        run: |
+          export GIT_INDEX_FILE=$(mktemp -u)
+          git add -f yayin/tanitim2/reels.mp4 yayin/tanitim2/*.jpg
+          T=$(git write-tree); C=$(git commit-tree $T -m onizleme); unset GIT_INDEX_FILE
+          git push -q -f origin $C:refs/heads/onizleme
