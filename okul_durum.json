@@ -796,7 +796,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 61,
+    "kaynak_say": 62,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -885,16 +885,34 @@
    "Ordu": "Google Haberler: Ordu'da 15 ilçede eğitime kar tatili",
    "Şırnak": "Google Haberler: Şırnak merkez ve 2 ilçede eğitime kar ve buzlanma nedeniyle 1 gün ara verildi",
    "Sinop": "Google Haberler: Sinop'ta kar nedeniyle 6 ilçede taşımalı eğitime tamamen, 2 ilçede kısmen ara verildi",
-   "Bitlis": "Google Haberler: Bitlis'te eğitime kar tatili"
+   "Bitlis": "Google Haberler: Bitlis'te eğitime kar tatili",
+   "Ardahan": "Elle doğrulandı",
+   "Ağrı": "Elle doğrulandı",
+   "Kastamonu": "Elle doğrulandı",
+   "Siirt": "Elle doğrulandı",
+   "Rize": "Elle doğrulandı",
+   "Giresun": "Elle doğrulandı",
+   "Gümüşhane": "Elle doğrulandı",
+   "Karabük": "Elle doğrulandı"
   },
   "paylasilan": [
+   "Ağrı",
    "Aksaray",
+   "Ardahan",
+   "Bitlis",
    "Erzurum (Aziziye, Palandöken, Yakutiye)",
+   "Giresun (Çanakçı, Doğankent, Eynesil, Görele, Güce, Tirebolu)",
+   "Gümüşhane (Kürtün)",
+   "Karabük (yalnızca taşımalı eğitim)",
    "Kars",
+   "Kastamonu (Küre, Şenpazar, Ağlı)",
    "Ordu (Akkuş, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Gölköy, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Perşembe, Ulubey)",
+   "Rize (Güneysu, Kalkandere, İkizdere, Çamlıhemşin)",
+   "Siirt (Eruh, Pervari, Tillo)",
+   "Sinop (yalnızca taşımalı eğitim)",
    "Şırnak (Merkez, Beytüşşebap, Uludere)"
   ],
-  "son": "2026-12-08T22:46:18.285435+03:00",
+  "son": "2026-12-08T23:04:48.306880+03:00",
   "kapsam": {
    "Aksaray": {
     "tum": true,
@@ -905,9 +923,10 @@
      "CNN Türk",
      "Habertürk",
      "Cumhuriyet",
-     "Aksaray İnternet Haber Gazetesi"
+     "Aksaray İnternet Haber Gazetesi",
+     "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 27,
+    "kaynak_say": 30,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -997,40 +1016,120 @@
     "linkler": []
    },
    "Sinop": {
-    "tum": false,
+    "tum": true,
     "ilceler": [],
+    "elle": true,
+    "tasimali": true,
     "tum_acik": false,
-    "ilce_sayi": 6,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true
+    "linkler": []
    },
    "Bitlis": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 2,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": false
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
+   },
+   "Ardahan": {
+    "tum": true,
+    "ilceler": [],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
+   },
+   "Ağrı": {
+    "tum": true,
+    "ilceler": [],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
+    "notlar": [],
+    "linkler": []
+   },
+   "Kastamonu": {
+    "tum": false,
+    "ilceler": [
+     "Küre",
+     "Şenpazar",
+     "Ağlı"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Siirt": {
+    "tum": false,
+    "ilceler": [
+     "Eruh",
+     "Pervari",
+     "Tillo"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Rize": {
+    "tum": false,
+    "ilceler": [
+     "Güneysu",
+     "Kalkandere",
+     "İkizdere",
+     "Çamlıhemşin"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Giresun": {
+    "tum": false,
+    "ilceler": [
+     "Çanakçı",
+     "Doğankent",
+     "Eynesil",
+     "Görele",
+     "Güce",
+     "Tirebolu"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Gümüşhane": {
+    "tum": false,
+    "ilceler": [
+     "Kürtün"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Karabük": {
+    "tum": true,
+    "ilceler": [],
+    "elle": true,
+    "tasimali": true,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }

@@ -1,14 +1,16 @@
 [
  {
-  "gorsel": "yayin/okul/okul_20261209_5_hikaye.jpg",
+  "gorsel": "yayin/okul/okul_20261209_15_hikaye.jpg",
   "ek": [
-   "yayin/okul/okul_20261209_5_iller_hikaye.jpg",
-   "yayin/okul/okul_20261209_5_karar_hikaye.jpg",
-   "yayin/okul/okul_20261209_5_karar_2_hikaye.jpg"
+   "yayin/okul/okul_20261209_15_iller_hikaye.jpg",
+   "yayin/okul/okul_20261209_15_iller_2_hikaye.jpg",
+   "yayin/okul/okul_20261209_15_karar_hikaye.jpg",
+   "yayin/okul/okul_20261209_15_karar_2_hikaye.jpg",
+   "yayin/okul/okul_20261209_15_karar_3_hikaye.jpg"
   ],
-  "gonderi_gorsel": "yayin/okul/okul_20261209_5.jpg",
+  "gonderi_gorsel": "yayin/okul/okul_20261209_15.jpg",
   "tur": "hikaye+gonderi",
-  "caption": "🏫❄️ 9 ARALIK ÇARŞAMBA (YARIN): OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (9 Aralık Çarşamba) 4 ilde eğitime ara verildi (bazılarında yalnızca belirli ilçelerde). \n\n📍 Erzurum (bazı ilçeler), Kars (il geneli), Ordu (bazı ilçeler), Şırnak (bazı ilçeler)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Erzurumokultatil #Orduokultatil #Şırnakokultatil #Karsokultatil",
+  "caption": "🏫❄️ 9 ARALIK ÇARŞAMBA (YARIN): OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (9 Aralık Çarşamba) 8 ilde eğitime ara verildi (bazılarında yalnızca belirli ilçelerde); 2 ilde ise okullar açık, yalnızca taşımalı eğitime ara verildi. \n\n📍 Ağrı (il geneli), Ardahan (il geneli), Bitlis (il geneli), Giresun (bazı ilçeler), Gümüşhane (bazı ilçeler), Karabük (yalnızca taşımalı eğitim), Kastamonu (bazı ilçeler), Rize (bazı ilçeler), Siirt (bazı ilçeler), Sinop (yalnızca taşımalı eğitim)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Ağrıokultatil #Giresunokultatil #Kastamonuokultatil #Bitlisokultatil",
   "hareket": "kar",
   "acil": true,
   "soluk": [
@@ -19,6 +21,6 @@
     0.95
    ]
   ],
-  "anons": "9 Aralık Çarşamba, okullar tatil! Kars il genelinde tatil. Erzurum, Ordu ve Şırnak bazı ilçelerinde tatil."
+  "anons": "9 Aralık Çarşamba, okullar tatil! Ağrı, Ardahan ve Bitlis il genelinde tatil. Giresun, Gümüşhane, Kastamonu, Rize ve Siirt bazı ilçelerinde tatil. Karabük ve Sinop okullar açık, yalnızca taşımalı eğitime ara verildi."
  }
 ]
