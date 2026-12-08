@@ -362,8 +362,8 @@ def zil_ikon(d, x, y, s, renk):
     d.ellipse([x + s * .38, y + s * .86, x + s * .62, y + s * 1.08], fill=renk)
 
 
-def destek_bandi(d, x0, y0, x1, y1):
-    """Büyük sarı bant: takip + bildirim + paylaş çağrısı."""
+def destek_bandi(d, x0, y0, x1, y1, ust="Takip edip bildirimleri açarak destek ol!"):
+    """Büyük sarı bant: takip + bildirim + paylaş çağrısı. ust: ilk satır (Reels'te 'aşağıdaki Takip et'e dokun')."""
     lacivert = (18, 30, 55)
     h = y1 - y0
     d.rounded_rectangle([x0, y0, x1, y1], radius=h * .22, fill=(255, 205, 0))
@@ -371,8 +371,8 @@ def destek_bandi(d, x0, y0, x1, y1):
     zil_ikon(d, x0 + h * .3, y0 + h * .22, s, lacivert)
     tx = x0 + h * .3 + s + h * .28
     maxw = x1 - tx - h * .25
-    f1 = metni_sigdir(d, "Takip edip bildirimleri açarak destek ol!", "ExtraBold", int(h * .32), maxw)
-    d.text((tx, y0 + h * .13), "Takip edip bildirimleri açarak destek ol!", font=f1, fill=lacivert)
+    f1 = metni_sigdir(d, ust, "ExtraBold", int(h * .32), maxw)
+    d.text((tx, y0 + h * .13), ust, font=f1, fill=lacivert)
     alt = f"{PAYLAS_METIN}  ·  {HESAP}"
     f2 = metni_sigdir(d, alt, "Bold", int(h * .27), maxw)
     d.text((tx, y0 + h * .56), alt, font=f2, fill=(60, 50, 0))

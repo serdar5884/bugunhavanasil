@@ -9,7 +9,7 @@ Kullanım (örnek üretir): python kurumsal_kart.py --cikti yayin/ornek
 """
 import argparse, math, os, random, re
 from PIL import Image, ImageDraw, ImageFilter
-from hava_bot import font
+from hava_bot import font, destek_bandi
 
 W, H = 1080, 1350
 LACI = (14, 40, 82)
@@ -236,11 +236,12 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
     y += bh + 50
 
     # metin paneli
-    ip_h = (300 if uzun else 230) if ipuclari else 0
-    alt_sinir = h - 100 - ip_h - 30
+    ip_h = (300 if uzun else 200) if ipuclari else 0
+    bant = 150 if uzun else 118  # sarı 'takip et / sevdiklerinle paylaş' bandı + boşluk
+    alt_sinir = h - 100 - bant - ip_h - 50
     px0, px1 = M - 10, W - M + 10
     genis = px1 - px0 - 90
-    for boy in ((58, 54, 50, 46, 42, 38) if uzun else (40, 38, 36, 34, 32, 30)):
+    for boy in ((58, 54, 50, 46, 42, 38) if uzun else (40, 38, 36, 34, 32, 30, 28, 26)):
         fn, fk = font("SemiBold", boy), font("ExtraBold", boy)
         bloklar = [zengin_sat(d, p, fn, fk, genis) for p in paragraflar]
         ic = sum(len(b) * (boy + 14) for b in bloklar) + (len(bloklar) - 1) * 22
@@ -290,7 +291,7 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
 
     # ipucu şeridi
     if ipuclari:
-        iy = h - 100 - ip_h
+        iy = h - 100 - bant - ip_h
         g = Image.new("RGBA", img.size, (0, 0, 0, 0))
         ImageDraw.Draw(g).rounded_rectangle([px0, iy, px1, iy + ip_h - 20], radius=26, fill=(250, 252, 255, 228), outline=(255, 255, 255, 255), width=3)
         img.alpha_composite(g)
@@ -303,7 +304,7 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
             cx = px0 + cw * i + cw / 2
             if i:
                 d.line([(px0 + cw * i, iy + 30), (px0 + cw * i, iy + ip_h - 50)], fill=(190, 205, 225), width=2)
-            ikon(d, ik, cx, iy + (85 if uzun else 70))
+            ikon(d, ik, cx, iy + (85 if uzun else 58))
             # metni 2-3 satıra sar, ortala
             sat, s = [], ""
             for k in mt.split():
@@ -313,8 +314,13 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
                     sat.append(s); s = k
             sat.append(s)
             for j, s in enumerate(sat[:3]):
-                d.text((cx, iy + (165 if uzun else 128) + j * (38 if uzun else 30)), s, font=fi, fill=LACI, anchor="mm")
+                d.text((cx, iy + (165 if uzun else 112) + j * (38 if uzun else 28)), s, font=fi, fill=LACI, anchor="mm")
 
+    # sarı destek bandı (eski kartlardaki gibi): takip + bildirim + sevdiklerinle paylaş
+    if uzun:  # Reels/hikâye: takip etmeyenlere Instagram'ın alttaki "Takip et" düğmesini göster
+        destek_bandi(d, M - 10, h - 100 - bant + 4, W - M + 10, h - 100 - 12, ust="Kaçırmamak için aşağıdan Takip Et'e dokun!")
+    else:
+        destek_bandi(d, M - 10, h - 100 - bant + 4, W - M + 10, h - 100 - 12)
     # alt bant
     d.rectangle([0, h - 90, W, h], fill=LACI)
     d.text((M, h - 45), HESAP, font=font("ExtraBold", 34), fill="white", anchor="lm")
