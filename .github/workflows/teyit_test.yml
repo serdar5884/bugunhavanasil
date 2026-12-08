@@ -1,0 +1,19 @@
+name: Claude teyit testi (paylaşmaz)
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Teyit dene
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python - <<'PY'
+          import claude_teyit as c
+          for il, kz in [("İstanbul", "il geneli"), ("Kayseri", "il geneli")]:
+              print(il, c.teyit(il, "8 Aralık 2026 Salı", "8 Aralık 2026", kz, "test"))
+          PY
