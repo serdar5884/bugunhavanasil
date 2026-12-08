@@ -225,6 +225,25 @@ def renkli_zemin(tarih):
     return Image.alpha_composite(img.convert("RGBA"), ov.filter(ImageFilter.GaussianBlur(1))).convert("RGB")
 
 
+TARIH_ROZET_H = 170
+
+
+def tarih_rozeti(d, x, y, t):
+    """Okul tatili kartında büyük, net tarih: sarı kutuda gün sayısı, yanında AY ve GÜN ADI (yarın/bugün etiketiyle)."""
+    bugun = datetime.datetime.now(TR).date()
+    h = TARIH_ROZET_H
+    f_no, f_ay, f_gun = font("ExtraBold", 128), font("ExtraBold", 72), font("Bold", 46)
+    no = str(t.day)
+    kw = max(h, d.textlength(no, font=f_no) + 50)
+    d.rounded_rectangle([x, y, x + kw, y + h], radius=26, fill=SARI)
+    d.text((x + kw / 2, y + h / 2 + 4), no, font=f_no, fill=(10, 28, 52), anchor="mm")
+    ay = AYLAR[t.month].upper()
+    gun = GUNLER[t.weekday()].upper()
+    ek = " · YARIN" if (t - bugun).days == 1 else " · BUGÜN" if t == bugun else ""
+    d.text((x + kw + 28, y + 8), ay, font=f_ay, fill="white")
+    d.text((x + kw + 30, y + 100), gun + ek, font=f_gun, fill=SARI)
+
+
 def kart(o, yol):
     renk = o.get("tema") == "renkli"
     if renk:
@@ -277,13 +296,17 @@ def kart(o, yol):
         p_h = len(sat_p) * (pb + 16)
         l_h = len(sat_l) * (lb + 14) + 30 if sat_l else 0
         f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 120, genis)
-        y0 = alt - 30 - i_h - p_h - l_h - 30 - f_b.size - 20 - f_ab.size - 10
+        y0 = alt - 30 - i_h - p_h - l_h - 30 - f_b.size - 20 - (TARIH_ROZET_H if renk else f_ab.size) - 10
         if y0 >= 150:
             break
     d.rectangle([M, y0 + 8, M + 10, alt - 30 - i_h], fill=SARI)
     tx = M + 34
-    d.text((tx, y0), alt_baslik, font=f_ab, fill=SARI)
-    y = y0 + f_ab.size + 18
+    if renk:  # okul tatili: tarih büyük rozet (gün sayısı + ay + gün adı)
+        tarih_rozeti(d, tx, y0, o["tarih"])
+        y = y0 + TARIH_ROZET_H + 18
+    else:
+        d.text((tx, y0), alt_baslik, font=f_ab, fill=SARI)
+        y = y0 + f_ab.size + 18
     d.text((tx + 4, y + 4), o["baslik"], font=f_b, fill=(0, 0, 0, 140))  # sade: beyaz başlık + hafif gölge
     d.text((tx, y), o["baslik"], font=f_b, fill="white")
     y += f_b.size + 30
