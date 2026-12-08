@@ -76,7 +76,9 @@ def ilceleri_bul(metin, il):
         k = ilce.replace("İ", "i").replace("I", "ı").lower()
         if k in ("merkez", il.replace("İ", "i").replace("I", "ı").lower()):
             continue
-        m = re.search(rf"(?<![a-zçğıöşü]){re.escape(k)}(?=['’ ,.:;\-/]|da\b|de\b|ta\b|te\b|$|ve\b)", t)
+        # ay adıyla aynı ilçeler (Iğdır'ın "Aralık"ı): "8 Aralık" gibi tarih ifadeleri ilçe sayılmaz
+        ay = r"(?<!\d )(?<!\d)" if k in AYLAR else ""
+        m = re.search(rf"{ay}(?<![a-zçğıöşü]){re.escape(k)}(?=['’ ,.:;\-/]|da\b|de\b|ta\b|te\b|$|ve\b)", t)
         if m:
             bulunan.append((m.start(), ilce))
     return [x for _, x in sorted(bulunan)]
@@ -580,9 +582,9 @@ def main():
             bugun_yazi = f"{simdi.day} {AYLAR[simdi.month].capitalize()} {simdi.year} saat {simdi:%H:%M}"
             for il in list(kesinler):
                 ks = kapsam.setdefault(il, {"tum": True, "ilceler": []})
-                if ks.get("elle") or il in paylasilmis:
-                    continue
                 t = ks.get("teyit")
+                if ks.get("elle") or (il in paylasilmis and not t):  # teyitten önce paylaşılmış eski kayıtlar
+                    continue
                 eski = t and (simdi - datetime.datetime.fromisoformat(t["zaman"])).total_seconds() > 3600
                 if not t or (not t["dogru"] and eski):  # reddedilen il en erken 1 saat sonra yeniden sorulur
                     kz = "taşımalı eğitim" if ks.get("tasimali") else ("il geneli" if ks.get("tum") else

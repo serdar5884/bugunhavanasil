@@ -365,9 +365,9 @@ def il_listesi_karti(o, yol):
         d.rounded_rectangle([x, y + 4, x + gw, y + sh - 6], radius=int((sh - 10) / 2), fill=(255, 255, 255, 40),
                             outline=(255, 255, 255, 90))
         ff = metni_sigdir(d, il, "Bold", fs, gw - 30)
-        if n <= 16 or sut == 2:  # ilin tamamı: adın altında küçük 'il geneli'
+        if n <= 16 or sut == 2:  # ilin tamamı: adın altında küçük 'il geneli' (ilçe listesinde 'ilçe')
             d.text((x + 20, y + sh * 0.36), il, font=ff, fill="white", anchor="lm")
-            d.text((x + 20, y + sh * 0.76), "il geneli", font=font("SemiBold", max(22, int(fs * 0.5))), fill=SARI, anchor="lm")
+            d.text((x + 20, y + sh * 0.76), "ilçe" if o.get("liste") else "il geneli", font=font("SemiBold", max(22, int(fs * 0.5))), fill=SARI, anchor="lm")
         else:
             d.text((x + 20, y + sh / 2 - 1), il, font=ff, fill="white", anchor="lm")
     return [_liste_bitir(img, d, M, o, yol)]
