@@ -529,7 +529,7 @@
    "Bingöl (Karlıova, Kiğı)",
    "Erzincan",
    "Giresun (Görele, Çamoluk)",
-   "Iğdır (Tuzluca)",
+   "Iğdır (Tuzluca, Aralık)",
    "Kars",
    "Kayseri",
    "Ordu (Akkuş, Altınordu, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Fatsa, Gölköy, Gülyalı, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Ulubey, Ünye)",
@@ -537,7 +537,7 @@
    "Samsun",
    "Tunceli (Ovacık, Nazımiye, Pülümür)"
   ],
-  "son": "2026-12-08T08:31:30.567490+03:00",
+  "son": "2026-12-08T09:02:02.450630+03:00",
   "kapsam": {
    "Kırşehir": {
     "tum": true,
@@ -614,7 +614,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -632,7 +632,7 @@
      "KARAR",
      "Habertürk"
     ],
-    "kaynak_say": 27,
+    "kaynak_say": 28,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -664,7 +664,7 @@
      "KARAR",
      "Hürriyet"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -694,7 +694,7 @@
      "Habertürk",
      "CNN Türk"
     ],
-    "kaynak_say": 38,
+    "kaynak_say": 40,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -755,7 +755,7 @@
      "Milliyet",
      "Hürriyet"
     ],
-    "kaynak_say": 22,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -793,7 +793,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -806,7 +806,8 @@
    "Iğdır": {
     "tum": false,
     "ilceler": [
-     "Tuzluca"
+     "Tuzluca",
+     "Aralık"
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
@@ -814,7 +815,7 @@
      "Milliyet",
      "Türkiye Gazetesi"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -842,7 +843,7 @@
     "siteler": [
      "Hürriyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -850,7 +851,7 @@
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    },
    "Şırnak": {
     "tum": false,
@@ -860,7 +861,7 @@
     "siteler": [
      "Ekonomim"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -871,6 +872,6 @@
     "kesin": true
    }
   },
-  "sayi": 7
+  "sayi": 8
  }
 }
