@@ -796,7 +796,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 60,
+    "kaynak_say": 61,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -888,9 +888,13 @@
    "Bitlis": "Google Haberler: Bitlis'te eğitime kar tatili"
   },
   "paylasilan": [
-   "Aksaray"
+   "Aksaray",
+   "Erzurum (Aziziye, Palandöken, Yakutiye)",
+   "Kars",
+   "Ordu (Akkuş, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Gölköy, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Perşembe, Ulubey)",
+   "Şırnak (Merkez, Beytüşşebap, Uludere)"
   ],
-  "son": "2026-12-08T20:01:37.936843+03:00",
+  "son": "2026-12-08T22:46:18.285435+03:00",
   "kapsam": {
    "Aksaray": {
     "tum": true,
@@ -903,7 +907,7 @@
      "Cumhuriyet",
      "Aksaray İnternet Haber Gazetesi"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 27,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -931,36 +935,26 @@
    "Kars": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 7,
-    "tasimali_kaynak": false,
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": true,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
+    "linkler": []
    },
    "Erzurum": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "iha"
+    "tum": false,
+    "ilceler": [
+     "Aziziye",
+     "Palandöken",
+     "Yakutiye"
     ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Ordu": {
     "tum": false,
@@ -979,44 +973,28 @@
      "Kumru",
      "Mesudiye",
      "Perşembe",
-     "Ulubey",
-     "Altınordu",
-     "Fatsa",
-     "Ünye"
+     "Ulubey"
     ],
-    "tum_acik": false,
-    "ilce_sayi": 15,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
+    "elle": true,
     "tasimali": false,
-    "kesin": true
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    },
    "Şırnak": {
     "tum": false,
     "ilceler": [
+     "Merkez",
      "Beytüşşebap",
      "Uludere"
     ],
+    "elle": true,
+    "tasimali": false,
     "tum_acik": false,
-    "ilce_sayi": 2,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
+    "linkler": []
    },
    "Sinop": {
     "tum": false,
@@ -1026,7 +1004,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1044,7 +1022,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1053,6 +1031,6 @@
     "kesin": false
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }

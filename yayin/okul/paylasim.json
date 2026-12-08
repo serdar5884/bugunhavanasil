@@ -1,1 +1,24 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261209_5_hikaye.jpg",
+  "ek": [
+   "yayin/okul/okul_20261209_5_iller_hikaye.jpg",
+   "yayin/okul/okul_20261209_5_karar_hikaye.jpg",
+   "yayin/okul/okul_20261209_5_karar_2_hikaye.jpg"
+  ],
+  "gonderi_gorsel": "yayin/okul/okul_20261209_5.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 9 ARALIK ÇARŞAMBA (YARIN): OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (9 Aralık Çarşamba) 4 ilde eğitime ara verildi (bazılarında yalnızca belirli ilçelerde). \n\n📍 Erzurum (bazı ilçeler), Kars (il geneli), Ordu (bazı ilçeler), Şırnak (bazı ilçeler)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Erzurumokultatil #Orduokultatil #Şırnakokultatil #Karsokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "9 Aralık Çarşamba, okullar tatil! Kars il genelinde tatil. Erzurum, Ordu ve Şırnak bazı ilçelerinde tatil."
+ }
+]
