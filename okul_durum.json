@@ -510,7 +510,6 @@
    "Bayburt": "Google Haberler: Bayburt'ta kar yağışı nedeniyle yarın eğitime ara verildi",
    "Ağrı": "Google Haberler: Ağrı'da kar nedeniyle eğitime yarın ara verildi",
    "Tunceli": "Google Haberler: Tunceli'nin 3 ilçesinde kar yağışı nedeniyle yarın eğitime ara verildi",
-   "İstanbul": "Google Haberler: Kar tatili haberleri peş peşe geldi: İstanbul kararını verdi, 15 ilde eğitime ara",
    "Ardahan": "Elle doğrulandı",
    "Erzincan": "Elle doğrulandı",
    "Sakarya": "Elle doğrulandı",
@@ -529,7 +528,6 @@
    "Bingöl (Karlıova, Kiğı)",
    "Erzincan",
    "Giresun (Görele, Çamoluk)",
-   "İstanbul",
    "Kars",
    "Kayseri",
    "Ordu (Akkuş, Altınordu, Aybastı, Çamaş, Çatalpınar, Çaybaşı, Fatsa, Gölköy, Gülyalı, Gürgentepe, İkizce, Kabadüz, Kabataş, Korgan, Kumru, Mesudiye, Ulubey, Ünye)",
@@ -614,7 +612,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 24,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -632,7 +630,7 @@
      "KARAR",
      "Habertürk"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -664,7 +662,7 @@
      "KARAR",
      "Hürriyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 5,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -694,30 +692,11 @@
      "Habertürk",
      "CNN Türk"
     ],
-    "kaynak_say": 35,
+    "kaynak_say": 37,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
-   "İstanbul": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Haber Global",
-     "Sözcü Gazetesi",
-     "Ekonomim",
-     "NTV Haber"
-    ],
-    "kaynak_say": 90,
-    "tasimali_kaynak": false,
-    "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
@@ -774,7 +753,7 @@
      "Milliyet",
      "Hürriyet"
     ],
-    "kaynak_say": 20,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -812,7 +791,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -832,7 +811,7 @@
     "siteler": [
      "Milliyet"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
