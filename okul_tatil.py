@@ -23,7 +23,7 @@ GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", 
 # YALNIZCA büyük ulusal haber kuruluşları sayılır; küçük yerel siteler (yanlış/eski haber riski) dikkate alınmaz
 GUVENILIR = ("anadolu ajansı", "aa.com.tr", "ntv", "habertürk", "haberturk", "cnn türk", "cnnturk", "hürriyet", "hurriyet",
              "milliyet", "sabah", "sözcü", "sozcu", "cumhuriyet", "trt haber", "trthaber", "yeni şafak", "yenisafak", "milli gazete",
-             "posta", "dha", "demirören", "i̇ha", "iha", "türkiye gazetesi", "turkiyegazetesi", "a haber", "ahaber", "haber global",
+             "posta", "dha", "demirören", "i̇ha", "iha", "ihlas haber ajansı", "i̇hlas haber ajansı", "ihlas", "türkiye gazetesi", "turkiyegazetesi", "a haber", "ahaber", "haber global",
              "haberglobal", "t24", "birgün", "karar", "ensonhaber", "en son haber", "gazete duvar", "bbc", "euronews", "dünya",
              "ekonomim", "star gazete", "takvim", "yeni akit", "tgrt", "show tv", "kanal d", "atv", "fanatik", "mynet", "internet haber")
 GUVENILIR_ALAN = ("aa.com.tr", "ntv.com.tr", "haberturk.com", "cnnturk.com", "hurriyet.com.tr", "milliyet.com.tr", "sabah.com.tr",

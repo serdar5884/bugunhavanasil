@@ -177,5 +177,38 @@
   ],
   "Sinop": "tasimali",
   "Karabük": "tasimali"
+ },
+ "2026-12-10": {
+  "Van": [
+   "Saray",
+   "Çatak",
+   "Özalp",
+   "Muradiye",
+   "Bahçesaray",
+   "Gevaş",
+   "Gürpınar"
+  ],
+  "Bolu": [
+   "Gerede",
+   "Göynük",
+   "Dörtdivan",
+   "Kıbrıscık",
+   "Mengen",
+   "Mudurnu",
+   "Seben",
+   "Yeniçağa"
+  ],
+  "Karabük": [
+   "Safranbolu",
+   "Eflani",
+   "Ovacık"
+  ],
+  "Kastamonu": [
+   "Pınarbaşı",
+   "Küre",
+   "Şenpazar",
+   "Ağlı"
+  ],
+  "Ardahan": "yok"
  }
 }
