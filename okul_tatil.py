@@ -484,20 +484,26 @@ def valilik_kararlari(simdi):
     from concurrent.futures import ThreadPoolExecutor
     iller = list(json.load(open("ilceler.json", encoding="utf-8")))
 
+    tani = {"ig_hata": 0, "site_hata": 0, "site_hatalar": {}}
+
     def bak(il):
         r = None
         try:
             r = valilik_metin.instagramdan(il, simdi)
         except Exception:
-            pass
+            tani["ig_hata"] += 1
         if not r:
             try:
                 r = valilik_metin.siteden_duyuru(il, simdi)
-            except Exception:
+            except Exception as e:
+                tani["site_hata"] += 1
+                ad = type(e).__name__ + (f" {e.code}" if hasattr(e, "code") else "")
+                tani["site_hatalar"][ad] = tani["site_hatalar"].get(ad, 0) + 1
                 r = None
         return il, r
 
     sonuc = {}
+    ig_acik = valilik_metin.TOKEN.startswith("EAA") and bool(valilik_metin.IG_ID)
     with ThreadPoolExecutor(16) as ex:
         for il, r in ex.map(bak, iller):
             if not r:
@@ -512,6 +518,8 @@ def valilik_kararlari(simdi):
             print(f"Valilik kararı: {il} {gun} {'taşımalı' if tas else ''} {ilc or 'il geneli'} ({r['kaynak']})")
             sonuc.setdefault(gun.isoformat(), {})[il] = {"kaynak": "Valilik", "tum": tas or not ilc, "ilceler": [] if tas else ilc,
                                                          "elle": True, "tasimali": tas, "resmi": r}
+    print(f"Valilik taraması: {len(iller)} il, Instagram {'açık' if ig_acik else 'KAPALI (token EAA değil)'}, "
+          f"site hatası {tani['site_hata']} {tani['site_hatalar']}, bulunan karar {sum(len(v) for v in sonuc.values())}")
     return sonuc
 
 
