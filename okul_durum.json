@@ -1176,46 +1176,84 @@
  "_son_tarama": "2026-12-10T00:01:25.523514+03:00",
  "2026-12-10": {
   "iller": {
-   "Ardahan": "Google Haberler: Ardahan'da kar ve buzlanma nedeniyle eğitime yarın ara verildi",
-   "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi"
+   "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
+   "Van": "Elle doğrulandı",
+   "Bolu": "Elle doğrulandı",
+   "Karabük": "Elle doğrulandı"
   },
-  "paylasilan": [],
-  "son": "",
+  "paylasilan": [
+   "Bolu (Gerede, Göynük, Dörtdivan, Kıbrıscık, Mengen, Mudurnu, Seben, Yeniçağa)",
+   "Karabük (Safranbolu, Eflani, Ovacık)",
+   "Kastamonu (Pınarbaşı, Küre, Şenpazar, Ağlı)",
+   "Van (Saray, Çatak, Özalp, Muradiye, Bahçesaray, Gevaş, Gürpınar)"
+  ],
+  "son": "2026-12-10T00:04:47.950655+03:00",
   "kapsam": {
-   "Ardahan": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Sabah"
-    ],
-    "kaynak_say": 8,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
    "Kastamonu": {
     "tum": false,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 2,
-    "siteler": [
-     "Habertürk"
+    "ilceler": [
+     "Pınarbaşı",
+     "Küre",
+     "Şenpazar",
+     "Ağlı"
     ],
-    "kaynak_say": 2,
-    "tasimali_kaynak": true,
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
     "notlar": [
      "tasimali"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true
+    "linkler": []
+   },
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Saray",
+     "Çatak",
+     "Özalp",
+     "Muradiye",
+     "Bahçesaray",
+     "Gevaş",
+     "Gürpınar"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Bolu": {
+    "tum": false,
+    "ilceler": [
+     "Gerede",
+     "Göynük",
+     "Dörtdivan",
+     "Kıbrıscık",
+     "Mengen",
+     "Mudurnu",
+     "Seben",
+     "Yeniçağa"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
+   },
+   "Karabük": {
+    "tum": false,
+    "ilceler": [
+     "Safranbolu",
+     "Eflani",
+     "Ovacık"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    }
-  }
+  },
+  "sayi": 1
  }
 }
