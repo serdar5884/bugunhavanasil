@@ -2,581 +2,581 @@
  "Marmara": [
   {
    "il": "Balıkesir",
-   "hadise": "CB",
-   "min": -3,
-   "max": 6,
-   "ruzgar": 6
+   "hadise": "Y",
+   "min": 1,
+   "max": 10,
+   "ruzgar": 8
   },
   {
    "il": "Bilecik",
-   "hadise": "K",
-   "min": -5,
-   "max": 2,
-   "ruzgar": 9
+   "hadise": "Y",
+   "min": -4,
+   "max": 6,
+   "ruzgar": 4
   },
   {
    "il": "Bursa",
    "hadise": "Y",
-   "min": -3,
-   "max": 7,
-   "ruzgar": 8
+   "min": -2,
+   "max": 11,
+   "ruzgar": 7
   },
   {
    "il": "Çanakkale",
-   "hadise": "CB",
-   "min": 3,
-   "max": 11,
-   "ruzgar": 15
+   "hadise": "Y",
+   "min": 0,
+   "max": 12,
+   "ruzgar": 17
   },
   {
    "il": "Edirne",
    "hadise": "CB",
-   "min": -1,
-   "max": 8,
-   "ruzgar": 12
+   "min": -3,
+   "max": 9,
+   "ruzgar": 6
   },
   {
    "il": "İstanbul",
-   "hadise": "HY",
-   "min": 4,
-   "max": 8,
-   "ruzgar": 26
+   "hadise": "Y",
+   "min": 3,
+   "max": 11,
+   "ruzgar": 22
   },
   {
    "il": "Kırklareli",
    "hadise": "CB",
    "min": -2,
-   "max": 7,
-   "ruzgar": 20
+   "max": 8,
+   "ruzgar": 6
   },
   {
    "il": "Kocaeli",
    "hadise": "Y",
-   "min": 0,
-   "max": 6,
-   "ruzgar": 15
+   "min": -1,
+   "max": 11,
+   "ruzgar": 5
   },
   {
    "il": "Sakarya",
    "hadise": "Y",
-   "min": -1,
-   "max": 5,
-   "ruzgar": 9
+   "min": -2,
+   "max": 9,
+   "ruzgar": 4
   },
   {
    "il": "Tekirdağ",
-   "hadise": "CB",
+   "hadise": "Y",
    "min": 2,
-   "max": 9,
-   "ruzgar": 19
+   "max": 11,
+   "ruzgar": 11
   },
   {
    "il": "Yalova",
    "hadise": "Y",
-   "min": 3,
-   "max": 10,
-   "ruzgar": 24
+   "min": 4,
+   "max": 13,
+   "ruzgar": 13
   }
  ],
  "Ege": [
   {
    "il": "Afyonkarahisar",
    "hadise": "CB",
-   "min": -7,
-   "max": 2,
-   "ruzgar": 10
+   "min": -5,
+   "max": 4,
+   "ruzgar": 5
   },
   {
    "il": "Aydın",
-   "hadise": "PB",
-   "min": 1,
+   "hadise": "GSY",
+   "min": 2,
+   "max": 14,
+   "ruzgar": 8
+  },
+  {
+   "il": "Denizli",
+   "hadise": "CB",
+   "min": 0,
    "max": 13,
    "ruzgar": 6
   },
   {
-   "il": "Denizli",
-   "hadise": "PB",
-   "min": 0,
-   "max": 9,
-   "ruzgar": 4
-  },
-  {
    "il": "İzmir",
-   "hadise": "PB",
-   "min": 3,
-   "max": 13,
-   "ruzgar": 11
+   "hadise": "GSY",
+   "min": 4,
+   "max": 14,
+   "ruzgar": 12
   },
   {
    "il": "Kütahya",
-   "hadise": "CB",
-   "min": -5,
-   "max": 2,
-   "ruzgar": 11
+   "hadise": "KKY",
+   "min": -3,
+   "max": 6,
+   "ruzgar": 12
   },
   {
    "il": "Manisa",
-   "hadise": "PB",
-   "min": 1,
-   "max": 11,
+   "hadise": "GSY",
+   "min": 2,
+   "max": 12,
    "ruzgar": 3
   },
   {
    "il": "Muğla",
-   "hadise": "PB",
-   "min": -1,
-   "max": 9,
-   "ruzgar": 15
+   "hadise": "GSY",
+   "min": -2,
+   "max": 10,
+   "ruzgar": 12
   },
   {
    "il": "Uşak",
    "hadise": "CB",
-   "min": -6,
-   "max": 3,
-   "ruzgar": 14
+   "min": -4,
+   "max": 6,
+   "ruzgar": 10
   }
  ],
  "Akdeniz": [
   {
    "il": "Adana",
-   "hadise": "PB",
-   "min": 1,
-   "max": 12,
-   "ruzgar": 8
-  },
-  {
-   "il": "Antalya",
-   "hadise": "AB",
-   "min": 5,
-   "max": 15,
+   "hadise": "CB",
+   "min": 2,
+   "max": 14,
    "ruzgar": 10
   },
   {
-   "il": "Burdur",
-   "hadise": "PB",
-   "min": -4,
-   "max": 7,
+   "il": "Antalya",
+   "hadise": "CB",
+   "min": 5,
+   "max": 16,
    "ruzgar": 9
+  },
+  {
+   "il": "Burdur",
+   "hadise": "CB",
+   "min": -3,
+   "max": 10,
+   "ruzgar": 13
   },
   {
    "il": "Hatay",
    "hadise": "SY",
-   "min": 0,
-   "max": 11,
-   "ruzgar": 7
+   "min": 2,
+   "max": 7,
+   "ruzgar": 6
   },
   {
    "il": "Isparta",
-   "hadise": "PB",
-   "min": -5,
-   "max": 7,
+   "hadise": "CB",
+   "min": -3,
+   "max": 9,
    "ruzgar": 9
   },
   {
    "il": "Kahramanmaraş",
-   "hadise": "CB",
-   "min": -4,
-   "max": 6,
-   "ruzgar": 10
+   "hadise": "SY",
+   "min": -2,
+   "max": 8,
+   "ruzgar": 7
   },
   {
    "il": "Mersin",
-   "hadise": "PB",
-   "min": 5,
-   "max": 13,
-   "ruzgar": 9
+   "hadise": "CB",
+   "min": 4,
+   "max": 15,
+   "ruzgar": 10
   },
   {
    "il": "Osmaniye",
    "hadise": "CB",
-   "min": -1,
-   "max": 11,
-   "ruzgar": 5
+   "min": 0,
+   "max": 14,
+   "ruzgar": 6
   }
  ],
  "İç Anadolu": [
   {
    "il": "Sivas",
-   "hadise": "K",
-   "min": -10,
-   "max": -4,
-   "ruzgar": 17
+   "hadise": "CB",
+   "min": -8,
+   "max": 0,
+   "ruzgar": 12
   },
   {
    "il": "Aksaray",
-   "hadise": "CB",
-   "min": -9,
-   "max": -2,
+   "hadise": "PB",
+   "min": -6,
+   "max": 3,
    "ruzgar": 7
   },
   {
    "il": "Ankara",
-   "hadise": "HKY",
-   "min": -5,
-   "max": 0,
-   "ruzgar": 17
+   "hadise": "CB",
+   "min": -4,
+   "max": 4,
+   "ruzgar": 15
   },
   {
    "il": "Çankırı",
-   "hadise": "HKY",
-   "min": -4,
-   "max": 2,
-   "ruzgar": 18
+   "hadise": "CB",
+   "min": -5,
+   "max": 5,
+   "ruzgar": 11
   },
   {
    "il": "Eskişehir",
-   "hadise": "HKY",
-   "min": -5,
-   "max": 2,
-   "ruzgar": 18
+   "hadise": "CB",
+   "min": -4,
+   "max": 5,
+   "ruzgar": 9
   },
   {
    "il": "Karaman",
    "hadise": "CB",
-   "min": -13,
-   "max": -4,
+   "min": -12,
+   "max": 1,
    "ruzgar": 4
   },
   {
    "il": "Kayseri",
-   "hadise": "HKY",
-   "min": -13,
-   "max": -1,
-   "ruzgar": 16
+   "hadise": "PB",
+   "min": -8,
+   "max": 1,
+   "ruzgar": 12
   },
   {
    "il": "Kırıkkale",
-   "hadise": "CB",
+   "hadise": "PB",
    "min": -4,
-   "max": 3,
-   "ruzgar": 18
+   "max": 6,
+   "ruzgar": 16
   },
   {
    "il": "Kırşehir",
-   "hadise": "CB",
-   "min": -7,
-   "max": 0,
-   "ruzgar": 14
+   "hadise": "PB",
+   "min": -8,
+   "max": 2,
+   "ruzgar": 10
   },
   {
    "il": "Konya",
    "hadise": "CB",
-   "min": -10,
-   "max": -1,
-   "ruzgar": 5
+   "min": -8,
+   "max": 0,
+   "ruzgar": 4
   },
   {
    "il": "Nevşehir",
-   "hadise": "CB",
-   "min": -9,
-   "max": -2,
-   "ruzgar": 18
+   "hadise": "PB",
+   "min": -8,
+   "max": 0,
+   "ruzgar": 19
   },
   {
    "il": "Niğde",
-   "hadise": "CB",
-   "min": -12,
-   "max": -3,
-   "ruzgar": 11
+   "hadise": "PB",
+   "min": -9,
+   "max": 2,
+   "ruzgar": 9
   },
   {
    "il": "Yozgat",
-   "hadise": "K",
-   "min": -10,
-   "max": -2,
-   "ruzgar": 20
+   "hadise": "PB",
+   "min": -9,
+   "max": -1,
+   "ruzgar": 16
   }
  ],
  "Karadeniz": [
   {
    "il": "Amasya",
-   "hadise": "K",
-   "min": -3,
+   "hadise": "PB",
+   "min": -5,
    "max": 5,
-   "ruzgar": 11
+   "ruzgar": 6
   },
   {
    "il": "Artvin",
-   "hadise": "K",
-   "min": -3,
-   "max": 1,
-   "ruzgar": 5
-  },
-  {
-   "il": "Bartın",
-   "hadise": "KKY",
-   "min": -1,
-   "max": 5,
-   "ruzgar": 19
-  },
-  {
-   "il": "Bayburt",
-   "hadise": "K",
-   "min": -18,
-   "max": -8,
+   "hadise": "HKY",
+   "min": -6,
+   "max": 2,
    "ruzgar": 4
   },
   {
+   "il": "Bartın",
+   "hadise": "CB",
+   "min": -3,
+   "max": 9,
+   "ruzgar": 12
+  },
+  {
+   "il": "Bayburt",
+   "hadise": "HKY",
+   "min": -15,
+   "max": -6,
+   "ruzgar": 6
+  },
+  {
    "il": "Bolu",
-   "hadise": "K",
-   "min": -9,
-   "max": 0,
-   "ruzgar": 15
-  },
-  {
-   "il": "Çorum",
-   "hadise": "K",
-   "min": -5,
-   "max": 2,
-   "ruzgar": 18
-  },
-  {
-   "il": "Düzce",
-   "hadise": "K",
-   "min": -5,
+   "hadise": "CB",
+   "min": -8,
    "max": 4,
    "ruzgar": 7
   },
   {
-   "il": "Giresun",
+   "il": "Çorum",
+   "hadise": "PB",
+   "min": -5,
+   "max": 5,
+   "ruzgar": 16
+  },
+  {
+   "il": "Düzce",
    "hadise": "Y",
+   "min": -4,
+   "max": 7,
+   "ruzgar": 6
+  },
+  {
+   "il": "Giresun",
+   "hadise": "PB",
    "min": 1,
    "max": 10,
    "ruzgar": 25
   },
   {
    "il": "Gümüşhane",
-   "hadise": "K",
-   "min": -15,
-   "max": -4,
-   "ruzgar": 10
-  },
-  {
-   "il": "Karabük",
-   "hadise": "K",
-   "min": -9,
-   "max": 2,
-   "ruzgar": 12
-  },
-  {
-   "il": "Kastamonu",
-   "hadise": "K",
-   "min": -5,
-   "max": 1,
-   "ruzgar": 19
-  },
-  {
-   "il": "Ordu",
-   "hadise": "Y",
-   "min": 2,
-   "max": 10,
-   "ruzgar": 30
-  },
-  {
-   "il": "Rize",
-   "hadise": "Y",
-   "min": 1,
-   "max": 8,
-   "ruzgar": 16
-  },
-  {
-   "il": "Samsun",
-   "hadise": "Y",
-   "min": 2,
-   "max": 10,
-   "ruzgar": 33
-  },
-  {
-   "il": "Sinop",
-   "hadise": "KKY",
-   "min": 3,
-   "max": 9,
-   "ruzgar": 42
-  },
-  {
-   "il": "Tokat",
-   "hadise": "K",
-   "min": -4,
-   "max": 2,
+   "hadise": "CB",
+   "min": -14,
+   "max": -3,
    "ruzgar": 9
   },
   {
-   "il": "Trabzon",
-   "hadise": "Y",
-   "min": 1,
-   "max": 9,
+   "il": "Karabük",
+   "hadise": "CB",
+   "min": -6,
+   "max": 4,
+   "ruzgar": 4
+  },
+  {
+   "il": "Kastamonu",
+   "hadise": "CB",
+   "min": -7,
+   "max": 4,
    "ruzgar": 16
   },
   {
-   "il": "Zonguldak",
-   "hadise": "KKY",
-   "min": 1,
+   "il": "Ordu",
+   "hadise": "PB",
+   "min": 3,
+   "max": 11,
+   "ruzgar": 24
+  },
+  {
+   "il": "Rize",
+   "hadise": "CB",
+   "min": 0,
+   "max": 10,
+   "ruzgar": 18
+  },
+  {
+   "il": "Samsun",
+   "hadise": "PB",
+   "min": 4,
+   "max": 9,
+   "ruzgar": 26
+  },
+  {
+   "il": "Sinop",
+   "hadise": "CB",
+   "min": 2,
+   "max": 11,
+   "ruzgar": 26
+  },
+  {
+   "il": "Tokat",
+   "hadise": "PB",
+   "min": -4,
    "max": 5,
-   "ruzgar": 34
+   "ruzgar": 10
+  },
+  {
+   "il": "Trabzon",
+   "hadise": "CB",
+   "min": 2,
+   "max": 11,
+   "ruzgar": 21
+  },
+  {
+   "il": "Zonguldak",
+   "hadise": "CB",
+   "min": 0,
+   "max": 9,
+   "ruzgar": 22
   }
  ],
  "Doğu Anadolu": [
   {
    "il": "Ağrı",
-   "hadise": "CB",
-   "min": -19,
-   "max": -10,
-   "ruzgar": 4
+   "hadise": "HKY",
+   "min": -13,
+   "max": -4,
+   "ruzgar": 10
   },
   {
    "il": "Ardahan",
-   "hadise": "K",
-   "min": -16,
-   "max": -10,
-   "ruzgar": 3
+   "hadise": "HKY",
+   "min": -21,
+   "max": -8,
+   "ruzgar": 7
   },
   {
    "il": "Bingöl",
-   "hadise": "CB",
-   "min": -17,
-   "max": -6,
-   "ruzgar": 9
+   "hadise": "HKY",
+   "min": -7,
+   "max": 1,
+   "ruzgar": 7
   },
   {
    "il": "Bitlis",
-   "hadise": "CB",
-   "min": -19,
-   "max": -8,
-   "ruzgar": 7
+   "hadise": "HKY",
+   "min": -10,
+   "max": -6,
+   "ruzgar": 12
   },
   {
    "il": "Elazığ",
    "hadise": "CB",
-   "min": -10,
-   "max": -3,
-   "ruzgar": 7
+   "min": -8,
+   "max": 2,
+   "ruzgar": 3
   },
   {
    "il": "Erzincan",
-   "hadise": "K",
-   "min": -15,
-   "max": -8,
-   "ruzgar": 4
+   "hadise": "HKY",
+   "min": -11,
+   "max": -5,
+   "ruzgar": 5
   },
   {
    "il": "Erzurum",
-   "hadise": "CB",
-   "min": -20,
-   "max": -11,
-   "ruzgar": 8
+   "hadise": "HKY",
+   "min": -18,
+   "max": -7,
+   "ruzgar": 5
   },
   {
    "il": "Hakkari",
-   "hadise": "K",
-   "min": -15,
-   "max": -6,
+   "hadise": "HKY",
+   "min": -14,
+   "max": -5,
    "ruzgar": 3
   },
   {
    "il": "Iğdır",
    "hadise": "CB",
-   "min": -5,
-   "max": 1,
-   "ruzgar": 13
+   "min": -4,
+   "max": 3,
+   "ruzgar": 5
   },
   {
    "il": "Kars",
    "hadise": "CB",
-   "min": -19,
-   "max": -9,
-   "ruzgar": 14
+   "min": -16,
+   "max": -8,
+   "ruzgar": 20
   },
   {
    "il": "Malatya",
    "hadise": "CB",
-   "min": -10,
-   "max": -4,
-   "ruzgar": 7
+   "min": -7,
+   "max": -1,
+   "ruzgar": 5
   },
   {
    "il": "Muş",
-   "hadise": "CB",
-   "min": -17,
-   "max": -10,
+   "hadise": "HKY",
+   "min": -12,
+   "max": -5,
    "ruzgar": 2
   },
   {
    "il": "Tunceli",
-   "hadise": "K",
-   "min": -12,
-   "max": -5,
+   "hadise": "HKY",
+   "min": -7,
+   "max": 0,
    "ruzgar": 4
   },
   {
    "il": "Van",
-   "hadise": "K",
-   "min": -9,
-   "max": -3,
-   "ruzgar": 18
+   "hadise": "HKY",
+   "min": -10,
+   "max": -2,
+   "ruzgar": 14
   }
  ],
  "Güneydoğu Anadolu": [
   {
    "il": "Adıyaman",
    "hadise": "CB",
-   "min": -6,
-   "max": 3,
-   "ruzgar": 7
+   "min": -3,
+   "max": 5,
+   "ruzgar": 8
   },
   {
    "il": "Batman",
    "hadise": "CB",
-   "min": -5,
-   "max": 4,
-   "ruzgar": 9
+   "min": -1,
+   "max": 7,
+   "ruzgar": 5
   },
   {
    "il": "Diyarbakır",
    "hadise": "CB",
-   "min": -5,
-   "max": 4,
-   "ruzgar": 19
+   "min": -6,
+   "max": 5,
+   "ruzgar": 13
   },
   {
    "il": "Gaziantep",
    "hadise": "CB",
-   "min": -6,
-   "max": 5,
-   "ruzgar": 12
+   "min": -2,
+   "max": 6,
+   "ruzgar": 7
   },
   {
    "il": "Kilis",
    "hadise": "CB",
-   "min": -3,
-   "max": 7,
-   "ruzgar": 12
+   "min": 0,
+   "max": 6,
+   "ruzgar": 10
   },
   {
    "il": "Mardin",
    "hadise": "CB",
-   "min": -5,
-   "max": 1,
-   "ruzgar": 29
+   "min": -3,
+   "max": 2,
+   "ruzgar": 11
   },
   {
    "il": "Siirt",
    "hadise": "CB",
-   "min": -9,
-   "max": 0,
-   "ruzgar": 5
+   "min": -2,
+   "max": 3,
+   "ruzgar": 6
   },
   {
    "il": "Şanlıurfa",
    "hadise": "CB",
-   "min": -4,
-   "max": 6,
-   "ruzgar": 22
+   "min": -1,
+   "max": 8,
+   "ruzgar": 8
   },
   {
    "il": "Şırnak",
    "hadise": "CB",
-   "min": -11,
-   "max": -2,
+   "min": -6,
+   "max": -1,
    "ruzgar": 6
   }
  ]
