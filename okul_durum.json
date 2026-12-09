@@ -928,7 +928,7 @@
      "Aksaray İnternet Haber Gazetesi",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 42,
+    "kaynak_say": 43,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-09T07:31:37.287060+03:00",
+ "_son_tarama": "2026-12-09T08:01:44.429779+03:00",
  "2026-12-10": {
   "iller": {
    "Ardahan": "Google Haberler: Ardahan'da kar ve buzlanma nedeniyle eğitime yarın ara verildi"
@@ -1189,7 +1189,7 @@
     "siteler": [
      "Sabah"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
