@@ -519,15 +519,17 @@ def karar_karti(o, yol, kararlar):
         sayfa.append((b, sat)); y += h
     if sayfa:
         sayfalar.append(sayfa)
-    oo = dict(o, liste_baslik="VALİLİK KARARLARI", kurumsal=False)
+    oo = dict(o, liste_baslik="VALİLİK KARARLARI")
     yollar = []
     for si, sf in enumerate(sayfalar):
         img, d, M = _liste_zemin(oo, devam=si > 0)
         y = ust
         for b, sat in sf:
             h = 60 + len(sat) * LH + 14
-            d.rounded_rectangle([M, y, W - M, y + h], radius=24, fill=(255, 255, 255, 38), outline=(255, 255, 255, 100))
-            d.text((M + 20, y + 10), b, font=f_il, fill=SARI)
+            kur = o.get("kurumsal")
+            d.rounded_rectangle([M, y, W - M, y + h], radius=24, fill=(30, 100, 190, 255) if kur else (255, 255, 255, 38),
+                                outline=(180, 215, 255) if kur else (255, 255, 255, 100))
+            d.text((M + 20, y + 10), b, font=f_il, fill=(255, 240, 160) if kur else SARI)
             for i, t in enumerate(sat):
                 d.text((M + 20, y + 66 + i * LH), t, font=f_m, fill="white")
             y += h + 26
