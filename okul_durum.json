@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T22:01:40.385518+03:00",
+ "_son_tarama": "2026-12-10T22:31:42.813598+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1305,7 +1305,7 @@
      "Hürriyet",
      "Posta"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1474,7 +1474,7 @@
      "DHA | Demirören Haber Ajansı",
      "Hürriyet"
     ],
-    "kaynak_say": 167,
+    "kaynak_say": 194,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1507,7 +1507,7 @@
      "DHA | Demirören Haber Ajansı",
      "Cumhuriyet"
     ],
-    "kaynak_say": 30,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1537,7 +1537,7 @@
      "Hürriyet",
      "Cumhuriyet"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 13,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1570,7 +1570,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
