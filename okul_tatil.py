@@ -38,8 +38,13 @@ def guvenilir_site(ad):
     return any(re.search(rf"(?<![a-zçğıöşü]){re.escape(k)}(?![a-zçğıöşü])", t) for k in GUVENILIR)
 
 
-ARAMALAR = ["okullar tatil edildi", "eğitime ara verildi kar", "okullar tatil kar valilik", "yarın okullar tatil"]
-KAYNAKLAR = [("Google Haberler", "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=tr&gl=TR&ceid=TR:tr")
+ARAMALAR = ["okullar tatil edildi", "eğitime ara verildi kar", "okullar tatil kar valilik", "yarın okullar tatil",
+            "ilçesinde eğitime ara verildi", "ilçelerinde okullar tatil", "valilik eğitime 1 gün ara"]
+# Büyük ulusal kaynaklar ayrıca site site aranır: valilik açıklamalarını aynen aktarıyorlar, genel aramada geri planda kalabiliyorlar.
+BUYUK_SITELER = ["aa.com.tr", "trthaber.com", "ntv.com.tr", "haberturk.com", "milliyet.com.tr", "sozcu.com.tr",
+                 "yenisafak.com", "hurriyet.com.tr", "cnnturk.com", "sabah.com.tr", "iha.com.tr", "dha.com.tr"]
+ARAMALAR += [f"(okullar tatil OR \"eğitime ara verildi\") site:{s}" for s in BUYUK_SITELER]
+KAYNAKLAR = [("Google Haberler", "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:1d") + "&hl=tr&gl=TR&ceid=TR:tr")
              for q in ARAMALAR] + [
     ("AA", "https://www.aa.com.tr/tr/rss/default?cat=guncel"),
     ("NTV", "https://www.ntv.com.tr/turkiye.rss"),
@@ -523,6 +528,70 @@ def valilik_kararlari(simdi):
     return sonuc
 
 
+def meb_kararlari(simdi):
+    """İl milli eğitim müdürlüğü sitelerindeki (il.meb.gov.tr) tatil duyuruları: resmi, saatli; bazı iller yalnızca buraya koyuyor.
+    Haberlerin YERİNE geçmez; yalnızca haberlerde hiç geçmeyen iller eklenir. {gun_s: {il: {...}}}"""
+    import html as _h
+    from concurrent.futures import ThreadPoolExecutor
+    iller = list(json.load(open("ilceler.json", encoding="utf-8")))
+    ay_kisa = {"Oca": 1, "Şub": 2, "Mar": 3, "Nis": 4, "May": 5, "Haz": 6, "Tem": 7, "Ağu": 8, "Eyl": 9, "Eki": 10, "Kas": 11, "Ara": 12}
+
+    def bak(il):
+        ana = f"https://{valilik_metin.slug(il)}.meb.gov.tr"
+        try:
+            h = http_get(ana)
+        except Exception:
+            return il, [], 1
+        bulunan = []
+        for href, yazi in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h, re.S):
+            y = re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", yazi))).strip()
+            m = re.match(r"(\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2})", y)
+            if not m or not re.search(r"ara veril|tatil edil", y, re.I) or m.group(2) not in ay_kisa:
+                continue
+            yayin = datetime.datetime(int(m.group(3)), ay_kisa[m.group(2)], int(m.group(1)), int(m.group(4)), int(m.group(5)), tzinfo=TR)
+            if not (datetime.timedelta(0) <= simdi - yayin <= datetime.timedelta(hours=18)):
+                continue
+            url = urllib.parse.urljoin(ana, href)
+            try:
+                g = http_get(url)
+            except Exception:
+                continue
+            g = re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", g)
+            metin = re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", g)))
+            # hedef gün: duyuru metninde açıkça yazan bugün/yarın tarihi (10.12.2026 ya da 10 Aralık); yoksa "yarın/bugün"
+            hedefler = (simdi.date(), simdi.date() + datetime.timedelta(days=1))
+            ml = metin.replace("I", "ı").replace("İ", "i").lower()
+            gun = next((d for d in hedefler if f"{d.day:02d}.{d.month:02d}.{d.year}" in ml or f"{d.day}.{d.month:02d}.{d.year}" in ml
+                        or re.search(rf"(?<!\d){d.day} {AYLAR[d.month]}", ml)), None)
+            if gun is None:
+                gun = hedef_gun(y[17:], yayin) or hedef_gun(ml[:1500], yayin)
+            if gun not in hedefler:
+                continue
+            bulunan.append((gun, y, metin, url))
+        return il, bulunan, 0
+
+    sonuc, hata = {}, 0
+    with ThreadPoolExecutor(16) as ex:
+        for il, liste, h in ex.map(bak, iller):
+            hata += h
+            for gun, baslik, metin, url in liste:
+                bl = f"{baslik} {metin[:3000]}".replace("I", "ı").replace("İ", "i").lower()
+                tas = "taşımalı" in baslik.lower() or ("taşımalı" in bl and not re.search(r"tüm (resmi ve özel )?(eğitim|okul)", bl))
+                acik = bool(re.search(r"il(imiz)? genel|tüm ilçeler", bl))
+                ilc = [] if acik else ilceleri_bul(baslik, il) or (["Merkez"] if re.search(r"merkez ilçe", bl) else [])
+                if not acik and not ilc and not tas:
+                    print(f"MEB duyurusu kapsamı belirsiz, eklenmedi: {il} | {baslik[:90]}")
+                    continue
+                print(f"MEB kararı: {il} {gun} {'taşımalı' if tas else ''} {ilc or 'il geneli'} | {baslik[:80]}")
+                sonuc.setdefault(gun.isoformat(), {})[il] = {
+                    "kaynak": f"{il} İl Milli Eğitim Müdürlüğü", "tum": tas or not ilc, "ilceler": [] if tas else ilc,
+                    "tum_acik": acik and not tas, "tasimali_kaynak": tas, "tam_kaynak": not tas, "kaynak_say": 2,
+                    "siteler": [f"{il} İl MEM"], "linkler": [url],
+                    "notlar": [f"{', '.join(ilc)} ilçesinde taşımalı eğitim"] if tas and ilc else []}
+    print(f"MEB taraması: {len(iller)} il, açılamayan site {hata}, bulunan karar {sum(len(v) for v in sonuc.values())}")
+    return sonuc
+
+
 def tarama_saati_mi(simdi, durum):
     """Akşam 19:00-01:00 ve sabah 05:30-09:30 (gece/sabah ani kararlar için); son taramadan en az 15 dk geçmiş olmalı."""
     dk = simdi.hour * 60 + simdi.minute
@@ -554,7 +623,12 @@ def main():
     else:
         durum["_son_tarama"] = simdi.isoformat()
         bulunan = duyurular(simdi)
-        if simdi.hour >= 15 or simdi.hour < 10:  # kararlar akşam/sabah açıklanır
+        # Valilik Instagram/site taraması kapalı (Aralık 2026 tanısı): Meta başka hesapları okuma izni vermiyor (#10),
+        # valilik siteleri tatil kararını ana sayfaya koymuyor; 81 siteye her çalışmada boşuna istek atılıyordu.
+        for gun_s, iller in meb_kararlari(simdi).items():  # yalnızca haberlerde hiç geçmeyen iller eklenir
+            for il, k in iller.items():
+                bulunan.setdefault(gun_s, {}).setdefault(il, k)
+        if os.environ.get("VALILIK_TARA") == "1" and (simdi.hour >= 15 or simdi.hour < 10):
             for gun_s, iller in valilik_kararlari(simdi).items():  # resmi karar haberin yerine geçer
                 bulunan.setdefault(gun_s, {}).update(iller)
     yok = set()
