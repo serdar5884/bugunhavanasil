@@ -192,9 +192,18 @@ def duyurular(simdi):
     """{tarih: {il: kaynak}} — son 18 saatteki kesin tatil duyuruları."""
     import email.utils
     sonuc = {}
+    import time
     for kaynak, url in KAYNAKLAR:
+        if kaynak == "Google Haberler":
+            time.sleep(1.2)  # art arda ~20 arama: Google 429 (Too Many Requests) veriyordu
         try:
-            xml = http_get(url)
+            try:
+                xml = http_get(url)
+            except Exception as e:
+                if "429" not in str(e):
+                    raise
+                time.sleep(8)
+                xml = http_get(url)
         except Exception as e:
             print(f"{kaynak} alınamadı: {e}")
             continue
