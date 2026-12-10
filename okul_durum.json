@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T22:31:42.813598+03:00",
+ "_son_tarama": "2026-12-10T23:01:33.980512+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1305,7 +1305,7 @@
      "Hürriyet",
      "Posta"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1472,12 +1472,15 @@
      "İhlas Haber Ajansı",
      "TRT Haber",
      "DHA | Demirören Haber Ajansı",
-     "Hürriyet"
+     "Hürriyet",
+     "Takvim",
+     "Mynet"
     ],
-    "kaynak_say": 194,
+    "kaynak_say": 226,
     "tasimali_kaynak": false,
     "notlar": [
-     "gun:1"
+     "gun:1",
+     "izin"
     ],
     "linkler": [
      "https://www.milligazete.com.tr/ankarada-okullar-tatil-edildi-1",
@@ -1505,9 +1508,11 @@
      "Ensonhaber",
      "Hürriyet",
      "DHA | Demirören Haber Ajansı",
-     "Cumhuriyet"
+     "Cumhuriyet",
+     "Habertürk",
+     "Mynet"
     ],
-    "kaynak_say": 38,
+    "kaynak_say": 48,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1535,9 +1540,10 @@
     "siteler": [
      "Habertürk",
      "Hürriyet",
-     "Cumhuriyet"
+     "Cumhuriyet",
+     "Mynet"
     ],
-    "kaynak_say": 13,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1563,22 +1569,39 @@
     }
    },
    "Sinop": {
-    "tum": false,
+    "tum": true,
     "ilceler": [],
     "tum_acik": false,
     "ilce_sayi": 1,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Mynet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.haberler.com/guncel/sinop-ta-kar-yuzunden-yarin-tasimali-egitime-1-20513551-haberi/"
+    ],
     "tam_kaynak": false,
     "tasimali": true,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "tasimali",
+     "ilceler": [
+      "Ayancık (tamamı)",
+      "Boyabat (bazı köyler)",
+      "Erfelek (bazı köyler)",
+      "Gerze (bazı köyler)",
+      "Türkeli (bazı köyler)"
+     ],
+     "kaynak": "https://www.haberler.com/guncel/sinop-ta-kar-yuzunden-yarin-tasimali-egitime-1-20513551-haberi/",
+     "not": "Sinop Valiliği, 11 Aralık 2026 Cuma için yalnızca taşımalı eğitime ara verildiğini açıkladı (AA aktarımı). İl genelinde okullar tatil edilmedi.",
+     "zaman": "2026-12-10T23:01:33.980512+03:00"
+    }
    }
   },
   "sayi": 3
