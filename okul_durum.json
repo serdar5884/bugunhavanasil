@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T21:31:50.334635+03:00",
+ "_son_tarama": "2026-12-10T22:01:40.385518+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1305,7 +1305,7 @@
      "Hürriyet",
      "Posta"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1442,13 +1442,15 @@
   "iller": {
    "Ankara": "Google Haberler: Ankara'da beklenen kar yağışı nedeniyle okullar tatil edildi",
    "Eskişehir": "Google Haberler: Eskişehir'de eğitime 1 gün ara verildi",
-   "Kütahya": "Google Haberler: Kütahya'da eğitime 1 gün ara verildi"
+   "Kütahya": "Google Haberler: Kütahya'da eğitime 1 gün ara verildi",
+   "Sinop": "Google Haberler: Sinop'ta kar nedeniyle taşımalı eğitime 1 ilçede tamamen, 4 ilçede kısmen ara verildi"
   },
   "paylasilan": [
    "Ankara",
-   "Eskişehir"
+   "Eskişehir",
+   "Kütahya"
   ],
-  "son": "2026-12-10T20:02:04.097268+03:00",
+  "son": "2026-12-10T22:01:40.385518+03:00",
   "kapsam": {
    "Ankara": {
     "tum": true,
@@ -1469,9 +1471,10 @@
      "AA",
      "İhlas Haber Ajansı",
      "TRT Haber",
-     "DHA | Demirören Haber Ajansı"
+     "DHA | Demirören Haber Ajansı",
+     "Hürriyet"
     ],
-    "kaynak_say": 140,
+    "kaynak_say": 167,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1499,9 +1502,12 @@
     "ilce_sayi": 0,
     "siteler": [
      "TRT Haber",
-     "Ensonhaber"
+     "Ensonhaber",
+     "Hürriyet",
+     "DHA | Demirören Haber Ajansı",
+     "Cumhuriyet"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 30,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1524,22 +1530,57 @@
    "Kütahya": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
+    "tum_acik": true,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Hürriyet",
+     "Cumhuriyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.gzt.com/gundem/kutahyada-yarin-okullar-tatil-mi-son-dakika-kutahya-valiligi-duyurdu-4288235"
+    ],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "il_geneli",
+     "ilceler": [],
+     "kaynak": "https://www.gzt.com/gundem/kutahyada-yarin-okullar-tatil-mi-son-dakika-kutahya-valiligi-duyurdu-4288235",
+     "not": "Kütahya Valiliği'nin açıklamasını aktaran gzt.com ve Yeni Şafak'a göre 11 Aralık 2026 Cuma günü il genelinde resmi ve özel tüm eğitim kurumlarında eğitime 1 gün ara verildi. Yerel Kütahya'nın Sesi de aynı haberi verdi. 21:00 öncesine ait 'karar yok' diyen haberler eski kalmış görünüyor.",
+     "zaman": "2026-12-10T22:01:40.385518+03:00"
+    },
+    "tam_metin": {
+     "metin": "Bu kapsamda, 11 Aralık 2026 Cuma günü ilimiz genelinde resmi ve özel tüm örgün ve yaygın eğitim kurumlarında, Kur’an kurslarında, kreş ve gündüz bakımevlerinde eğitim ve öğretime bir (1) gün süreyle ara verilmiştir.\nKamu kurum ve kuruluşlarında görev yapan hamile, engelli, gazi, malul ve ağır kronik rahatsızlığı bulunan personel ile kreş, anaokulu veya ilkokula devam eden çocuğunun bakımını üstlenen personel aynı gün idari izinli sayılacaktır",
+     "kaynak": "gzt.com",
+     "link": "https://www.gzt.com/gundem/kutahyada-yarin-okullar-tatil-mi-son-dakika-kutahya-valiligi-duyurdu-4288235"
+    }
+   },
+   "Sinop": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 1,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }
