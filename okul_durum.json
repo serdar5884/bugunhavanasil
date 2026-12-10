@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T08:31:26.048167+03:00",
+ "_son_tarama": "2026-12-10T09:01:48.348430+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1270,7 +1270,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 13,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1288,7 +1288,7 @@
     "siteler": [
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1302,15 +1302,24 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Hürriyet"
+     "Hürriyet",
+     "Posta"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": false,
+     "kapsam": "yok",
+     "ilceler": [],
+     "kaynak": "https://www.milligazete.com.tr/10-aralik-2026-okullar-tatil-mi-hangi-illerde-kar-tatili-var-istanbul-ve-ankara-valilik-aciklamalari",
+     "not": "10 Aralık 2026 Perşembe için İstanbul Valiliği veya kaymakamlıklardan tatil kararı bulunamadı. Taranan haberlerde bu tarih için İstanbul'da il geneli, ilçe veya taşımalı eğitim tatili yok, okulların normal devam etmesi bekleniyor. Tek İstanbul kararı Çatalca ve Silivri'de 7 Aralık içindi, başka güne ait olduğu için sayılmaz.",
+     "zaman": "2026-12-10T09:01:48.348430+03:00"
+    }
    },
    "Çankırı": {
     "tum": true,
@@ -1323,7 +1332,7 @@
      "Hürriyet",
      "Milliyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 6,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1356,7 +1365,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1376,7 +1385,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -1397,7 +1406,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1415,7 +1424,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
