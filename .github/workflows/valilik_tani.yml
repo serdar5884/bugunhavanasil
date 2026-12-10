@@ -1,0 +1,16 @@
+name: Valilik taraması tanı (paylaşım yok)
+on:
+  workflow_dispatch:
+    inputs:
+      iller: {description: "İller", default: "Van Bolu Karabük Kastamonu"}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -u valilik_tani.py ${{ inputs.iller }}
