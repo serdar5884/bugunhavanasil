@@ -785,6 +785,7 @@ def main():
             print(f"{gun_s}: tatil günü sabahı geçti, paylaşılmaz")
             continue
         o = kart_bilgisi(gun, yeni_liste, simdi)
+        o["kurumsal"] = True  # liste sayfaları da ilk sayfayla aynı kurumsal tasarımda
         if d.pop("duzeltme", None):  # önceki paylaşımdaki hata düzeltildi
             o["caption"] = "⚠️ DÜZELTME: Önceki paylaşımımızdaki kapsam bilgisi hatalıydı, doğrusu aşağıdadır.\n\n" + o["caption"]
         g = os.path.join(a.cikti, f"okul_{gun:%Y%m%d}_{len(tum)}.jpg")

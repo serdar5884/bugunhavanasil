@@ -323,7 +323,8 @@ def kart(o, yol):
         d.text((tx + 12, y + 20), ipucu, font=f_i, fill=(14, 24, 46))
     yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
     destek_bandi(d, M, H - 150, W - M, H - 55)
-    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
+    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22),
+           fill=(14, 40, 82, 220) if o.get("kurumsal") else (255, 255, 255, 170))
     img.convert("RGB").save(yol, quality=93)
 
 
@@ -336,7 +337,40 @@ def tr_sira(ad):
     return [ALFABE.index(c) if c in ALFABE else 99 for c in k]
 
 
+def _liste_zemin_kurumsal(o, devam=False):
+    """Okul tatili liste sayfaları: ilk sayfadaki kurumsal (açık buz mavisi) tasarımla aynı zemin, başlık bandı, beyaz panel."""
+    import kurumsal_kart as kk
+    img = kk.zemin(W, H, o["tarih"].toordinal() % 97 if o.get("tarih") else 1)
+    d = ImageDraw.Draw(img, "RGBA")
+    M = 64
+    d.text((M, 40), "BUGÜN", font=font("ExtraBold", 38), fill=(255, 205, 0), stroke_width=2, stroke_fill=kk.LACI)
+    d.text((M + d.textlength("BUGÜN", font=font("ExtraBold", 38)) + 10, 52), "HAVA NASIL?", font=font("Bold", 24), fill=(235, 245, 255))
+    alt = (o.get("liste_alt_baslik") or o.get("alt_baslik") or "") + (" (devam)" if devam else "")
+    lb = o.get("liste_baslik") or o["baslik"]
+    f1 = metni_sigdir(d, lb, "ExtraBold", 66, W - 2 * M - 80)
+    f2 = font("ExtraBold", 38)
+    y, bh = 110, 170
+    for i in range(bh):
+        t = i / bh
+        c = tuple(int(a + (b - a) * t) for a, b in zip((52, 140, 232), (14, 70, 160)))
+        d.line([(M + 4, y + i), (W - M - 4, y + i)], fill=c)
+    d.rounded_rectangle([M, y, W - M, y + bh], radius=26, outline=(200, 228, 255), width=5)
+    kk.kar_kapagi(d, M + 30, y + 2, M + 260, 18)
+    kk.kar_kapagi(d, W - M - 240, y + 2, W - M - 30, 18)
+    d.text((W / 2, y + 62), lb, font=f1, fill="white", anchor="mm")
+    d.text((W / 2, y + 128), alt, font=f2, fill=(255, 240, 160), anchor="mm")
+    g = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(g).rounded_rectangle([M - 14, 310, W - M + 14, H - 235], radius=30, fill=(250, 252, 255, 225),
+                                        outline=(255, 255, 255, 255), width=4)
+    img.alpha_composite(g)
+    d = ImageDraw.Draw(img, "RGBA")
+    kk.kar_kapagi(d, M + 6, 312, W - M - 6, 16)
+    return img, d, M
+
+
 def _liste_zemin(o, devam=False):
+    if o.get("kurumsal"):
+        return _liste_zemin_kurumsal(o, devam)
     renk = o.get("tema") == "renkli"
     if renk:
         img = renkli_zemin(o["tarih"])
@@ -360,7 +394,8 @@ def _liste_zemin(o, devam=False):
 def _liste_bitir(img, d, M, o, yol):
     yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
     destek_bandi(d, M, H - 150, W - M, H - 55)
-    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
+    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22),
+           fill=(14, 40, 82, 220) if o.get("kurumsal") else (255, 255, 255, 170))
     img.convert("RGB").save(yol, quality=93)
     return yol
 
@@ -385,12 +420,14 @@ def il_listesi_karti(o, yol):
     for i, il in enumerate(iller):
         c, r = i // satir, i % satir  # sütun sütun (alfabetik okunur)
         x, y = M + c * (gw + 14), ust + r * sh
-        d.rounded_rectangle([x, y + 4, x + gw, y + sh - 6], radius=int((sh - 10) / 2), fill=(255, 255, 255, 40),
-                            outline=(255, 255, 255, 90))
+        kur = o.get("kurumsal")
+        d.rounded_rectangle([x, y + 4, x + gw, y + sh - 6], radius=int((sh - 10) / 2),
+                            fill=(30, 100, 190, 255) if kur else (255, 255, 255, 40),
+                            outline=(180, 215, 255) if kur else (255, 255, 255, 90))
         ff = metni_sigdir(d, il, "Bold", fs, gw - 30)
         if n <= 16 or sut == 2:  # ilin tamamı: adın altında küçük 'il geneli' (ilçe listesinde 'ilçe')
             d.text((x + 20, y + sh * 0.36), il, font=ff, fill="white", anchor="lm")
-            d.text((x + 20, y + sh * 0.76), "ilçe" if o.get("liste") else "il geneli", font=font("SemiBold", max(22, int(fs * 0.5))), fill=SARI, anchor="lm")
+            d.text((x + 20, y + sh * 0.76), "ilçe" if o.get("liste") else "il geneli", font=font("SemiBold", max(22, int(fs * 0.5))), fill=(255, 240, 160) if kur else SARI, anchor="lm")
         else:
             d.text((x + 20, y + sh / 2 - 1), il, font=ff, fill="white", anchor="lm")
     return [_liste_bitir(img, d, M, o, yol)]
@@ -425,16 +462,18 @@ def _detayli_liste(o, yol, iller):
         img, d, M = _liste_zemin(o, devam=si > 0)
         y = ust
         for il, ilc in sf:
-            d.text((M, y), il, font=f_il, fill=SARI if ilc else "white")
+            kur = o.get("kurumsal")
+            d.text((M, y), il, font=f_il, fill=((14, 40, 82) if kur else SARI) if ilc else ((14, 40, 82) if kur else "white"))
             if not ilc:  # ilin tamamı
-                d.text((M + d.textlength(il, font=f_il) + 28, y + 14), "il geneli", font=font("Bold", 34), fill=SARI)
+                d.text((M + d.textlength(il, font=f_il) + 28, y + 14), "il geneli", font=font("Bold", 34), fill=(176, 28, 36) if kur else SARI)
             y += 66
             x = M
             for c in ilc:
                 w = d.textlength(c, font=f_ic) + 40
                 if x + w > W - M:
                     y += ch + ara; x = M
-                d.rounded_rectangle([x, y, x + w, y + ch], radius=ch // 2, fill=(255, 255, 255, 45), outline=(255, 255, 255, 110))
+                d.rounded_rectangle([x, y, x + w, y + ch], radius=ch // 2, fill=(30, 100, 190, 255) if kur else (255, 255, 255, 45),
+                                    outline=(180, 215, 255) if kur else (255, 255, 255, 110))
                 d.text((x + 20, y + ch / 2), c, font=f_ic, fill="white", anchor="lm")
                 x += w + ara
             y += (ch + ara if ilc else 0) + 18
@@ -480,7 +519,7 @@ def karar_karti(o, yol, kararlar):
         sayfa.append((b, sat)); y += h
     if sayfa:
         sayfalar.append(sayfa)
-    oo = dict(o, liste_baslik="VALİLİK KARARLARI")
+    oo = dict(o, liste_baslik="VALİLİK KARARLARI", kurumsal=False)
     yollar = []
     for si, sf in enumerate(sayfalar):
         img, d, M = _liste_zemin(oo, devam=si > 0)
