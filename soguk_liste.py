@@ -118,23 +118,60 @@ def sayfa(satirlar, ilk_no, toplam, tarih, no, n_sayfa, yol):
     return yol
 
 
+DURUM = "soguk_durum.json"
+EN_AZ_IL = 20          # liste bundan kısaysa paylaşılmaz (az il = ilgi çekmez)
+ARA_GUN = 2            # iki paylaşım arası en az gün: sürekli aynı içerik olmasın
+
+
+def aciklama(donan, tarih):
+    ilk3 = ", ".join(v["il"] for v in donan[:3])
+    return (f"🥶 Bu gece {len(donan)} ilde termometre sıfıra ve altına iniyor!\n\n"
+            f"En soğuk 3 il: {ilk3}. En düşük sıcaklık {donan[0]['min']}°C ({donan[0]['il']}).\n\n"
+            f"👉 Senin ilin kaçıncı sırada? Kaydırıp bak, yorumlara ilini yaz, sana özel tahmini hemen verelim.\n\n"
+            f"❄️ Musluklar, kombi ve arabalar için önlem al; sevdiklerine haber ver.\n"
+            f"📤 Sevdiklerinle paylaş, bildirimleri aç 👉 @bugun.hava.nasil\n\n"
+            f"Kaynak: Meteoroloji Genel Müdürlüğü il merkezi tahminleri\n"
+            f"#havadurumu #soğukhava #meteoroloji #don #kış")
+
+
 def uret(klasor, demo=False):
+    import json
     os.makedirs(klasor, exist_ok=True)
+    for f in os.listdir(klasor):
+        os.remove(os.path.join(klasor, f))
     simdi = datetime.datetime.now(TR)
+    if not demo:
+        if simdi.month not in (11, 12, 1, 2, 3):
+            print("Kış ayı değil, atlandı"); return []
+        try:
+            son = datetime.date.fromisoformat(json.load(open(DURUM)).get("son", "2000-01-01"))
+        except Exception:
+            son = datetime.date(2000, 1, 1)
+        if (simdi.date() - son).days < ARA_GUN:
+            print(f"Son paylaşım {son}, {ARA_GUN} gün dolmadı, atlandı"); return []
     gun = 2 if simdi.hour >= 14 else 1   # akşam: yarının en düşüğü = bu gece/şafak
-    tarih = simdi.date() + datetime.timedelta(days=gun - 1) - datetime.timedelta(days=1) if gun == 2 else simdi.date()
+    tarih = simdi.date()                 # "X gecesi": akşam paylaşımı için bugünün gecesi
     veri = veri_al(demo, gun)
+    if len(veri) < 70:
+        print(f"Yeterli veri yok ({len(veri)} il), atlandı"); return []
     donan = sorted([v for v in veri if v["min"] <= 0], key=lambda v: (v["min"], v["il"]))
     print(f"{len(veri)} il verisi, sıfır ve altı: {len(donan)} il")
-    if len(donan) < 5:
-        print("Donacak il sayısı az, kart üretilmedi")
-        return []
+    if len(donan) < EN_AZ_IL and not demo:
+        print("Donacak il sayısı az, kart üretilmedi"); return []
     ks = SATIR * SUTUN
-    sayfalar = [donan[i:i + ks] for i in range(0, len(donan), ks)]
+    sayfalar = [donan[i:i + ks] for i in range(0, len(donan), ks)][:3]
     yollar = []
     for i, sy in enumerate(sayfalar):
         yollar.append(sayfa([(v["il"], v["min"]) for v in sy], i * ks + 1, len(donan), tarih, i + 1, len(sayfalar),
                             os.path.join(klasor, f"soguk_{i + 1}.jpg")))
+    open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(aciklama(donan, tarih))
+    try:  # hikâye: ilk sayfa dikey
+        import ulke_bot as ub
+        ub.dikey(yollar[0], os.path.join(klasor, "hikaye.jpg"))
+    except Exception as e:
+        print("Hikâye görseli üretilemedi:", e)
+    if not demo:
+        json.dump({"son": simdi.date().isoformat(), "il": len(donan)}, open(DURUM, "w"))
     return yollar
 
 

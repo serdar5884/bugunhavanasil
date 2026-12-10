@@ -187,6 +187,13 @@ def yayinla(cid):
 def karusel(klasor):
     gorseller = sorted(g for g in glob.glob(os.path.join(klasor, "*.jpg"))
                        if "kapak" not in os.path.basename(g) and "_reels" not in os.path.basename(g))[:10]
+    if len(gorseller) == 1:  # tek sayfa: normal gönderi
+        caption = open(os.path.join(klasor, "caption.txt"), encoding="utf-8").read()
+        h = istek(f"{USER}/media", {"image_url": url(gorseller[0]), "caption": caption})["id"]
+        hazir_bekle(h, deneme=60)
+        mid = yayinla(h)
+        print("Gönderi paylaşıldı:", mid)
+        return mid
     if len(gorseller) < 2:
         sys.exit("Paylaşılacak görsel yok")
     cocuklar = []

@@ -74,3 +74,7 @@ jobs:
           if [ "$SAAT" -ge 17 ] && [ "$SAAT" -lt 20 ] && [ "$LSON" != "$BUGUN" ]; then
             gh workflow run liste.yml --ref main && echo "Liste Reels'i tetiklendi"
           else echo "Liste zamanı değil ($SAAT son=$LSON)"; fi
+          SSON=$(python -c "import json;print(json.load(open('soguk_durum.json')).get('son',''))" 2>/dev/null || echo "")
+          if [ "$SAAT" -ge 20 ] && [ "$SAAT" -lt 23 ] && [ "$SSON" != "$BUGUN" ]; then
+            gh workflow run soguk.yml --ref main && echo "Bu gece donacak iller tetiklendi"
+          else echo "Soğuk liste zamanı değil ($SAAT son=$SSON)"; fi
