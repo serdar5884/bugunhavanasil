@@ -465,6 +465,29 @@ def kart_bilgisi(gun, iller, simdi):
     return o
 
 
+ILK_SAYFA_IL = 5   # ilk sayfada gösterilecek en fazla il sayısı; kalanlar 'diğer iller' sayfasında, tamamı sonraki sayfada
+
+
+def il_onceligi(iller):
+    """İlk sayfaya girecek iller: Sivas (kendi sayfamız) önde, sonra nüfusa göre en kalabalık iller."""
+    def anahtar(x):
+        il = x.split(" (")[0]
+        return (0 if il == "Sivas" else 1, NUFUS.index(il) if il in NUFUS else 99)
+    return sorted(iller, key=anahtar)
+
+
+def il_pill(x):
+    il = x.split(" (")[0]
+    if "taşımalı" in x:
+        return il, "taşımalı"
+    if " (" not in x:
+        return il, ""
+    if "bazı" in x:
+        return il, "bazı ilçeler"
+    n = len(x.split(" (")[1].rstrip(")").split(", "))
+    return il, f"{n} ilçe"
+
+
 def kurumsal_okul(o, g, h, simdi):
     """İlk sayfa: kurumsal (valilik duyurusu tarzı) kart – 4:5 gönderi (g) ve 9:16 hikâye/Reels (h)."""
     import kurumsal_kart
@@ -488,6 +511,14 @@ def kurumsal_okul(o, g, h, simdi):
                               "yorumlara ilini yaz, hemen cevaplayalım!"],
              ipuclari=[("okul", "Karar valilikten."), ("ev", "Tadını evde çıkar."), ("arac", "Yolda dikkatli ol."),
                        ("bilgi", "Liste sonraki sayfada.")], tohum=gun.toordinal() % 97)
+    ilk = il_onceligi(o["iller"])[:ILK_SAYFA_IL]
+    if len(o["iller"]) > 1 or any(" (" in x for x in o["iller"]):
+        k["pillar"] = [il_pill(x) for x in ilk]
+        k["paragraflar"][0] = re.sub(r" \(\*?(bazılarında )?yalnızca belirli ilçelerde\*?\)", "", k["paragraflar"][0]).replace("**", "")
+        if len(o["iller"]) > ILK_SAYFA_IL:
+            k["paragraflar"][1] = "Diğer iller *sonraki sayfada,* tüm liste *en sonda.*"
+        else:
+            k["paragraflar"][1] = "İlçelerin tam listesi *sonraki sayfada.* Hava tahmini için yorumlara ilini yaz!"
     kurumsal_kart.kart(yol=g, **k)
     kurumsal_kart.kart(yol=h, h=1920, **k)
 
@@ -762,7 +793,15 @@ def main():
         g2 = g.replace(".jpg", "_iller.jpg")
         h2 = []
         ek_sure = {}  # sonraki sayfaların Reels/hikâyedeki süresi: okunacak kadar (kelime başına ~0.4 sn, 5-7 sn)
-        sayfalar = ub.il_listesi_karti(o, g2)
+        sayfalar = []
+        if len(yeni_liste) > ILK_SAYFA_IL:  # ilk sayfada 5 il; kalanlar ayrı sayfada, sonra tam liste
+            ilk5_ = set(il_onceligi(yeni_liste)[:ILK_SAYFA_IL])
+            kalan = [x for x in yeni_liste if x not in ilk5_]
+            o2 = dict(o, iller=kalan, liste=None, liste_baslik="DİĞER İLLER",
+                      alt_baslik=f"{tarih_yazi} · +{len(kalan)} il", liste_alt_baslik=None)
+            sayfalar += ub.il_listesi_karti(o2, g.replace(".jpg", "_diger.jpg"))
+            o = dict(o, liste_baslik="TÜM LİSTE")
+        sayfalar += ub.il_listesi_karti(o, g2)
         kelime = sum(len(x.replace("(", " ").replace(",", " ").split()) for x in yeni_liste)
         for p in sayfalar:
             hh = p.replace(".jpg", "_hikaye.jpg")

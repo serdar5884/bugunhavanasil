@@ -189,8 +189,38 @@ def ikon(d, tur, cx, cy, s=44):
 
 
 # ---------------------------------------------------------------- kart
+def pill_dizilim(d, pillar, boy, genis):
+    """İl çipleri (ör. 'Van · 7 ilçe'): satırlara sarılır. Döner: (satırlar, yazı boyutu, çip yüksekliği, toplam yükseklik)."""
+    fs = int(boy * .86) if boy > 50 else 25
+    f = font("ExtraBold", fs)
+    ph, bos = fs + (26 if boy > 50 else 18), 12
+    satirlar, sat, w = [], [], 0
+    for il, alt in pillar:
+        t = f"{il} · {alt}" if alt else il
+        tw = d.textlength(t, font=f) + 36
+        if sat and w + bos + tw > genis:
+            satirlar.append(sat); sat, w = [], 0
+        sat.append((t, tw)); w += tw + bos
+    if sat:
+        satirlar.append(sat)
+    return satirlar, fs, ph, len(satirlar) * (ph + bos) + 4
+
+
+def pill_ciz(d, pdz, x, y):
+    satirlar, fs, ph, _ = pdz
+    f = font("ExtraBold", fs)
+    for sat in satirlar:
+        cx = x
+        for t, tw in sat:
+            d.rounded_rectangle([cx, y, cx + tw, y + ph], radius=ph // 2, fill=(30, 100, 190), outline=(180, 215, 255), width=2)
+            d.text((cx + tw / 2, y + ph / 2 + 1), t, font=f, fill="white", anchor="mm")
+            cx += tw + 12
+        y += ph + 12
+    return y + 8
+
+
 def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
-         tarih=None, kaynak="", tohum=1, h=H, tema="kar"):
+         tarih=None, kaynak="", tohum=1, h=H, tema="kar", pillar=None):
     """baslik1: büyük satır (ör. METEOROLOJİK UYARI), baslik2: ikinci satır. paragraflar: '*vurgu*'lu metinler.
     ipuclari: [(ikon, metin), ...] en fazla 4. tarih: (gün sayısı, 'ARALIK', 'ÇARŞAMBA · YARIN') verilirse rozet."""
     img = zemin(W, h, tohum)
@@ -245,8 +275,12 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
         fn, fk = font("SemiBold", boy), font("ExtraBold", boy)
         bloklar = [zengin_sat(d, p, fn, fk, genis) for p in paragraflar]
         ic = sum(len(b) * (boy + 14) for b in bloklar) + (len(bloklar) - 1) * 22
-        tarih_h = (190 if uzun else 150) if tarih else 0
+        kompakt = bool(pillar) and not uzun  # 4:5 gönderide çipler varken tarih rozeti küçülür
+        tarih_h = (190 if uzun else 112 if kompakt else 150) if tarih else 0
         ph = 50 + tarih_h + 40 + ic + 40 + (60 if kapanis else 0) + 30
+        pdz = pill_dizilim(d, pillar, boy, genis) if pillar else None
+        if pdz:
+            ph += pdz[3]
         if y + ph <= alt_sinir:
             break
     if uzun:  # boşluk kalırsa panel ortada dursun
@@ -266,10 +300,12 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
         f_no, f_ay, f_alt = font("ExtraBold", 104), font("ExtraBold", 60), font("Bold", 36)
         if uzun:
             f_no, f_ay, f_alt = font("ExtraBold", 130), font("ExtraBold", 76), font("Bold", 44)
-        kw = max(130, d.textlength(no, font=f_no) + 46)
+        elif pillar:
+            f_no, f_ay, f_alt = font("ExtraBold", 74), font("ExtraBold", 44), font("Bold", 28)
+        kw = max(100 if (pillar and not uzun) else 130, d.textlength(no, font=f_no) + 46)
         sw = max(d.textlength(ay, font=f_ay), d.textlength(alt, font=f_alt))
         x0 = W / 2 - (kw + 26 + sw) / 2
-        rh = 160 if uzun else 130
+        rh = 160 if uzun else 92 if pillar else 130
         d.rounded_rectangle([x0, yy, x0 + kw, yy + rh], radius=22, fill=MAVI)
         d.text((x0 + kw / 2, yy + rh / 2 + 4), no, font=f_no, fill="white", anchor="mm")
         d.text((x0 + kw + 26, yy + 4), ay, font=f_ay, fill=LACI)
@@ -284,6 +320,8 @@ def kart(baslik1, baslik2, paragraflar, ipuclari, yol, kapanis="",
     for i, b in enumerate(bloklar):
         yy = zengin_yaz(d, px0 + 45, yy, b, fn, fk, boy + 14, genis)
         yy += 22
+        if i == 0 and pdz:  # ilk paragraftan sonra il çipleri
+            yy = pill_ciz(d, pdz, px0 + 45, yy)
     yy += 4
     if kapanis:
         susleme(yy + 4)
