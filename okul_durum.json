@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T19:32:06.590337+03:00",
+ "_son_tarama": "2026-12-10T20:02:04.097268+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1288,7 +1288,7 @@
     "siteler": [
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 27,
+    "kaynak_say": 31,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1305,7 +1305,7 @@
      "Hürriyet",
      "Posta"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1332,7 +1332,7 @@
      "Hürriyet",
      "Milliyet"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1444,9 +1444,10 @@
    "Eskişehir": "Google Haberler: Eskişehir'de eğitime 1 gün ara verildi"
   },
   "paylasilan": [
-   "Ankara"
+   "Ankara",
+   "Eskişehir"
   ],
-  "son": "2026-12-10T19:01:31.810700+03:00",
+  "son": "2026-12-10T20:02:04.097268+03:00",
   "kapsam": {
    "Ankara": {
     "tum": true,
@@ -1469,7 +1470,7 @@
      "TRT Haber",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 45,
+    "kaynak_say": 69,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1499,7 +1500,7 @@
      "TRT Haber",
      "Ensonhaber"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1520,6 +1521,6 @@
     }
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
