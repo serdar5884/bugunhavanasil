@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T09:01:48.348430+03:00",
+ "_son_tarama": "2026-12-10T19:01:31.810700+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1288,7 +1288,7 @@
     "siteler": [
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 20,
+    "kaynak_say": 23,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1305,7 +1305,7 @@
      "Hürriyet",
      "Posta"
     ],
-    "kaynak_say": 9,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1322,7 +1322,7 @@
     }
    },
    "Çankırı": {
-    "tum": true,
+    "tum": false,
     "ilceler": [
      "Bayramören"
     ],
@@ -1332,7 +1332,7 @@
      "Hürriyet",
      "Milliyet"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 7,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1424,7 +1424,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -1437,5 +1437,74 @@
    }
   },
   "sayi": 2
+ },
+ "2026-12-11": {
+  "iller": {
+   "Ankara": "Google Haberler: Ankara'da beklenen kar yağışı nedeniyle okullar tatil edildi",
+   "Eskişehir": "Google Haberler: Eskişehir'de eğitime 1 gün ara verildi"
+  },
+  "paylasilan": [
+   "Ankara"
+  ],
+  "son": "2026-12-10T19:01:31.810700+03:00",
+  "kapsam": {
+   "Ankara": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": true,
+    "ilce_sayi": 0,
+    "siteler": [
+     "NTV Haber",
+     "Ekonomim",
+     "Sabah",
+     "T24",
+     "BirGün Gazetesi",
+     "Dünya Gazetesi",
+     "KARAR",
+     "Yeni Akit Gazetesi",
+     "Haber Global",
+     "Milliyet",
+     "AA"
+    ],
+    "kaynak_say": 21,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.milligazete.com.tr/ankarada-okullar-tatil-edildi-1",
+     "https://www.aa.com.tr/tr/gundem/ankarada-olumsuz-hava-sartlari-nedeniyle-egitim-ogretime-yarin-ara-verildi/4154834"
+    ],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "il_geneli",
+     "ilceler": [],
+     "kaynak": "https://www.milligazete.com.tr/ankarada-okullar-tatil-edildi-1",
+     "not": "Ankara Valiliği, yoğun kar yağışı, buzlanma ve don nedeniyle 11 Aralık 2026 Cuma günü il genelindeki resmi ve özel tüm eğitim kurumlarında eğitime 1 gün ara verildiğini açıkladı. Milli Gazete, CNBC-e, Nefes (valilik metnini aktarıyor) ve diğer haber siteleri bunu doğruluyor. 'Karar yok' diyen haberler karardan önce yayımlanmış, eskidir.",
+     "zaman": "2026-12-10T19:01:31.810700+03:00"
+    }
+   },
+   "Eskişehir": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "TRT Haber",
+     "Ensonhaber"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
+   }
+  },
+  "sayi": 1
  }
 }

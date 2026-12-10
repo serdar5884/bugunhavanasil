@@ -1,1 +1,27 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261211_1_hikaye.jpg",
+  "ek": [
+   "yayin/okul/okul_20261211_1_iller_hikaye.jpg",
+   "yayin/okul/okul_20261211_1_karar_hikaye.jpg"
+  ],
+  "gonderi_gorsel": "yayin/okul/okul_20261211_1.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 11 ARALIK CUMA (YARIN): 1 İLDE OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (11 Aralık Cuma) 1 ilde eğitime ara verildi. \n\n📍 Ankara (il geneli)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Ankaraokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261211_1_iller_hikaye.jpg": 5,
+   "okul_20261211_1_karar_hikaye.jpg": 5.2
+  },
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "11 Aralık Cuma, okullar tatil! Ankara il genelinde tatil."
+ }
+]
