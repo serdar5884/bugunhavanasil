@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T19:01:31.810700+03:00",
+ "_son_tarama": "2026-12-10T19:32:06.590337+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1288,7 +1288,7 @@
     "siteler": [
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 27,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1305,7 +1305,7 @@
      "Hürriyet",
      "Posta"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 11,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1332,7 +1332,7 @@
      "Hürriyet",
      "Milliyet"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 8,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1464,11 +1464,16 @@
      "Yeni Akit Gazetesi",
      "Haber Global",
      "Milliyet",
-     "AA"
+     "AA",
+     "İhlas Haber Ajansı",
+     "TRT Haber",
+     "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 45,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [
      "https://www.milligazete.com.tr/ankarada-okullar-tatil-edildi-1",
      "https://www.aa.com.tr/tr/gundem/ankarada-olumsuz-hava-sartlari-nedeniyle-egitim-ogretime-yarin-ara-verildi/4154834"
@@ -1488,21 +1493,31 @@
    "Eskişehir": {
     "tum": true,
     "ilceler": [],
-    "tum_acik": false,
+    "tum_acik": true,
     "ilce_sayi": 0,
     "siteler": [
      "TRT Haber",
      "Ensonhaber"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.karar.com/sehir-haberleri/eskisehirde-kar-yagisi-nedeniyle-egitime-bir-gun-ara-verildi-2089397"
+    ],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "il_geneli",
+     "ilceler": [],
+     "kaynak": "https://www.karar.com/sehir-haberleri/eskisehirde-kar-yagisi-nedeniyle-egitime-bir-gun-ara-verildi-2089397",
+     "not": "Eskişehir Valisi Erdinç Yılmaz'ın açıklamasına göre 11 Aralık 2026 Cuma günü il merkezinde ve tüm ilçelerde eğitim-öğretime 1 gün ara verildi. Haberturk, Karar ve ensonhaber de aynı açıklamayı aktarıyor.",
+     "zaman": "2026-12-10T19:32:06.590337+03:00"
+    }
    }
   },
   "sayi": 1
