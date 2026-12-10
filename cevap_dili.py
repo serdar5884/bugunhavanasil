@@ -169,7 +169,7 @@ def okul_yok(yer, tyazi):
     return sec("o_yok", [
         f"😔 {yer} için {tyazi} tatil kararı henüz çıkmadı. Valilik açıklarsa ilk biz paylaşırız, takipte kal 🙏",
         f"Şimdilik {yer} için {tyazi} tatil haberi yok 🤞 Karar çıkarsa hemen sayfamızda olur, bildirimleri açık tut 🔔",
-        f"🕐 {yer} için {tyazi} tatil kararı henüz açıklanmadı. Karar genelde akşama doğru gelir, geldiği an paylaşacağız!",
+        f"🕐 {yer} için {tyazi} tatil kararı henüz açıklanmadı. Valilik duyurduğu an burada paylaşacağız, takipte kal!",
         f"{yer} için henüz resmi bir {tyazi} tatil kararı yok. Çıkarsa anında yazarız, takipte kal 🙂",
         f"😕 Maalesef henüz {yer} tatil duyurusu görmedik ({tyazi}). Valilik açıklayınca burada olacak 🔔",
         f"Valilikten {yer} için ({tyazi}) bir tatil kararı gelmedi, gelirse haber veririz 🤞"])
@@ -218,7 +218,7 @@ def okul_notu_yok():
     return sec("o_not", [
         "😔 Henüz tatil kararı çıkmadı. Kararı valilik verir; genelde bir akşam önce açıklanır. Gelirse ilk biz paylaşırız, takipte kal 🙏",
         "🤞 Şimdilik bir tatil kararı yok. Valilik açıklayınca sayfamızda olur, bildirimleri açık tut 🔔",
-        "Tatil kararı henüz açıklanmadı. Kar yağışında karar çoğunlukla akşama doğru gelir, çıkarsa hemen paylaşırız 🙂",
+        "Tatil kararı henüz açıklanmadı. Valilik duyurur duyurmaz hemen paylaşırız 🙂",
         "Resmi bir tatil duyurusu görmedik. Valilik açıklayınca ilk biz haber veririz 🔔",
         "Karar valilikte; açıklanana kadar tahmin yürütmeyelim. Çıkarsa hemen paylaşacağız 🤞"])
 
