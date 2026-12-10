@@ -1,1 +1,27 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261210_5_hikaye.jpg",
+  "ek": [
+   "yayin/okul/okul_20261210_5_iller_hikaye.jpg",
+   "yayin/okul/okul_20261210_5_karar_hikaye.jpg"
+  ],
+  "gonderi_gorsel": "yayin/okul/okul_20261210_5.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 10 ARALIK PERŞEMBE (BUGÜN): 1 İLDE TAŞIMALI EĞİTİME ARA!\n\nValilik açıklamalarına göre bugün (10 Aralık Perşembe) 1 ilde yalnızca taşımalı eğitime ara verildi; okullar açık. \n\n📍 Çankırı (yalnızca taşımalı eğitim)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Çankırıokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261210_5_iller_hikaye.jpg": 5,
+   "okul_20261210_5_karar_hikaye.jpg": 5.2
+  },
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "10 Aralık Perşembe, okullar tatil! Çankırı okullar açık, yalnızca taşımalı eğitime ara verildi."
+ }
+]

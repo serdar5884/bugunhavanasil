@@ -1173,7 +1173,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-10T07:31:31.741746+03:00",
+ "_son_tarama": "2026-12-10T08:01:38.396311+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -1181,15 +1181,22 @@
    "Bolu": "Elle doğrulandı",
    "Karabük": "Elle doğrulandı",
    "Samsun": "Google Haberler: Samsun'da kar ve buzlanma nedeniyle 7 ilçede bazı okullarda eğitime ara verildi",
-   "Ordu": "Google Haberler: Ordu'nun iki ilçesinde eğitime kar tatili"
+   "Ordu": "Google Haberler: Ordu'nun iki ilçesinde eğitime kar tatili",
+   "İstanbul": "Google Haberler: İstanbul için lodos ve sağanak uyarısı! Meteoroloji ve AKOM tarih verdi: Yeni yağışlı sist",
+   "Çankırı": "Google Haberler: Çankırı'nın Bayramören ilçesinde olumsuz hava koşulları nedeniyle taşımalı eğitime ara ver",
+   "Afyonkarahisar": "Google Haberler: Afyonkarahisar'ın İhsaniye ilçesinde eğitime bir gün ara verildi",
+   "Erzincan": "Google Haberler: Erzincan'ın Üzümlü ilçesinde taşımalı eğitime 1 gün ara verildi",
+   "Düzce": "Google Haberler: Düzce'nin Yığılca ilçesinde taşımalı eğitime bugün ara verildi",
+   "Zonguldak": "Google Haberler: Zonguldak'ta taşımalı eğitime bir gün ara verildi"
   },
   "paylasilan": [
    "Bolu (Gerede, Göynük, Dörtdivan, Kıbrıscık, Mengen, Mudurnu, Seben, Yeniçağa)",
+   "Çankırı (yalnızca taşımalı eğitim)",
    "Karabük (Safranbolu, Eflani, Ovacık)",
    "Kastamonu (Pınarbaşı, Küre, Şenpazar, Ağlı)",
    "Van (Saray, Çatak, Özalp, Muradiye, Bahçesaray, Gevaş, Gürpınar)"
   ],
-  "son": "2026-12-10T00:04:47.950655+03:00",
+  "son": "2026-12-10T08:01:38.396311+03:00",
   "kapsam": {
    "Kastamonu": {
     "tum": false,
@@ -1263,7 +1270,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -1281,15 +1288,145 @@
     "siteler": [
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": true
+   },
+   "İstanbul": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Hürriyet"
+    ],
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Çankırı": {
+    "tum": true,
+    "ilceler": [
+     "Bayramören"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Hürriyet",
+     "Milliyet"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [
+     "https://www.cnnturk.com/yerel-haberler/cankiri/cankirinin-bayramoren-ilcesinde-olumsuz-hava-kosullari-nedeniyle-tasimali-egitime-ara-verildi-3504746"
+    ],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "tasimali",
+     "ilceler": [
+      "Bayramören",
+      "Yapraklı"
+     ],
+     "kaynak": "https://www.cnnturk.com/yerel-haberler/cankiri/cankirinin-bayramoren-ilcesinde-olumsuz-hava-kosullari-nedeniyle-tasimali-egitime-ara-verildi-3504746",
+     "not": "Bayramören Kaymakamlığı (AA haberi) ve Yapraklı Kaymakamlığı, 10 Aralık 2026 Perşembe günü için yalnızca taşımalı eğitime ara verdi. Çankırı genelinde ya da diğer ilçelerde okul tatili duyurusu bulamadım. Okullar il genelinde tatil değil.",
+     "zaman": "2026-12-10T08:01:38.396311+03:00"
+    }
+   },
+   "Afyonkarahisar": {
+    "tum": false,
+    "ilceler": [
+     "İhsaniye"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Erzincan": {
+    "tum": false,
+    "ilceler": [
+     "Üzümlü"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
+   },
+   "Düzce": {
+    "tum": false,
+    "ilceler": [
+     "Yığılca"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
+   },
+   "Zonguldak": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
