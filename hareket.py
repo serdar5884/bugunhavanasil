@@ -83,7 +83,7 @@ def hareketlendir(jpg, tur=None, mp4=None, sure=6, fps=20, soluk=None):
                 sd.ellipse([cx + k - r, cy - r * .4, cx + k + r, cy + r * .4], fill=(235, 238, 242, 55))
         sis = sis.filter(ImageFilter.GaussianBlur(40))
     tmp = tempfile.mkdtemp()
-    n = sure * fps
+    n = int(round(sure * fps))  # sure ondalıklı olabilir (ör. 5.4 sn)
     try:
         for i in range(n):
             faz = i / n
