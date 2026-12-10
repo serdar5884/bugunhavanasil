@@ -17,7 +17,8 @@ for il in sys.argv[1:]:
         try:
             d = json.loads(v._get(url)).get("business_discovery", {})
         except Exception as e:
-            print(f"  IG @{u}: HATA {type(e).__name__} {getattr(e, 'code', '')}")
+            govde = e.read().decode()[:300] if hasattr(e, "read") else ""
+            print(f"  IG @{u}: HATA {type(e).__name__} {getattr(e, 'code', '')} {govde}")
             continue
         print(f"  IG @{u}: bulundu, {d.get('media_count')} gönderi")
         for m in d.get("media", {}).get("data", []):
