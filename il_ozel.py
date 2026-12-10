@@ -123,6 +123,20 @@ def veri_cek(il):
         return merkez, dict(ex.map(al, ilceler))
 
 
+# MGM hadise kodu -> etiketteki olay adı (#Sivaskar, #Sivasyağmur)
+OLAY_ETIKET = {"HKY": "kar", "K": "kar", "YKY": "kar", "KKY": "kar", "HY": "yağmur", "Y": "yağmur", "KY": "yağmur",
+               "HSY": "yağmur", "SY": "yağmur", "KSY": "yağmur", "MSY": "yağmur", "HHY": "yağmur", "GSY": "fırtına",
+               "KGY": "fırtına", "DY": "dolu", "SIS": "sis", "PUS": "sis"}
+
+
+def il_etiketleri(il, hadise):
+    """İle özel paylaşım etiketleri: il adı + olay (#Sivaskar), il hava durumu; en fazla 5 etiket."""
+    ad = il.replace(" ", "")
+    olay = OLAY_ETIKET.get(hadise or "")
+    et = ([f"#{ad}{olay}"] if olay else []) + [f"#{ad}havadurumu", "#havadurumu", f"#{ad}", "#bugunhavanasil"]
+    return " ".join(et[:5])
+
+
 def demo_veri():
     rnd = random.Random(5)
     bugun = datetime.datetime.now(TR).date()
@@ -455,7 +469,7 @@ def main():
                f"💬 Yorumlara \"{a.il} 5 günlük\" yaz, tahmini hemen gönderelim!\n"
                f"📤 Hemşehrilerine gönder, hazırlıklı olsunlar!\n\n"
                f"Kaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
-               f"#{etiket} #{etiket}havadurumu #{etiket}haber #havadurumu #bugunhavanasil #mgm")
+               + il_etiketleri(a.il, merkez.get(tarih.isoformat(), {}).get("hadise")))
         if a.video:
             try:
                 if kod:  # kodla çizilen tema, tam ekran

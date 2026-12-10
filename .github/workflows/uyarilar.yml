@@ -32,10 +32,10 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          python -u uyari_bot.py --min-seviye orange --cikti yayin/uyari
-          python -u haber_bot.py --cikti yayin/uyari
+          python -u uyari_bot.py --min-seviye orange --cikti yayin/uyari || echo "::warning::Uyarı kontrolü hata verdi"
+          python -u haber_bot.py --cikti yayin/uyari || echo "::warning::Haber kontrolü hata verdi"
           python -u ozel_bot.py --cikti yayin/ozel || echo "Özel kart üretilemedi"
-          python -u okul_tatil.py --cikti yayin/okul || echo "Okul tatili kontrol edilemedi"
+          python -u okul_tatil.py --cikti yayin/okul || echo "::warning::Okul tatili kontrol edilemedi"
       - name: Sonuçları kaydet
         run: |
           git config user.name "hava-bot"

@@ -784,6 +784,7 @@ def main():
         if gun < simdi.date() or (gun == simdi.date() and simdi.hour >= 10):
             print(f"{gun_s}: tatil günü sabahı geçti, paylaşılmaz")
             continue
+        tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"  # 'diğer iller' sayfası da kullanıyor
         o = kart_bilgisi(gun, yeni_liste, simdi)
         o["kurumsal"] = True  # liste sayfaları da ilk sayfayla aynı kurumsal tasarımda
         if d.pop("duzeltme", None):  # önceki paylaşımdaki hata düzeltildi
@@ -809,7 +810,6 @@ def main():
             ub.dikey(p, hh)
             h2.append(hh)
             ek_sure[os.path.basename(hh)] = round(min(7, max(5, 3 + 0.4 * kelime / len(sayfalar))), 1)
-        tarih_yazi = f"{gun.day} {AYLAR[gun.month].capitalize()} {GUNLER[gun.weekday()]}"
         for il in kesinler:  # valiliğin kendi açıklamasının tam metni
             ks = kapsam.setdefault(il, {"tum": True})
             if not ks.get("tam_metin") and not a.demo:

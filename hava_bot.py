@@ -636,6 +636,19 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as ex:
         for bolge, iller in BOLGELER.items():
             tum[bolge] = list(ex.map(guvenli, iller))
+    # Verisi gelmeyen iller: biraz bekleyip tek tek yeniden denenir; yine eksikse kartlar "-" ile paylaşılmaz
+    for tur in range(2):
+        eksik = [(b, i) for b, vs in tum.items() for i, v in enumerate(vs) if v["max"] is None]
+        if not eksik:
+            break
+        print(f"{len(eksik)} ilin MGM verisi eksik, yeniden deneniyor ({tur + 1}/2)", flush=True)
+        time.sleep(10 * (tur + 1))
+        for b, i in eksik:
+            tum[b][i] = guvenli(tum[b][i]["il"])
+    eksik = [v["il"] for vs in tum.values() for v in vs if v["max"] is None]
+    if eksik:
+        print("HATA – MGM verisi alınamayan iller, paylaşım yapılmıyor:\n  " + "\n  ".join(hatalar[-len(eksik):] or eksik))
+        sys.exit(1)
     for bolge in BOLGELER:
         print(bolge, baskin_sahne(tum[bolge]), "->", bolge_gorseli(bolge, tum[bolge], tarih, a.cikti, gun_no), flush=True)
     # Türkiye geneli yorum kartı: gönderide ilk kart (00_Genel), Reels'te açılıştan sonra (genel_reels)
@@ -668,9 +681,7 @@ def main():
         json.dump(tum, f, ensure_ascii=False, indent=1)
     json.dump({"gun": gun_no, "tarih": tarih.isoformat()}, open(os.path.join(a.cikti, "ozet.json"), "w"))
     if hatalar:
-        print("UYARI – veri alınamayan iller:\n  " + "\n  ".join(hatalar))
-        if len(hatalar) > 10:
-            sys.exit(1)
+        print("Not – ilk denemede veri gelmeyen, yeniden denemede alınan iller:\n  " + "\n  ".join(hatalar))
 
 
 if __name__ == "__main__":

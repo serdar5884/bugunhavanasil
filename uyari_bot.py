@@ -315,7 +315,8 @@ def main():
         durum = json.load(open(DURUM_DOSYA, encoding="utf-8"))
     gorulen = set(durum["gorulen"])
 
-    uyarilar, yollar = demo_veri() if a.demo else (mgm_uyarilar(), kgm_kapali_yollar())
+    # kapalı yollar paylaşılmadığı için KGM'ye istek atılmıyor (kgm_kapali_yollar() keşif için duruyor)
+    uyarilar, yollar = demo_veri() if a.demo else (mgm_uyarilar(), [])
     esik = SEVIYE[a.min_seviye][2]
     yeni_u = [u for u in uyarilar if u["id"] not in gorulen and SEVIYE[u["seviye"]][2] >= esik]
     yeni_u.sort(key=lambda u: -SEVIYE[u["seviye"]][2])

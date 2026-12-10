@@ -272,7 +272,7 @@ def main():
                                 f"Hayatını kaybedenlerin yakınlarına başsağlığı diliyoruz. Bölgedeyseniz lütfen "
                                 f"resmi kurumların uyarılarını takip edin.\n\nHaber kaynağı: {x['kaynak']}\n\n"
                                 f"📤 Bölgede yakını olanlarla paylaş.\n🔔 Gelişmelerden haberdar olmak için takip edip bildirimleri açın: @bugun.hava.nasil\n\n"
-                                f"#sondakika #{'sel' if x['olay'] == 'SEL' else 'çığ'} #{x['il'].lower()} #havadurumu")
+                                f"#sondakika #{olay} #{x['il'].replace(' ', '')}{olay} #havadurumu")
         paylasim.append(kayit)
         print("Yeni hava haberi:", anahtar, "|", x["kaynak"], "|", x["baslik"])
     json.dump(paylasim, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
