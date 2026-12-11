@@ -243,6 +243,29 @@ def reels(klasor, yayinlama=True):
     return mid
 
 
+def video_paylas(klasor):
+    """Hazır dikey videoyu (klasor/reels.mp4 + caption.txt) müzikle hikâye ve Reels olarak paylaşır (ör. pazartesi_bot)."""
+    mp4 = os.path.join(klasor, "reels.mp4")
+    if not os.path.exists(mp4):
+        return print("Video yok, paylaşılmadı")
+    caption = open(os.path.join(klasor, "caption.txt"), encoding="utf-8").read()
+    yeni = muzik_degistir(mp4, 0)
+    if yeni:
+        mp4 = yeni[0]
+        caption += f"\n\n🎵 Müzik: {yeni[1]} (Pixabay)"
+    caption = etiket_sinirla(caption)[:2190]
+    try:
+        h = istek(f"{USER}/media", {"video_url": url(mp4), "media_type": "STORIES"})["id"]
+        hazir_bekle(h, deneme=60)
+        print("Hikâye:", yayinla(h))
+    except Exception as e:
+        print("Hikâye paylaşılamadı:", e)
+    g = istek(f"{USER}/media", {"media_type": "REELS", "video_url": url(mp4), "caption": caption,
+                                "share_to_feed": "true", "thumb_offset": "2500"})["id"]  # kapak: soru ekranı
+    hazir_bekle(g, deneme=60)
+    print("Reels:", yayinla(g))
+
+
 def genel(klasor):
     """Türkiye geneli yorum kartını (genel_reels.jpg, 9:16) ayrıca müzikli Reels olarak paylaşır."""
     from hareket import hareketlendir
@@ -563,5 +586,7 @@ if __name__ == "__main__":
         print("Hikâye:", yayinla(h))
     elif komut == "ozel":
         ozel(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
+    elif komut == "video":
+        video_paylas(sys.argv[2])
     elif komut == "uyari":
         uyari(sys.argv[2])

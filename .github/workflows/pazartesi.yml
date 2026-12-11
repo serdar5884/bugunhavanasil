@@ -1,0 +1,53 @@
+name: Pazartesi okul tatili olur mu? (MGM kar tahmini Reels)
+
+on:
+  schedule:
+    # 12 Aralık 2026 Cumartesi 15:00 (TR); 16:30'daki çalışma yedek (ilk çalışma paylaştıysa bir şey yapmaz)
+    - cron: "0 12 12 12 *"
+    - cron: "30 13 12 12 *"
+  workflow_dispatch:
+    inputs:
+      sadece:
+        description: "Yalnızca bu tarihte (YYYY-AA-GG) paylaş; boş bırakılırsa bugün"
+        required: false
+
+permissions:
+  contents: write
+
+env:
+  IG_TOKEN: ${{ secrets.IG_TOKEN }}
+  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+
+concurrency:
+  group: pazartesi
+  cancel-in-progress: false
+
+jobs:
+  pazartesi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Font ve kütüphaneler
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -r requirements.txt
+      - name: Video üret ve paylaş
+        if: ${{ env.IG_TOKEN != '' }}
+        run: |
+          BUGUN=$(TZ=Europe/Istanbul date +%F)
+          SADECE="${{ github.event.inputs.sadece }}"
+          [ -z "$SADECE" ] && SADECE=$([ "${{ github.event_name }}" = "schedule" ] && echo 2026-12-12 || echo "$BUGUN")
+          if [ "$(cat pazartesi_durum.txt 2>/dev/null)" = "$BUGUN" ]; then echo "Bugün zaten paylaşıldı"; exit 0; fi
+          python -u pazartesi_bot.py --cikti yayin/pazartesi --sadece "$SADECE"
+          if [ -f yayin/pazartesi/reels.mp4 ]; then
+            python -u instagram_paylas.py video yayin/pazartesi
+            echo "$BUGUN" > pazartesi_durum.txt
+            git config user.name "hava-bot"
+            git config user.email "hava-bot@users.noreply.github.com"
+            git add pazartesi_durum.txt yayin/pazartesi/caption.txt
+            git commit -qm "Pazartesi okul tatili paylaşımı $BUGUN"
+            for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
+          fi
