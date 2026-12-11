@@ -499,7 +499,7 @@ def kurumsal_okul(o, g, h, simdi):
     p1 = p1.replace("**", "")
     liste = o.get("liste_alt_baslik", "")
     if " · " in liste and not re.search(r"\d+ ilde", o.get("alt_baslik", "")):
-        baslik2 = f"{liste.split(' · ')[-1].upper()} BAZI İLÇELERİNDE"
+        baslik2 = "BAZI İLÇELERDE EĞİTİME ARA"  # ilk kartta il/ilçe adı yok (kullanıcı isteği, 12 Ara 2026)
     else:
         n = len([x for x in o["iller"] if "taşımalı" not in x])
         baslik2 = f"{n} İLDE EĞİTİME ARA" if n else "OKULLAR AÇIK"
@@ -511,14 +511,9 @@ def kurumsal_okul(o, g, h, simdi):
                               "yorumlara ilini yaz, hemen cevaplayalım!"],
              ipuclari=[("okul", "Karar valilikten."), ("ev", "Tadını evde çıkar."), ("arac", "Yolda dikkatli ol."),
                        ("bilgi", "Liste sonraki sayfada.")], tohum=gun.toordinal() % 97)
-    ilk = il_onceligi(o["iller"])[:ILK_SAYFA_IL]
-    if len(o["iller"]) > 1 or any(" (" in x for x in o["iller"]):
-        k["pillar"] = [il_pill(x) for x in ilk]
-        k["paragraflar"][0] = re.sub(r" \(\*?(bazılarında )?yalnızca belirli ilçelerde\*?\)", "", k["paragraflar"][0]).replace("**", "")
-        if len(o["iller"]) > ILK_SAYFA_IL:
-            k["paragraflar"][1] = "Diğer iller *sonraki sayfada,* tüm liste *en sonda.*"
-        else:
-            k["paragraflar"][1] = "İlçelerin tam listesi *sonraki sayfada.* Hava tahmini için yorumlara ilini yaz!"
+    # ilk kartta il ve ilçe adı yazılmaz, yalnızca kaç ilde tatil olduğu (kullanıcı isteği, 12 Ara 2026);
+    # adlar sonraki sayfalarda tek tek belirir (okul_anim)
+    k["paragraflar"][1] = "Tatil olan il ve ilçeler *sonraki sayfada.* Hava tahmini için yorumlara ilini yaz!"
     kurumsal_kart.kart(yol=g, **k)
     kurumsal_kart.kart(yol=h, h=1920, **k)
 
@@ -823,17 +818,10 @@ def main():
             if kapsam[il].get("tam_metin"):
                 from valilik_metin import sitecopu
                 kapsam[il]["tam_metin"]["metin"] = sitecopu(kapsam[il]["tam_metin"]["metin"])
-        # kısa valilik kararı kartları (il başına tek satır); haber sitesinden alınan uzun metinler kartlara ve açıklamaya konmaz
-        kararlar = [(f"{il} Valiliği", karar_metni(il, kapsam.get(il, {"tum": True}), tarih_yazi)) for il in sirala(kesinler) if il in yeni]
-        ksay = ub.karar_karti(o, g.replace(".jpg", "_karar.jpg"), kararlar)
-        for p in ksay:
-            hh = p.replace(".jpg", "_hikaye.jpg")
-            ub.dikey(p, hh)
-            h2.append(hh)
-            ek_sure[os.path.basename(hh)] = round(min(7, max(5, 3 + 2.2 * len(kararlar) / len(ksay))), 1)
+        # valilik karar kartları artık eklenmiyor (kullanıcı isteği, 12 Ara 2026)
         o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
-                         "hareket": "kar", "acil": True, "ek_sure": ek_sure, "soluk": [(0.04, 0.3, 0.96, 0.95)],
+                         "hareket": "kar", "acil": True, "ek_sure": ek_sure, "ilk_sure": 3, "soluk": [(0.04, 0.3, 0.96, 0.95)],
                          "anons": anons_metni(yeni_liste, tarih_yazi),
                          # 2., 3. ... sayfalar: iller tek tek beliren hareketli liste (ilk sayfa kurumsal kart kalır)
                          "okul_anim": {"iller": yeni_liste, "gun": gun_s, "simdi": simdi.isoformat()}, "liste_ek": liste_ek})
