@@ -674,7 +674,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-11T09:01:34.961147+03:00",
+ "_son_tarama": "2026-12-11T19:02:07.907968+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -946,7 +946,8 @@
    "Kütahya": "Google Haberler: Kütahya'da eğitime 1 gün ara verildi",
    "Sinop": "Google Haberler: Sinop'ta kar nedeniyle taşımalı eğitime 1 ilçede tamamen, 4 ilçede kısmen ara verildi",
    "Van": "Google Haberler: Van’ın 5 ilçesinde okullara kar tatili İhlas Haber Ajansı",
-   "Kastamonu": "Google Haberler: Kastamonu’da 3 ilçede taşımalı eğitime ara verildi İhlas Haber Ajansı"
+   "Kastamonu": "Google Haberler: Kastamonu’da 3 ilçede taşımalı eğitime ara verildi İhlas Haber Ajansı",
+   "Bolu": "Google Haberler: Bolu Haberleri - Bolu'nun Seben ilçesinde eğitime 1 gün ara verildi - Yerel Haberler"
   },
   "paylasilan": [
    "Ankara",
@@ -979,9 +980,10 @@
      "Takvim",
      "Mynet",
      "Ensonhaber",
-     "A Haber"
+     "A Haber",
+     "Posta"
     ],
-    "kaynak_say": 491,
+    "kaynak_say": 496,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1",
@@ -1130,20 +1132,45 @@
    },
    "Kastamonu": {
     "tum": false,
-    "ilceler": [],
+    "ilceler": [
+     "Tosya"
+    ],
     "tum_acik": false,
     "ilce_sayi": 3,
     "siteler": [
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 8,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
     ],
     "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true,
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Bolu": {
+    "tum": false,
+    "ilceler": [
+     "Seben"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Hürriyet",
+     "Habertürk"
+    ],
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
     "kesin": true
    }
   },
