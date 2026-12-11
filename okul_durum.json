@@ -674,7 +674,7 @@
   },
   "sayi": 3
  },
- "_son_tarama": "2026-12-11T08:31:40.770501+03:00",
+ "_son_tarama": "2026-12-11T09:01:34.961147+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -945,7 +945,8 @@
    "Eskişehir": "Google Haberler: Eskişehir'de eğitime 1 gün ara verildi",
    "Kütahya": "Google Haberler: Kütahya'da eğitime 1 gün ara verildi",
    "Sinop": "Google Haberler: Sinop'ta kar nedeniyle taşımalı eğitime 1 ilçede tamamen, 4 ilçede kısmen ara verildi",
-   "Van": "Google Haberler: Van’ın 5 ilçesinde okullara kar tatili İhlas Haber Ajansı"
+   "Van": "Google Haberler: Van’ın 5 ilçesinde okullara kar tatili İhlas Haber Ajansı",
+   "Kastamonu": "Google Haberler: Kastamonu’da 3 ilçede taşımalı eğitime ara verildi İhlas Haber Ajansı"
   },
   "paylasilan": [
    "Ankara",
@@ -977,9 +978,10 @@
      "Hürriyet",
      "Takvim",
      "Mynet",
-     "Ensonhaber"
+     "Ensonhaber",
+     "A Haber"
     ],
-    "kaynak_say": 465,
+    "kaynak_say": 491,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1",
@@ -989,7 +991,7 @@
      "https://www.milligazete.com.tr/ankarada-okullar-tatil-edildi-1",
      "https://www.aa.com.tr/tr/gundem/ankarada-olumsuz-hava-sartlari-nedeniyle-egitim-ogretime-yarin-ara-verildi/4154834"
     ],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
     "teyit": {
@@ -1015,7 +1017,7 @@
      "Habertürk",
      "Mynet"
     ],
-    "kaynak_say": 107,
+    "kaynak_say": 114,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1049,7 +1051,7 @@
      "Milliyet",
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 76,
+    "kaynak_say": 84,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -1084,7 +1086,7 @@
      "Mynet",
      "Milliyet"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 29,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -1118,12 +1120,30 @@
     "siteler": [
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
+    "kesin": true
+   },
+   "Kastamonu": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 3,
+    "siteler": [
+     "İhlas Haber Ajansı"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
     "kesin": true
    }
   },
