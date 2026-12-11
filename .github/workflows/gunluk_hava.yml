@@ -1,4 +1,4 @@
-name: Bölge hava durumu (sabah bugün, akşam yarın, cuma hafta sonu)
+name: Bölge hava durumu (sabah bugün, akşam yarın haritalı video, cuma hafta sonu)
 
 on:
   # Zamanlama cron-job.org'dan yapılıyor (06:43 gun=1, 20:13 gun=2, uyarılar her 30 dk)
@@ -46,11 +46,13 @@ jobs:
             python -u hikaye_dosyalari.py || echo "Hikâye dosyaları hazırlanamadı"
           fi
           if [ "$GUN" != "hs" ]; then python -u ulke_bot.py --cikti yayin/ulke || echo "Yurt geneli kontrol hatası"; fi
+          # Akşam: bölge kartları yerine haritalı bölge videosu (yarın + ertesi gün; olmazsa kartlar paylaşılır)
+          if [ "$GUN" = "2" ]; then python -u bolge_bot.py --cikti yayin/bolge || echo "Bölge videosu üretilemedi"; fi
       - name: Görselleri depoya kaydet
         run: |
           git config user.name "hava-bot"
           git config user.email "hava-bot@users.noreply.github.com"
-          git add yayin/il_ozel 2>/dev/null; git add $KLASOR yayin/ulke ulke_durum.json 2>/dev/null; git add $KLASOR; [ -f konu.json ] && git add konu.json
+          git add yayin/il_ozel 2>/dev/null; git add $KLASOR yayin/ulke ulke_durum.json 2>/dev/null; git add $KLASOR; [ -f yayin/bolge/caption.txt ] && git add yayin/bolge/caption.txt; [ -f konu.json ] && git add konu.json
           git commit -m "Hava görselleri ($KLASOR) $(date +%F)" || echo "değişiklik yok"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Instagram'a paylaş
@@ -59,7 +61,10 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: |
-          if [ "${{ inputs.karusel }}" != "hayır" ]; then python -u instagram_paylas.py karusel $KLASOR || echo "Kaydırmalı gönderi paylaşılamadı"; fi
+          if [ "${{ inputs.karusel }}" != "hayır" ]; then
+            if [ "$GUN" = "2" ] && [ -f yayin/bolge/reels.mp4 ] && python -u instagram_paylas.py video yayin/bolge; then echo "Bölge videosu paylaşıldı"
+            else python -u instagram_paylas.py karusel $KLASOR || echo "Kaydırmalı gönderi paylaşılamadı"; fi
+          fi
           if [ "${{ inputs.karusel }}" != "hayır" ] && [ -f $KLASOR/genel_reels.jpg ]; then python -u instagram_paylas.py genel $KLASOR || echo "Genel yorum Reels paylaşılamadı"; fi
           if [ "$GUN" = "1" ] && [ -f $KLASOR/reels.mp4 ]; then python -u instagram_paylas.py reels $KLASOR || echo "Reels paylaşılamadı"; fi
           if [ "$GUN" = "1" ]; then for IL in $(python -c "import json;print(' '.join(json.load(open('ortaklar.json'))))"); do [ -f yayin/il_ozel/$IL/son.txt ] && python -u instagram_paylas.py ozel "$(cat yayin/il_ozel/$IL/son.txt)" $IL || echo "$IL paylaşılamadı"; done; fi

@@ -1,0 +1,49 @@
+name: Bölge bölge kar/yağmur haritası (MGM 2 günlük tahmin Reels)
+
+# Otomatik zamanlama henüz yok: paylaşım gün ve saati kullanıcı seçince "schedule" eklenecek.
+on:
+  workflow_dispatch:
+    inputs:
+      gun:
+        description: "İlk gün (YYYY-AA-GG); boş bırakılırsa 12:00'den önce bugün, sonra yarın"
+        required: false
+
+permissions:
+  contents: write
+
+env:
+  IG_TOKEN: ${{ secrets.IG_TOKEN }}
+  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+
+concurrency:
+  group: bolge
+  cancel-in-progress: false
+
+jobs:
+  bolge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Font ve kütüphaneler
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -r requirements.txt
+      - name: Video üret ve paylaş
+        if: ${{ env.IG_TOKEN != '' }}
+        run: |
+          BUGUN=$(TZ=Europe/Istanbul date +%F)
+          if [ "$(cat bolge_durum.txt 2>/dev/null)" = "$BUGUN" ]; then echo "Bugün zaten paylaşıldı"; exit 0; fi
+          GUN="${{ github.event.inputs.gun }}"
+          python -u bolge_bot.py --cikti yayin/bolge ${GUN:+--gun "$GUN"}
+          if [ -f yayin/bolge/reels.mp4 ]; then
+            python -u instagram_paylas.py video yayin/bolge
+            echo "$BUGUN" > bolge_durum.txt
+            git config user.name "hava-bot"
+            git config user.email "hava-bot@users.noreply.github.com"
+            git add bolge_durum.txt yayin/bolge/caption.txt
+            git commit -qm "Bölge haritası paylaşımı $BUGUN"
+            for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
+          fi

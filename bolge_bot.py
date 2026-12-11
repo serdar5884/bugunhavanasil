@@ -1,0 +1,491 @@
+"""Bölge bölge kar/yağmur haritalı Reels: MGM günlük tahmininden iki günün kategorileri, Türkiye haritası,
+7 bölgeye tek tek yakınlaşma, ekranda kar ve yağmur efekti (açık renkli tasarım, Aralık 2026).
+Kullanım: python bolge_bot.py --cikti yayin/bolge [--gun 2026-12-13] [--demo]
+--gun: ilk gün (varsayılan: TR saatiyle 12:00'den önce bugün, sonra yarın). İki günde de hiç yağış yoksa video üretilmez.
+İl sınırları: veri/il_sinirlari.json (Natural Earth, kamu malı)."""
+import argparse, datetime, json, math, os, random, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image, ImageDraw, ImageFilter
+import hava_bot as hb
+from hava_bot import font, metni_sigdir, BOLGELER
+from uyari_bot import PLAKA
+from okul_anim import ease, yazi, buyuk, W, H, FPS, SARI, AYLAR, GUNLER as GUN_ADLARI
+
+TR = datetime.timezone(datetime.timedelta(hours=3))
+AY_ADI = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+GUN_ADI = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+LACI = (18, 38, 84)
+GRI = (92, 110, 140)
+KAT = {  # kategori: (ad, dolgu rengi, koyu yazı rengi)
+    "yk": ("YOĞUN KAR", (168, 146, 250), (100, 66, 205)),
+    "k": ("KAR", (126, 192, 252), (26, 108, 200)),
+    "kk": ("KARLA KARIŞIK", (112, 216, 208), (8, 134, 134)),
+    "y": ("YAĞMUR", (148, 218, 152), (36, 138, 60)),
+}
+SIRA = ["yk", "k", "kk", "y"]
+# MGM hadise kodu -> kategori
+HADISE = {"YKY": "yk", "K": "k", "HKY": "k", "KKY": "kk",
+          "HY": "y", "Y": "y", "KY": "y", "HSY": "y", "SY": "y", "KSY": "y", "MSY": "y", "HHY": "y",
+          "GSY": "y", "KGY": "y", "DY": "y"}
+
+
+def kucuk(s):
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+# ---------- harita geometrisi ----------
+_GEO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri", "il_sinirlari.json"), encoding="utf-8"))["iller"]
+LON0, LON1, LAT0, LAT1 = 25.6, 45.0, 35.75, 42.2
+MW = 4200
+MH = int(MW * (LAT1 - LAT0) / ((LON1 - LON0) * math.cos(math.radians(39))))
+
+
+def proj(lon, lat):
+    return ((lon - LON0) / (LON1 - LON0) * MW, (LAT1 - lat) / (LAT1 - LAT0) * MH)
+
+
+POLI, MERKEZ = {}, {}
+for _ad, _halkalar in _GEO.items():
+    POLI[_ad] = [[proj(*p) for p in h] for h in _halkalar]
+    en = max(POLI[_ad], key=len)   # merkez: en büyük parçanın alan ağırlık merkezi
+    A = cx = cy = 0
+    for (x0, y0), (x1, y1) in zip(en, en[1:] + en[:1]):
+        c = x0 * y1 - x1 * y0; A += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c
+    MERKEZ[_ad] = (cx / (3 * A), cy / (3 * A))
+
+
+def bolge_kutusu(b, pay=.18):
+    xs = [MERKEZ[i][0] for i in BOLGELER[b]]; ys = [MERKEZ[i][1] for i in BOLGELER[b]]
+    for i in BOLGELER[b]:
+        for p in POLI[i]:
+            xs += [q[0] for q in p]; ys += [q[1] for q in p]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    return ((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * (1 + pay), (y1 - y0) * (1 + pay))
+
+
+# ---------- veri ----------
+def tahminler(gunler, simdi):
+    """[{il: kategori|None}, ...] her gün için (MGM günlük tahmin)."""
+    def al(arg):
+        il, no = arg
+        for i in range(3):
+            try:
+                return hb.il_tahmin(il, no)
+            except Exception as e:
+                if i == 2:
+                    print("MGM verisi alınamadı:", il, no, e)
+                time.sleep(5 * (i + 1))
+    out = []
+    for g in gunler:
+        no = (g - simdi.date()).days + 1
+        v = list(ThreadPoolExecutor(10).map(al, [(il, no) for il in PLAKA[1:]]))
+        eksik = [il for il, x in zip(PLAKA[1:], v) if not x]
+        if len(eksik) > 8:
+            sys.exit(f"HATA: {g} için {len(eksik)} ilin MGM verisi yok, paylaşılmadı")
+        out.append({il: (HADISE.get(x.get("hadise") or "") if x else None) for il, x in zip(PLAKA[1:], v)})
+    return out
+
+
+def demo():
+    d1 = {il: None for il in PLAKA[1:]}; d2 = dict(d1)
+    for il in "Erzurum Kars Ardahan Ağrı Bayburt Gümüşhane Erzincan Sivas Muş Bitlis".split():
+        d1[il] = "k"; d2[il] = "yk"
+    for il in "Sivas Erzurum Kars".split(): d1[il] = "yk"
+    for il in "Van Hakkari Tunceli Bingöl Kayseri Yozgat Tokat Çorum Kastamonu Bolu Karabük Çankırı Ankara Kırıkkale Kırşehir Nevşehir Niğde Aksaray".split():
+        d1[il] = d1[il] or "k"; d2[il] = d2[il] or "k"
+    for il in "Tekirdağ Kırklareli Edirne".split(): d1[il] = "k"; d2[il] = "kk"
+    for il in "İstanbul Kocaeli Sakarya Bursa Bilecik Düzce Eskişehir Kütahya Afyonkarahisar Konya Isparta".split(): d1[il] = "kk"; d2[il] = d2[il] or "k"
+    for il in "Zonguldak Bartın Sinop Samsun Ordu Giresun Trabzon Rize Artvin Amasya Malatya Elazığ Kahramanmaraş Adıyaman Diyarbakır Batman Siirt Şırnak Mardin".split():
+        d1[il] = d1[il] or "kk"; d2[il] = d2[il] or "y"
+    for il in "Balıkesir Çanakkale Yalova İzmir Manisa Uşak Aydın Denizli Muğla Antalya Burdur Mersin Adana Osmaniye Hatay Gaziantep Kilis Şanlıurfa Karaman".split():
+        d1[il] = d1[il] or "y"; d2[il] = d2[il] or "y"
+    return [d1, d2]
+
+
+def kar_tanesi(d, x, y, r, renk, w=None):
+    w = w or max(2, int(r * .2))
+    for a in range(3):
+        aci = math.radians(90 + a * 60)
+        dx, dy = math.cos(aci) * r, math.sin(aci) * r
+        d.line([x - dx, y - dy, x + dx, y + dy], fill=renk, width=w)
+        for s in (1, -1):
+            ux, uy = x + s * dx * .6, y + s * dy * .6
+            for b in (35, -35):
+                ab = aci + math.radians(b) + (0 if s > 0 else math.pi)
+                d.line([ux, uy, ux + math.cos(ab) * r * .38, uy + math.sin(ab) * r * .38], fill=renk, width=max(1, w - 1))
+
+
+def damla(d, x, y, r, renk):
+    d.ellipse([x - r * .62, y - r * .05, x + r * .62, y + r * 1.2 - r * .05], fill=renk)
+    d.polygon([(x, y - r), (x - r * .58, y + r * .35), (x + r * .58, y + r * .35)], fill=renk)
+
+
+def simge(d, k, x, y, r, renk):
+    if k in ("yk", "k"):
+        kar_tanesi(d, x, y, r, renk)
+        if k == "yk":
+            kar_tanesi(d, x + r * 1.05, y - r * .7, r * .55, renk)
+    elif k == "kk":
+        kar_tanesi(d, x - r * .55, y, r * .75, renk)
+        damla(d, x + r * .7, y - r * .1, r * .62, renk)
+    elif k == "y":
+        damla(d, x - r * .45, y - r * .2, r * .55, renk)
+        damla(d, x + r * .45, y + r * .15, r * .55, renk)
+
+
+# ---------- harita (açık renk, düz dolgu, beyaz sınırlar) ----------
+def harita(gun):
+    out = Image.new("RGBA", (MW, MH), (0, 0, 0, 0))
+    maske = Image.new("L", (MW, MH), 0); md = ImageDraw.Draw(maske)
+    for ps in POLI.values():
+        for p in ps: md.polygon(p, fill=255)
+    golge = Image.new("RGBA", (MW, MH), (40, 70, 120, 0)); golge.putalpha(maske.point(lambda a: a * 70 // 255))
+    golge = golge.filter(ImageFilter.GaussianBlur(30))
+    out.alpha_composite(golge, (0, 0)); out = out.transform(out.size, Image.AFFINE, (1, 0, 0, 0, 1, -24))
+    d = ImageDraw.Draw(out)
+    for ad, ps in POLI.items():
+        k = gun.get(ad)
+        for p in ps: d.polygon(p, fill=(KAT[k][1] if k else (226, 233, 243)) + (255,))
+    for ps in POLI.values():
+        for p in ps: d.line(p + [p[0]], fill=(255, 255, 255, 255), width=7)
+    for ad, (x, y) in MERKEZ.items():
+        if gun.get(ad): simge(d, gun[ad], x, y, 30, (255, 255, 255, 240))
+    return out
+
+
+# ---------- yağış parçacıkları ----------
+rnd = random.Random(11)
+KAR = [dict(u=rnd.random(), x=rnd.random() * W, y=rnd.random() * H, r=rnd.choice([6, 8, 10, 13, 16, 20, 24]),
+            ph=rnd.random() * 6.28, sw=rnd.uniform(20, 55)) for _ in range(140)]
+for p in KAR: p["v"] = 45 + p["r"] * 5.5
+YAG = [dict(u=rnd.random(), x=rnd.random() * (W + 300), y=rnd.random() * H, L=rnd.uniform(38, 74),
+            v=rnd.uniform(1300, 1700)) for _ in range(190)]
+SPRITE = {}
+
+
+def tane(r, seviye):  # lapa lapa: birkaç yumuşak daireden oluşan beyaz kar topağı + çok hafif mavi hale
+    if (r, seviye) not in SPRITE:
+        s = r * 4; a = seviye / 4
+        rr = random.Random(r)
+        top = [(s / 2 + rr.uniform(-.45, .45) * r, s / 2 + rr.uniform(-.45, .45) * r, r * rr.uniform(.45, .62)) for _ in range(5)]
+        sekil = Image.new("L", (s, s), 0); sd = ImageDraw.Draw(sekil)
+        for x, y, q in top: sd.ellipse([x - q, y - q, x + q, y + q], fill=255)
+        hale = Image.new("RGBA", (s, s), (80, 120, 185, 0)); hale.putalpha(sekil.point(lambda v: int(v * .32 * a)))
+        hale = hale.filter(ImageFilter.GaussianBlur(r * .45))
+        beyaz = Image.new("RGBA", (s, s), (255, 255, 255, 0)); beyaz.putalpha(sekil.point(lambda v: int(v * .95 * a)))
+        beyaz = beyaz.filter(ImageFilter.GaussianBlur(max(1, r * .16)))
+        im = Image.new("RGBA", (s, s), (0, 0, 0, 0)); im.alpha_composite(hale, (1, 2)); im.alpha_composite(beyaz)
+        SPRITE[(r, seviye)] = im
+    return SPRITE[(r, seviye)]
+
+
+def yagis_ciz(img, t, kar_i, yag_i):
+    for p in KAR:
+        v = min(1, (kar_i - p["u"]) * 6)
+        if v <= 0: continue
+        sv = max(1, round(v * 4))
+        y = (p["y"] + p["v"] * t) % (H + 80) - 40
+        x = p["x"] + math.sin(t * 1.3 + p["ph"]) * p["sw"]
+        sp = tane(p["r"], sv)
+        img.paste(sp, (int(x - sp.width / 2), int(y - sp.height / 2)), sp)
+    if yag_i > 0:
+        d = ImageDraw.Draw(img, "RGBA")
+        for p in YAG:
+            v = min(1, (yag_i - p["u"]) * 6)
+            if v <= 0: continue
+            y = (p["y"] + p["v"] * t) % (H + 100) - 50
+            x = (p["x"] - y * .22) % (W + 300) - 150
+            d.line([x, y, x - p["L"] * .22, y + p["L"]], fill=(96, 146, 215, int(135 * v)), width=3)
+
+
+def yogunluk(iller, gun):
+    n = max(1, len(iller))
+    kar = sum({"yk": 1.6, "k": 1, "kk": .55}.get(gun.get(i), 0) for i in iller) / n
+    yag = sum({"y": 1, "kk": .5}.get(gun.get(i), 0) for i in iller) / n
+    return min(1, kar * 1.15), min(1, yag * 1.15)
+
+
+# ---------- sabit zemin ----------
+def zemin():
+    im = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(im)
+    for y in range(H):
+        a = y / H
+        d.line([0, y, W, y], fill=(int(150 + 88 * a), int(198 + 46 * a), int(244 + 11 * a), 255))
+    bulut = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(bulut)
+    for x, y, r in ((120, 150, 180), (330, 110, 150), (820, 170, 200), (1040, 120, 140), (-40, 1650, 260), (980, 1760, 280)):
+        bd.ellipse([x - r * 1.6, y - r * .7, x + r * 1.6, y + r * .7], fill=(255, 255, 255, 150))
+    im.alpha_composite(bulut.filter(ImageFilter.GaussianBlur(60)))
+    return im
+
+
+KART = (50, 600, 1030, 1180)          # harita kartı
+VX0, VY0, VW, VH = 66, 616, 948, 548  # harita penceresi (kartın içi)
+PEN_MASKE = Image.new("L", (VW, VH), 0)
+ImageDraw.Draw(PEN_MASKE).rounded_rectangle([0, 0, VW - 1, VH - 1], radius=32, fill=255)
+BILGI = (50, 1206, 1030, 1490)        # alt bilgi kartı
+
+
+def kart(img, kutu, r=44, golge=True):
+    k = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(k)
+    if golge:
+        kd.rounded_rectangle([kutu[0], kutu[1] + 14, kutu[2], kutu[3] + 14], radius=r, fill=(40, 80, 140, 55))
+        k = k.filter(ImageFilter.GaussianBlur(18)); kd = ImageDraw.Draw(k)
+    kd.rounded_rectangle(kutu, radius=r, fill=(255, 255, 255, 255))
+    img.alpha_composite(k)
+
+
+def kamera(cx, cy, w, h):
+    s = max(w / VW, h / VH); return cx, cy, VW * s, VH * s
+
+
+def il_listesi(d, iller, f, max_w):
+    s = ""
+    for j, il in enumerate(iller):
+        aday = il if not s else s + ", " + il
+        kalan = len(iller) - j - 1
+        ek = f" +{kalan} il" if kalan else ""
+        if d.textlength(aday + ek, font=f) > max_w:
+            return s + f" +{len(iller) - j} il"
+        s = aday
+    return s
+
+
+def video(veri, gunler, yol, sadece_kare=None):
+    GUNLER = [(GUN_ADLARI[g.weekday()], f"{g.day} {AYLAR[g.month]}") for g in gunler]
+    g1, g2 = gunler
+    tarih_rozet = f"{g1.day}–{g2.day} {AYLAR[g2.month]}" if g1.month == g2.month else f"{g1.day} {AYLAR[g1.month]}–{g2.day} {AYLAR[g2.month]}"
+    kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
+    ana_baslik = "KAR NEREYE YAĞACAK?" if kar_var else "YAĞMUR NEREYE YAĞACAK?"
+    hr = [harita(g) for g in veri]
+    tum = kamera(MW / 2, MH / 2, MW * 1.05, MH * 1.08)
+    bol = list(BOLGELER)
+    tum_iller = list(MERKEZ)
+    T_GIRIS, T_B, T_SON = 4.2, 3.6, 3.8
+    sure = T_GIRIS + T_B * len(bol) + T_SON
+
+    def plan(t):  # -> kamera, gün (0..1), bölge, bölge sırası
+        if t < T_GIRIS:
+            return tum, ease((t - 2.2) / .6), None, -1
+        if t < T_GIRIS + T_B * len(bol):
+            i = int((t - T_GIRIS) // T_B); tt = (t - T_GIRIS) - i * T_B
+            hedef = kamera(*bolge_kutusu(bol[i], .22))
+            once = tum if i == 0 else kamera(*bolge_kutusu(bol[i - 1], .22))
+            a = ease(tt / .75)
+            return tuple(o + (h - o) * a for o, h in zip(once, hedef)), ease((tt - 1.85) / .55), bol[i], i
+        tt = t - T_GIRIS - T_B * len(bol)
+        son = kamera(*bolge_kutusu(bol[-1], .22)); a = ease(tt / .75)
+        return tuple(o + (h - o) * a for o, h in zip(son, tum)), 1, None, len(bol)
+
+    zem = zemin()
+    mini = [h.resize((210, int(210 * MH / MW)), Image.LANCZOS) for h in hr]
+    if not sadece_kare:
+        p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                              "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-crf", "20",
+                              "-movflags", "+faststart", yol], stdin=subprocess.PIPE)
+    kar_i = yag_i = 0
+    bas_onceki, bas_t = None, 0
+    kareler = range(int(sure * FPS)) if not sadece_kare else sadece_kare
+    for n in kareler:
+        t = n / FPS
+        (cx, cy, cw, ch), g, b, bi = plan(t)
+        gi = 1 if g >= .5 else 0
+        img = zem.copy()
+        # --- yağış yoğunluğu (bölge + gün), yumuşak geçiş ---
+        iller = BOLGELER[b] if b else tum_iller
+        k0, y0 = yogunluk(iller, veri[0]); k1, y1 = yogunluk(iller, veri[1])
+        hk, hy = k0 + (k1 - k0) * g, y0 + (y1 - y0) * g
+        if sadece_kare: kar_i, yag_i = hk, hy
+        kar_i += (hk - kar_i) * .07; yag_i += (hy - yag_i) * .07
+
+        # --- harita kartı ---
+        kart(img, KART)
+        kutu = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
+        m0 = hr[0].crop(kutu).resize((VW, VH), Image.BILINEAR)
+        if g > 0:
+            m1 = hr[1].crop(kutu).resize((VW, VH), Image.BILINEAR)
+            # soldan sağa silme geçişi
+            sinir = -120 + g * (VW + 240)
+            sil = Image.linear_gradient("L").rotate(90, expand=True).resize((240, VH))
+            sil = sil.transpose(Image.FLIP_LEFT_RIGHT)
+            mk = Image.new("L", (VW, VH), 0); mk.paste(255, (0, 0, max(0, int(sinir - 120)), VH))
+            mk.paste(sil, (int(sinir - 120), 0))
+            m0 = Image.composite(m1, m0, mk)
+        zemin_pen = Image.new("RGBA", (VW, VH), (244, 248, 253, 255)); zemin_pen.alpha_composite(m0)
+        img.paste(zemin_pen, (VX0, VY0), PEN_MASKE)
+        s = VW / cw
+        def ekran(x, y): return VX0 + (x - kutu[0]) * s, VY0 + (y - kutu[1]) * s
+        etiket = None
+        d = ImageDraw.Draw(img, "RGBA")
+        if b:
+            tt = (t - T_GIRIS) % T_B
+            # mini harita (sol üst)
+            mx, my = VX0 + 18, VY0 + 18
+            d.rounded_rectangle([mx - 10, my - 10, mx + 220, my + mini[0].height + 10], radius=16, fill=(255, 255, 255, 235), outline=(210, 222, 238), width=2)
+            img.alpha_composite(mini[gi], (mx, my))
+            bx, by, bw, bh = bolge_kutusu(b, 0); r = 210 / MW
+            d = ImageDraw.Draw(img, "RGBA")
+            d.rounded_rectangle([mx + (bx - bw / 2) * r - 3, my + (by - bh / 2) * r - 3, mx + (bx + bw / 2) * r + 3, my + (by + bh / 2) * r + 3], radius=6, outline=(255, 170, 0), width=4)
+            # il etiketleri
+            fl = font("ExtraBold", 29)
+            dolu = [(mx - 12, my - 12, mx + 222, my + mini[0].height + 12)]
+            def cakisir(q): return any(not (q[2] < z[0] or q[0] > z[2] or q[3] < z[1] or q[1] > z[3]) for z in dolu)
+            et = Image.new("RGBA", img.size, (0, 0, 0, 0)); ed = ImageDraw.Draw(et)
+            for j, il in sorted(enumerate(BOLGELER[b]), key=lambda x: MERKEZ[x[1]][1]):
+                a = ease((tt - .7 - j * .05) / .3) * ease((T_B - tt) / .25)
+                if a <= 0: continue
+                x, y = ekran(*MERKEZ[il])
+                w = ed.textlength(il, font=fl) + 30
+                yer = None
+                for ox, oy in ((0, -44), (0, 44), (w / 2 + 26, 0), (-w / 2 - 26, 0), (0, -86), (0, 86)):
+                    q = (x + ox - w / 2, y + oy - 22, x + ox + w / 2, y + oy + 22)
+                    if not cakisir(q) and VX0 + 6 < q[0] and q[2] < VX0 + VW - 6 and VY0 + 6 < q[1] and q[3] < VY0 + VH - 6:
+                        yer = q; break
+                if not yer: continue
+                dolu.append(yer)
+                ed.rounded_rectangle([yer[0], yer[1] + 4, yer[2], yer[3] + 4], radius=22, fill=(30, 60, 110, int(60 * a)))
+                ed.rounded_rectangle(yer, radius=22, fill=(255, 255, 255, int(250 * a)))
+                ed.text((yer[0] + 15, (yer[1] + yer[3]) / 2 - fl.size * .62), il, font=fl, fill=LACI + (int(255 * a),))
+            etiket = et
+
+        # --- ekranda kar / yağmur ---
+        yagis_ciz(img, t, kar_i, yag_i)
+        if etiket: img.alpha_composite(etiket)
+        d = ImageDraw.Draw(img, "RGBA")
+
+        # --- üst: marka + tarih ---
+        fm = font("Black", 34); mt = "BUGÜN HAVA NASIL?"; mw = d.textlength(mt, font=fm)
+        d.rounded_rectangle([70, 226, 70 + mw + 52, 290], radius=32, fill=SARI)
+        d.text((96, 258 - fm.size * .62), mt, font=fm, fill=LACI)
+        ft = font("ExtraBold", 30); tr = tarih_rozet; tw = d.textlength(tr, font=ft)
+        d.rounded_rectangle([W - 70 - tw - 92, 226, W - 70, 290], radius=32, fill=(255, 255, 255, 235))
+        kar_tanesi(d, W - 70 - tw - 52, 258, 15, (26, 108, 200), 4)
+        d.text((W - 70 - tw - 24, 258 - ft.size * .62), tr, font=ft, fill=LACI)
+
+        # --- başlık ---
+        if b: bas = buyuk(b) + (" BÖLGESİ" if "Anadolu" not in b else "")
+        elif bi < 0: bas = ana_baslik
+        else: bas = "İLİN HANGİ RENKTE?"
+        if bas != bas_onceki: bas_onceki, bas_t = bas, t
+        a = ease((t - bas_t) / .35)
+        fb = metni_sigdir(d, bas, "Black", 84, W - 140)
+        yazi(img, bas, fb, LACI, 368, alfa=a, dy=(1 - a) * 26)
+        alt = (f"{bi + 1}/7 bölge · 2 günlük tahmin" if b else "7 bölge · 2 günlük kar ve yağmur tahmini")
+        yazi(img, alt, font("Bold", 32), GRI, 440, alfa=a)
+        d = ImageDraw.Draw(img, "RGBA")
+
+        # --- gün anahtarı (kayan sarı düğme) ---
+        x0, x1, y0, y1 = 130, W - 130, 488, 568
+        d.rounded_rectangle([x0, y0, x1, y1], radius=40, fill=(255, 255, 255, 240), outline=(205, 220, 240), width=2)
+        yw = (x1 - x0 - 12) / 2; kx = x0 + 6 + g * yw
+        d.rounded_rectangle([kx, y0 + 6, kx + yw, y1 - 6], radius=34, fill=SARI)
+        fa, fbb = font("Black", 34), font("Bold", 26)
+        for j, (gad, gtar) in enumerate(GUNLER):
+            cxj = x0 + 6 + yw * j + yw / 2
+            akt = abs(g - j) < .5
+            w = d.textlength(gad, font=fa) + 12 + d.textlength(gtar, font=fbb)
+            d.text((cxj - w / 2, (y0 + y1) / 2 - fa.size * .62), gad, font=fa, fill=LACI if akt else GRI)
+            d.text((cxj - w / 2 + d.textlength(gad, font=fa) + 12, (y0 + y1) / 2 - fbb.size * .58), gtar, font=fbb, fill=LACI if akt else GRI)
+
+        # --- alt bilgi kartı ---
+        kart(img, BILGI, r=40)
+        d = ImageDraw.Draw(img, "RGBA")
+        if b:
+            gun = veri[gi]
+            satir = [(k, [i for i in BOLGELER[b] if gun.get(i) == k]) for k in SIRA]
+            satir = [x for x in satir if x[1]][:3]
+            if not satir:
+                yazi(img, "Yağış beklenmiyor", font("ExtraBold", 40), GRI, (BILGI[1] + BILGI[3]) / 2)
+            yy = BILGI[1] + (BILGI[3] - BILGI[1]) / 2 - len(satir) * 84 / 2 + 42
+            for k, il in satir:
+                ad, dolgu, koyu = KAT[k]
+                d.ellipse([92, yy - 30, 152, yy + 30], fill=dolgu)
+                simge(d, k, 122, yy, 17, (255, 255, 255))
+                fk = font("Black", 30)
+                d.text((174, yy - fk.size * .62), ad, font=fk, fill=koyu)
+                fi = font("Bold", 30)
+                lx = 174 + d.textlength(ad, font=fk) + 22
+                d.text((lx, yy - fi.size * .6), il_listesi(d, il, fi, BILGI[2] - 40 - lx), font=fi, fill=LACI)
+                yy += 84
+        elif bi < 0:  # lejant: yalnızca videoda geçen kategoriler (2x2 ya da tek sıra)
+            var = [k for k in SIRA if any(gun.get(i) == k for gun in veri for i in gun)]
+            for j, k in enumerate(var):
+                ad, dolgu, koyu = KAT[k]
+                x = 110 + (j % 2) * 470 if len(var) > 1 else W / 2 - 160
+                y = (BILGI[1] + BILGI[3]) / 2 + ((j // 2) * 104 - 52 if len(var) > 2 else 0)
+                d.ellipse([x, y - 34, x + 68, y + 34], fill=dolgu)
+                simge(d, k, x + 34, y, 19, (255, 255, 255))
+                fk = font("Black", 33)
+                d.text((x + 88, y - fk.size * .62), ad, font=fk, fill=koyu)
+        else:  # kapanış
+            yazi(img, "Senin ilinde ne yağacak?", font("Black", 46), LACI, BILGI[1] + 82)
+            yazi(img, "İlini yorumlara yaz, birlikte bakalım!", font("Bold", 34), GRI, BILGI[1] + 146)
+            d = ImageDraw.Draw(img, "RGBA")
+            fp = font("Black", 32); pt = "TAKİP ET · BİLDİRİMLERİ AÇ"; pw = d.textlength(pt, font=fp)
+            d.rounded_rectangle([W / 2 - pw / 2 - 34, BILGI[1] + 192, W / 2 + pw / 2 + 34, BILGI[1] + 254], radius=31, fill=SARI)
+            d.text((W / 2 - pw / 2, BILGI[1] + 223 - fp.size * .62), pt, font=fp, fill=LACI)
+
+        # --- bölge ilerleme noktaları + kaynak ---
+        for j in range(len(bol)):
+            x = W / 2 + (j - 3) * 46
+            akt = j == bi
+            r = 11 if akt else 7
+            d.ellipse([x - r, 1532 - r, x + r, 1532 + r], fill=SARI if akt else ((255, 255, 255, 230) if j > bi else LACI))
+        yazi(img, "Kaynak: MGM", font("Bold", 26), GRI, 1580)
+
+        if sadece_kare:
+            img.convert("RGB").save(f"{yol}_{n}.jpg", quality=88)
+        else:
+            p.stdin.write(img.convert("RGB").tobytes())
+    if not sadece_kare:
+        p.stdin.close(); p.wait()
+    return sure
+
+
+
+def ekle_eki(il):  # bulunma eki: Kars'ta, Bursa'da
+    son = [c for c in kucuk(il) if c in "aeıioöuü"][-1]
+    sert = kucuk(il)[-1] in "çfhkpsşt"
+    return f"{il}'{'t' if sert else 'd'}{'a' if son in 'aıou' else 'e'}"
+
+
+def aciklama(veri, gunler):
+    sat = []
+    for g, gun in zip(gunler, veri):
+        parca = []
+        for k in SIRA:
+            il = [i for i in PLAKA[1:] if gun.get(i) == k]
+            if not il: continue
+            ad = kucuk(KAT[k][0])
+            parca.append(f"{', '.join(il[:-1]) + ' ve ' if len(il) > 1 else ''}{ekle_eki(il[-1])} {ad}" if len(il) <= 4 else f"{len(il)} ilde {ad}")
+        sat.append(f"📍 {g.day} {AY_ADI[g.month]} {GUN_ADI[g.weekday()]}: " + ("; ".join(parca) if parca else "yağış beklenmiyor") + ".")
+    kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
+    bas = "❄️ KAR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN" if kar_var else "🌧️ YAĞMUR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN"
+    return (f"{bas}\n\nMGM tahminlerine göre önümüzdeki iki gün:\n" + "\n".join(sat) +
+            "\n\nSenin ilinde ne yağacak? İlini yorumlara yaz! 👇\n\nKaynak: MGM\n\n"
+            "#havadurumu #kar #yağmur #bugunhavanasil")
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--cikti", default="yayin/bolge")
+    a.add_argument("--gun", help="ilk gün (YYYY-AA-GG)")
+    a.add_argument("--demo", action="store_true")
+    a = a.parse_args()
+    simdi = datetime.datetime.now(TR)
+    g1 = datetime.date.fromisoformat(a.gun) if a.gun else simdi.date() + datetime.timedelta(days=0 if simdi.hour < 12 else 1)
+    gunler = [g1, g1 + datetime.timedelta(days=1)]
+    os.makedirs(a.cikti, exist_ok=True)
+    for f in ("reels.mp4", "caption.txt"):
+        if os.path.exists(os.path.join(a.cikti, f)):
+            os.remove(os.path.join(a.cikti, f))
+    veri = demo() if a.demo else tahminler(gunler, simdi)
+    if not any(v for gun in veri for v in gun.values()):
+        return print("İki günde de yağış beklenmiyor, video üretilmedi")
+    sure = video(veri, gunler, os.path.join(a.cikti, "reels.mp4"))
+    open(os.path.join(a.cikti, "caption.txt"), "w", encoding="utf-8").write(aciklama(veri, gunler))
+    print(f"Bölge videosu hazır ({sure:.1f} sn)")
+
+
+if __name__ == "__main__":
+    main()
