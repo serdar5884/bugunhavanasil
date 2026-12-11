@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bu gece sıfır ve sıfırın altına inecek iller: sıralı liste kartları (1080x1350, 2 sütun x 16 satır / sayfa).
+"""Bu gece sıfır ve sıfırın altına inecek iller: sıralı liste kartları (1080x1350, 2 sütun x 8 satır / sayfa; büyük, okunur yazı).
 Veri: MGM il merkezi günlük tahmini (yarının en düşüğü = bu gecenin / sabahın en düşüğü).
 Kullanım: python soguk_liste.py [klasör] [--demo]"""
 import datetime, math, os, random, sys
@@ -10,7 +10,8 @@ import hava_bot as hb
 from hava_bot import font, destek_bandi, yorum_cagrisi, BOLGELER
 
 W, H = 1080, 1350
-SATIR, SUTUN = 16, 2
+SATIR, SUTUN = 8, 2   # sayfa başına 16 il: telefonda okunur büyüklük (32 il sığdırınca yazı çok küçüktü)
+EN_FAZLA_SAYFA = 6  # 81 ilin tamamı sığar; kaydırmalı gönderi en fazla 10 görsel
 TR = datetime.timezone(datetime.timedelta(hours=3))
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 SARI = (255, 205, 0)
@@ -91,13 +92,15 @@ def sayfa(satirlar, ilk_no, toplam, tarih, no, n_sayfa, yol):
         d.rounded_rectangle(kutu, radius=int(h * .42), fill=(8, 28, 66, 215), outline=(255, 255, 255, 60), width=2)
         orta = (kutu[1] + kutu[3]) / 2
         no_s = f"{ilk_no + j}"
-        fn = font("ExtraBold", int(h * .44))
-        d.text((x0 + 18, orta - fn.size * .62), no_s, font=fn, fill=SARI)
-        d.text((x0 + 18 + 56, orta - h * .30), il, font=hb.metni_sigdir(d, il, "ExtraBold", int(h * .54), gen - 56 - 18 - 150),
-               fill="white")
+        fn = font("ExtraBold", int(h * .40))
+        d.text((x0 + 22, orta - fn.size * .62), no_s, font=fn, fill=SARI)
+        no_w = d.textlength("88", font=fn) + 18          # numara sütunu genişliği (iki haneli numaralar dahil)
+        ft = font("Black", int(h * .40))
+        pill_w = d.textlength("-18°C", font=ft) + 44      # sıcaklık hapı için ayrılan yer
+        fi = hb.metni_sigdir(d, il, "ExtraBold", int(h * .46), gen - 22 - no_w - pill_w - 16)
+        d.text((x0 + 22 + no_w, orta - fi.size * .62), il, font=fi, fill="white")
         dolgu, yazi = renk(sic)
         t = f"{sic}°C"
-        ft = font("Black", int(h * .46))
         tw = d.textlength(t, font=ft)
         px0, px1 = x0 + gen - tw - 40, x0 + gen - 8
         d.rounded_rectangle([px0, kutu[1] + 5, px1, kutu[3] - 5], radius=int(h * .35), fill=dolgu)
@@ -159,7 +162,7 @@ def uret(klasor, demo=False):
     if len(donan) < EN_AZ_IL and not demo:
         print("Donacak il sayısı az, kart üretilmedi"); return []
     ks = SATIR * SUTUN
-    sayfalar = [donan[i:i + ks] for i in range(0, len(donan), ks)][:3]
+    sayfalar = [donan[i:i + ks] for i in range(0, len(donan), ks)][:EN_FAZLA_SAYFA]
     yollar = []
     for i, sy in enumerate(sayfalar):
         yollar.append(sayfa([(v["il"], v["min"]) for v in sy], i * ks + 1, len(donan), tarih, i + 1, len(sayfalar),
