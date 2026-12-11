@@ -805,10 +805,11 @@ def main():
             o = dict(o, liste_baslik="TÜM LİSTE")
         sayfalar += ub.il_listesi_karti(o, g2)
         kelime = sum(len(x.replace("(", " ").replace(",", " ").split()) for x in yeni_liste)
+        liste_ek = []  # il listesi sayfaları: Reels/hikâyede hareketli liste (okul_anim) üretilemezse bunlar kullanılır
         for p in sayfalar:
             hh = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, hh)
-            h2.append(hh)
+            liste_ek.append(hh)
             ek_sure[os.path.basename(hh)] = round(min(7, max(5, 3 + 0.4 * kelime / len(sayfalar))), 1)
         for il in kesinler:  # valiliğin kendi açıklamasının tam metni
             ks = kapsam.setdefault(il, {"tum": True})
@@ -833,7 +834,9 @@ def main():
         o["caption"] = o["caption"][:2190]  # valilik karar sayfaları/metinleri artık eklenmiyor (kullanıcı isteği)
         paylasim.append({"gorsel": h, "ek": h2, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
                          "hareket": "kar", "acil": True, "ek_sure": ek_sure, "soluk": [(0.04, 0.3, 0.96, 0.95)],
-                         "anons": anons_metni(yeni_liste, tarih_yazi)})
+                         "anons": anons_metni(yeni_liste, tarih_yazi),
+                         # 2., 3. ... sayfalar: iller tek tek beliren hareketli liste (ilk sayfa kurumsal kart kalır)
+                         "okul_anim": {"iller": yeni_liste, "gun": gun_s, "simdi": simdi.isoformat()}, "liste_ek": liste_ek})
         d["paylasilan"] = tum
         d["son"] = simdi.isoformat()
         d["sayi"] = sayi + 1

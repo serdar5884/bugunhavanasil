@@ -378,9 +378,22 @@ def uyari(klasor):
             ekler = p.get("ek") or []
             ekler = [ekler] if isinstance(ekler, str) else ekler
             ekler = [e for e in ekler if os.path.exists(e)]
-            if mp4 and ekler:  # 2., 3. ... sayfa (iller/ilçeler listesi): kartın ardından gelir
+            anim = None
+            if mp4 and p.get("okul_anim"):  # okul tatili: iller listesi hareketli (iller tek tek belirir)
                 try:
-                    parcalar = [mp4]
+                    import datetime as _dt
+                    from okul_anim import uret
+                    oa = p["okul_anim"]
+                    anim = uret(oa["iller"], _dt.date.fromisoformat(oa["gun"]), _dt.datetime.fromisoformat(oa["simdi"]),
+                                mp4[:-4] + "_liste.mp4")[0]
+                    guvenli_alan(anim)
+                except Exception as e:
+                    print("Hareketli il listesi üretilemedi, sabit liste sayfaları kullanılacak:", e)
+                    anim = None
+                    ekler = [e for e in p.get("liste_ek", []) if os.path.exists(e)] + ekler
+            if mp4 and (ekler or anim):  # 2., 3. ... sayfa (iller/ilçeler listesi, karar kartları): kartın ardından gelir
+                try:
+                    parcalar = [mp4] + ([anim] if anim else [])
                     for e in ekler:
                         sn = (p.get("ek_sure") or {}).get(os.path.basename(e), 4)  # yazı çoksa sayfa daha uzun kalır
                         mb = hareketlendir(e, tur, sure=sn, soluk=[(0, .25, 1, .9)])
@@ -389,7 +402,9 @@ def uyari(klasor):
                     birlesik = mp4[:-4] + "_iki.mp4"
                     girdi = sum((["-i", x] for x in parcalar), [])
                     n = len(parcalar)
-                    fc = "".join(f"[{i}:v]setsar=1[v{i}];" for i in range(n)) + "".join(f"[v{i}]" for i in range(n)) + \
+                    bw, bh = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                                      "stream=width,height", "-of", "csv=p=0", mp4], text=True).strip().split(",")[:2]
+                    fc = "".join(f"[{i}:v]fps=30,scale={bw}:{bh},setsar=1[v{i}];" for i in range(n)) + "".join(f"[v{i}]" for i in range(n)) + \
                         f"concat=n={n}:v=1:a=0,format=yuv420p[v]"
                     subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + girdi + ["-filter_complex", fc, "-map", "[v]",
                                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-movflags", "+faststart", birlesik],
