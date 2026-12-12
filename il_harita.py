@@ -150,15 +150,18 @@ def metinler(il, tarih, durum, merkez_ad, grp, yarin):
     out = [f"{kim}, {tarih.day} {AY_ADI[tarih.month]} {GUN_ADI[tarih.weekday()]}, {ekle_eki(il)} hava nasıl? Önce merkez, sonra ilçeler."]
     m = durum.get(merkez_ad, {})
     ad = HAD_AD.get(m.get("hadise") or "", ("",))[0]
-    out.append(f"{il} merkezde hava {kucuk(ad) if ad else 'değişken'}. En yüksek {derece(m.get('max'))}, en düşük {derece(m.get('min'))}.")
+    km = m.get("kat")
+    ilk = (f"{il} merkezde {SOZ[km]} bekleniyor." if km in SOZ else f"{il} merkezde hava {kucuk(ad) if ad else 'değişken'}.")
+    out.append(ilk + f" En yüksek {derece(m.get('max'))}, en düşük {derece(m.get('min'))}.")
     for g, adlar in grp:
         parca = []
         for k in SIRA:
             x = [a for a in adlar if durum.get(a, {}).get("kat") == k]
-            if x: parca.append(liste_metni(x, k))
+            if x: parca.append(liste_metni(x, k) if len(x) < len(adlar) or len(x) <= 3 else f"tüm ilçelerde {SOZ[k]}")
         tmin = [(durum[a]["min"], a) for a in adlar if a in durum and durum[a].get("min") is not None]
         soguk = min(tmin) if tmin else None
-        s = f"{g.replace(' (2)', '')}. " + (", ".join(parca[:3]) + " bekleniyor." if parca else "Yağış beklenmiyor.")
+        if parca: parca[0] = parca[0][0].upper() + parca[0][1:]
+        s = f"{g}. " + (", ".join(parca[:3]) + " bekleniyor." if parca else "Yağış beklenmiyor.")
         if soguk: s += f" En soğuk {soguk[1]}, {derece(soguk[0])}."
         out.append(s)
     out.append(f"Senin ilçende hava nasıl? Yorumlara yaz, {ekle_eki(il).split(chr(39))[0]}'daki yakınlarına da gönder!".replace(
@@ -307,9 +310,18 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
                 d.text((x, orta + 42), f"{v['ruzgar']} km/sa", font=fd, fill=LACI)
         elif aktif:
             satir = [(k, [a_.replace(" merkez", "") for a_ in adlar if durum.get(a_, {}).get("kat") == k]) for k in SIRA2]
-            satir = [x for x in satir if x[1]][:3]
+            satir = [x for x in satir if x[1]][:2]
+            tmin = [(durum[a_]["min"], a_) for a_ in adlar if durum.get(a_, {}).get("min") is not None]
+            if tmin: satir.append(("soguk", min(tmin)))
             yy = orta - len(satir) * 84 / 2 + 42
             for k, il_ in satir:
+                if k == "soguk":
+                    d.ellipse([92, yy - 30, 152, yy + 30], fill=(232, 238, 248))
+                    fk = font("Black", 30); d.text((174, yy - fk.size * .62), "EN SOĞUK", font=fk, fill=GRI)
+                    fi = font("Bold", 30); lx = 174 + d.textlength("EN SOĞUK", font=fk) + 22
+                    d.text((lx, yy - fi.size * .6), f"{il_[1]} {derece(il_[0])}", font=fi, fill=LACI)
+                    fz = font("Black", 26); d.text((122 - d.textlength("°C", font=fz) / 2, yy - fz.size * .62), "°C", font=fz, fill=LACI)
+                    yy += 84; continue
                 ad_, dolgu, koyu = KAT2[k]
                 d.ellipse([92, yy - 30, 152, yy + 30], fill=dolgu)
                 if k in KAT: simge(d, k, 122, yy, 17, (255, 255, 255))
