@@ -1,0 +1,29 @@
+name: Ses önizlemesi (Edge ve Google TTS karşılaştırma, paylaşım yok)
+
+on:
+  push:
+    branches: [ses-onizleme]
+
+permissions:
+  contents: read
+
+jobs:
+  onizleme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Font ve kütüphaneler
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg
+          pip install -r requirements.txt
+      - name: Sesli videoları üret
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: python -u tts_onizleme.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ses-onizleme
+          path: cikti/
