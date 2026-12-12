@@ -251,31 +251,33 @@ def il_listesi(d, iller, f, max_w):
     return s
 
 
-def video(veri, gunler, yol, sadece_kare=None):
-    GUNLER = [(GUN_ADLARI[g.weekday()], f"{g.day} {AYLAR[g.month]}") for g in gunler]
-    g1, g2 = gunler
-    tarih_rozet = f"{g1.day}–{g2.day} {AYLAR[g2.month]}" if g1.month == g2.month else f"{g1.day} {AYLAR[g1.month]}–{g2.day} {AYLAR[g2.month]}"
+def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
+    """Tek günlük (ertesi gün) bölge bölge harita videosu. sureler: (giriş, [7 bölge], kapanış) sn; seslendirmeye göre uzar."""
+    g1 = gunler[0]
+    gtar = f"{g1.day} {AYLAR[g1.month]}"
+    tarih_rozet = gtar
     kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
     ana_baslik = "KAR NEREYE YAĞACAK?" if kar_var else "YAĞMUR NEREYE YAĞACAK?"
-    hr = [harita(g) for g in veri]
+    hr = [harita(veri[0])]
     tum = kamera(MW / 2, MH / 2, MW * 1.05, MH * 1.08)
     bol = list(BOLGELER)
     tum_iller = list(MERKEZ)
-    T_GIRIS, T_B, T_SON = 4.2, 3.6, 3.8
-    sure = T_GIRIS + T_B * len(bol) + T_SON
+    T_GIRIS, TB, T_SON = sureler or (4.2, [3.6] * len(bol), 3.8)
+    BAS = [T_GIRIS + sum(TB[:i]) for i in range(len(bol))]
+    sure = T_GIRIS + sum(TB) + T_SON
 
-    def plan(t):  # -> kamera, gün (0..1), bölge, bölge sırası
+    def plan(t):  # -> kamera, bölge, bölge sırası, bölgedeki zaman
         if t < T_GIRIS:
-            return tum, ease((t - 2.2) / .6), None, -1
-        if t < T_GIRIS + T_B * len(bol):
-            i = int((t - T_GIRIS) // T_B); tt = (t - T_GIRIS) - i * T_B
+            return tum, None, -1, t
+        if t < T_GIRIS + sum(TB):
+            i = max(j for j in range(len(bol)) if BAS[j] <= t); tt = t - BAS[i]
             hedef = kamera(*bolge_kutusu(bol[i], .22))
             once = tum if i == 0 else kamera(*bolge_kutusu(bol[i - 1], .22))
             a = ease(tt / .75)
-            return tuple(o + (h - o) * a for o, h in zip(once, hedef)), ease((tt - 1.85) / .55), bol[i], i
-        tt = t - T_GIRIS - T_B * len(bol)
+            return tuple(o + (h - o) * a for o, h in zip(once, hedef)), bol[i], i, tt
+        tt = t - T_GIRIS - sum(TB)
         son = kamera(*bolge_kutusu(bol[-1], .22)); a = ease(tt / .75)
-        return tuple(o + (h - o) * a for o, h in zip(son, tum)), 1, None, len(bol)
+        return tuple(o + (h - o) * a for o, h in zip(son, tum)), None, len(bol), tt
 
     zem = zemin()
     mini = [h.resize((210, int(210 * MH / MW)), Image.LANCZOS) for h in hr]
@@ -288,13 +290,13 @@ def video(veri, gunler, yol, sadece_kare=None):
     kareler = range(int(sure * FPS)) if not sadece_kare else sadece_kare
     for n in kareler:
         t = n / FPS
-        (cx, cy, cw, ch), g, b, bi = plan(t)
-        gi = 1 if g >= .5 else 0
+        (cx, cy, cw, ch), b, bi, tt = plan(t)
+        gi = 0
+        T_B = TB[bi] if b else 3.6
         img = zem.copy()
         # --- yağış yoğunluğu (bölge + gün), yumuşak geçiş ---
         iller = BOLGELER[b] if b else tum_iller
-        k0, y0 = yogunluk(iller, veri[0]); k1, y1 = yogunluk(iller, veri[1])
-        hk, hy = k0 + (k1 - k0) * g, y0 + (y1 - y0) * g
+        hk, hy = yogunluk(iller, veri[0])
         if sadece_kare: kar_i, yag_i = hk, hy
         kar_i += (hk - kar_i) * .07; yag_i += (hy - yag_i) * .07
 
@@ -302,15 +304,6 @@ def video(veri, gunler, yol, sadece_kare=None):
         kart(img, KART)
         kutu = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
         m0 = hr[0].crop(kutu).resize((VW, VH), Image.BILINEAR)
-        if g > 0:
-            m1 = hr[1].crop(kutu).resize((VW, VH), Image.BILINEAR)
-            # soldan sağa silme geçişi
-            sinir = -120 + g * (VW + 240)
-            sil = Image.linear_gradient("L").rotate(90, expand=True).resize((240, VH))
-            sil = sil.transpose(Image.FLIP_LEFT_RIGHT)
-            mk = Image.new("L", (VW, VH), 0); mk.paste(255, (0, 0, max(0, int(sinir - 120)), VH))
-            mk.paste(sil, (int(sinir - 120), 0))
-            m0 = Image.composite(m1, m0, mk)
         zemin_pen = Image.new("RGBA", (VW, VH), (244, 248, 253, 255)); zemin_pen.alpha_composite(m0)
         img.paste(zemin_pen, (VX0, VY0), PEN_MASKE)
         s = VW / cw
@@ -318,7 +311,6 @@ def video(veri, gunler, yol, sadece_kare=None):
         etiket = None
         d = ImageDraw.Draw(img, "RGBA")
         if b:
-            tt = (t - T_GIRIS) % T_B
             # mini harita (sol üst)
             mx, my = VX0 + 18, VY0 + 18
             d.rounded_rectangle([mx - 10, my - 10, mx + 220, my + mini[0].height + 10], radius=16, fill=(255, 255, 255, 235), outline=(210, 222, 238), width=2)
@@ -370,22 +362,18 @@ def video(veri, gunler, yol, sadece_kare=None):
         a = ease((t - bas_t) / .35)
         fb = metni_sigdir(d, bas, "Black", 84, W - 140)
         yazi(img, bas, fb, LACI, 368, alfa=a, dy=(1 - a) * 26)
-        alt = (f"{bi + 1}/7 bölge · 2 günlük tahmin" if b else "7 bölge · 2 günlük kar ve yağmur tahmini")
+        alt = (f"{bi + 1}/7 bölge · {GUN_ADI[g1.weekday()]} tahmini" if b else f"7 bölge · {GUN_ADI[g1.weekday()]} kar ve yağmur tahmini")
         yazi(img, alt, font("Bold", 32), GRI, 440, alfa=a)
         d = ImageDraw.Draw(img, "RGBA")
 
-        # --- gün anahtarı (kayan sarı düğme) ---
-        x0, x1, y0, y1 = 130, W - 130, 488, 568
-        d.rounded_rectangle([x0, y0, x1, y1], radius=40, fill=(255, 255, 255, 240), outline=(205, 220, 240), width=2)
-        yw = (x1 - x0 - 12) / 2; kx = x0 + 6 + g * yw
-        d.rounded_rectangle([kx, y0 + 6, kx + yw, y1 - 6], radius=34, fill=SARI)
-        fa, fbb = font("Black", 34), font("Bold", 26)
-        for j, (gad, gtar) in enumerate(GUNLER):
-            cxj = x0 + 6 + yw * j + yw / 2
-            akt = abs(g - j) < .5
-            w = d.textlength(gad, font=fa) + 12 + d.textlength(gtar, font=fbb)
-            d.text((cxj - w / 2, (y0 + y1) / 2 - fa.size * .62), gad, font=fa, fill=LACI if akt else GRI)
-            d.text((cxj - w / 2 + d.textlength(gad, font=fa) + 12, (y0 + y1) / 2 - fbb.size * .58), gtar, font=fbb, fill=LACI if akt else GRI)
+        # --- gün rozeti (tek gün: ertesi gün) ---
+        fa, fbb = font("Black", 38), font("Bold", 30)
+        r1, r2 = ("YARIN" if yarin else "BUGÜN", GUN_ADI[g1.weekday()])  # sağ üstte tarih zaten var
+        w = d.textlength(r1, font=fa) + 16 + d.textlength(r2, font=fbb)
+        x0, x1, y0, y1 = W / 2 - w / 2 - 70, W / 2 + w / 2 + 70, 488, 568
+        d.rounded_rectangle([x0, y0, x1, y1], radius=40, fill=SARI)
+        d.text((W / 2 - w / 2, (y0 + y1) / 2 - fa.size * .62), r1, font=fa, fill=LACI)
+        d.text((W / 2 - w / 2 + d.textlength(r1, font=fa) + 16, (y0 + y1) / 2 - fbb.size * .58), r2, font=fbb, fill=LACI)
 
         # --- alt bilgi kartı ---
         kart(img, BILGI, r=40)
@@ -461,9 +449,76 @@ def aciklama(veri, gunler):
         sat.append(f"📍 {g.day} {AY_ADI[g.month]} {GUN_ADI[g.weekday()]}: " + ("; ".join(parca) if parca else "yağış beklenmiyor") + ".")
     kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
     bas = "❄️ KAR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN" if kar_var else "🌧️ YAĞMUR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN"
-    return (f"{bas}\n\nMGM tahminlerine göre önümüzdeki iki gün:\n" + "\n".join(sat) +
+    return (f"{bas}\n\nMGM tahminlerine göre{' önümüzdeki iki gün' if len(gunler) > 1 else ''}:\n" + "\n".join(sat) +
             "\n\nSenin ilinde ne yağacak? İlini yorumlara yaz! 👇\n\nKaynak: MGM\n\n"
             "#havadurumu #kar #yağmur #bugunhavanasil")
+
+
+SOZ = {"yk": "yoğun kar", "k": "kar", "kk": "karla karışık yağmur", "y": "yağmur"}
+
+
+def seslendirme_metinleri(veri, gun, yarin=True):
+    """Giriş, 7 bölge ve kapanış için okunacak cümleler (ekranda görünenler)."""
+    v = veri[0]
+    kar_var = any(x in ("yk", "k", "kk") for x in v.values())
+    ne = "kar" if kar_var else "yağmur"
+    kim = "Yarın" if yarin else "Bugün"
+    out = [f"{kim}, {gun.day} {AY_ADI[gun.month]} {GUN_ADI[gun.weekday()]}, {ne} nereye yağacak? Bölge bölge bakalım."]
+    for b in BOLGELER:
+        ad = b + (" Bölgesi" if "Anadolu" not in b else "")
+        parca = []
+        for k in SIRA:
+            il = [i for i in BOLGELER[b] if v.get(i) == k]
+            if not il:
+                continue
+            parca.append(f"{', '.join(il[:-1]) + ' ve ' if len(il) > 1 else ''}{ekle_eki(il[-1])} {SOZ[k]}" if len(il) <= 3
+                         else f"{len(il)} ilde {SOZ[k]}")
+        out.append(f"{ad}. " + (", ".join(parca[:3]) + " bekleniyor." if parca else "Yağış beklenmiyor."))
+    out.append("Senin ilinde ne yağacak? İlini yorumlara yaz, takip edip bildirimleri açmayı unutma!")
+    return out
+
+
+def seslendir_ve_sureler(metinler, klasor):
+    """Her parçayı seslendirir (WaveNet E, olmazsa Edge). Döner: (sureler, [(dosya, süre) ya da None])."""
+    try:
+        from ses import oku
+    except Exception as e:
+        print("Ses modülü yok:", e)
+        return None, []
+    sesler = []
+    for j, m in enumerate(metinler):
+        try:
+            sesler.append(oku(m, os.path.join(klasor, f"_ses{j}.mp3")))
+        except Exception as e:
+            print("Seslendirilemedi:", m[:40], e)
+            sesler.append(None)
+    if not any(sesler):
+        return None, []
+    d = [x[1] if x else 0 for x in sesler]
+    giris = max(4.2, 0.4 + d[0] + 0.5)
+    bolge = [max(3.6, 0.4 + x + 0.45) for x in d[1:-1]]
+    son = max(3.8, 0.4 + d[-1] + 0.8)
+    return (giris, bolge, son), sesler
+
+
+def sesi_ekle(mp4, sureler, sesler):
+    """Parçaları kendi sahnelerinin başına (0,4 sn sonra) yerleştirir."""
+    giris, bolge, _ = sureler
+    baslar = [0] + [giris + sum(bolge[:i]) for i in range(len(bolge))] + [giris + sum(bolge)]
+    girdi, fc, etiket = [], [], []
+    for j, (x, t0) in enumerate(zip(sesler, baslar)):
+        if not x:
+            continue
+        n = len(girdi) // 2 + 1
+        girdi += ["-i", x[0]]
+        ms = int((t0 + 0.4) * 1000)
+        fc.append(f"[{n}:a]aformat=channel_layouts=stereo,adelay={ms}:all=1[s{j}]"); etiket.append(f"[s{j}]")
+    fc.append("".join(etiket) + f"amix=inputs={len(etiket)}:duration=longest:normalize=0,apad[a]")
+    gecici = mp4[:-4] + "_sesli.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4] + girdi + ["-filter_complex", ";".join(fc),
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest",
+                    "-movflags", "+faststart", gecici], check=True)
+    os.replace(gecici, mp4)
 
 
 def main():
@@ -471,18 +526,31 @@ def main():
     a.add_argument("--cikti", default="yayin/bolge")
     a.add_argument("--gun", help="ilk gün (YYYY-AA-GG)")
     a.add_argument("--demo", action="store_true")
+    a.add_argument("--sessiz", action="store_true", help="seslendirme yapma")
     a = a.parse_args()
     simdi = datetime.datetime.now(TR)
     g1 = datetime.date.fromisoformat(a.gun) if a.gun else simdi.date() + datetime.timedelta(days=0 if simdi.hour < 12 else 1)
-    gunler = [g1, g1 + datetime.timedelta(days=1)]
+    gunler = [g1]  # akşam paylaşımı: yalnızca ertesi gün
     os.makedirs(a.cikti, exist_ok=True)
     for f in ("reels.mp4", "caption.txt"):
         if os.path.exists(os.path.join(a.cikti, f)):
             os.remove(os.path.join(a.cikti, f))
-    veri = demo() if a.demo else tahminler(gunler, simdi)
+    veri = demo()[:1] if a.demo else tahminler(gunler, simdi)
     if not any(v for gun in veri for v in gun.values()):
-        return print("İki günde de yağış beklenmiyor, video üretilmedi")
-    sure = video(veri, gunler, os.path.join(a.cikti, "reels.mp4"))
+        return print("Yağış beklenmiyor, video üretilmedi")
+    mp4 = os.path.join(a.cikti, "reels.mp4")
+    yarin = g1 == simdi.date() + datetime.timedelta(days=1)
+    sureler, sesler = (None, []) if a.sessiz else seslendir_ve_sureler(seslendirme_metinleri(veri, g1, yarin), a.cikti)
+    sure = video(veri, gunler, mp4, sureler=sureler, yarin=yarin)
+    if sureler:
+        try:
+            sesi_ekle(mp4, sureler, sesler)
+            print("Seslendirme eklendi")
+        except Exception as e:
+            print("Seslendirme eklenemedi, sessiz devam:", e)
+    for x in sesler:
+        if x and os.path.exists(x[0]):
+            os.remove(x[0])
     open(os.path.join(a.cikti, "caption.txt"), "w", encoding="utf-8").write(aciklama(veri, gunler))
     print(f"Bölge videosu hazır ({sure:.1f} sn)")
 
