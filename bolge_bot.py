@@ -362,13 +362,13 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
         a = ease((t - bas_t) / .35)
         fb = metni_sigdir(d, bas, "Black", 84, W - 140)
         yazi(img, bas, fb, LACI, 368, alfa=a, dy=(1 - a) * 26)
-        alt = (f"{bi + 1}/7 bölge · {gad} tahmini" if b else f"7 bölge · {gad} kar ve yağmur tahmini")
+        alt = (f"{bi + 1}/7 bölge · {GUN_ADI[g1.weekday()]} tahmini" if b else f"7 bölge · {GUN_ADI[g1.weekday()]} kar ve yağmur tahmini")
         yazi(img, alt, font("Bold", 32), GRI, 440, alfa=a)
         d = ImageDraw.Draw(img, "RGBA")
 
         # --- gün rozeti (tek gün: ertesi gün) ---
         fa, fbb = font("Black", 38), font("Bold", 30)
-        r1, r2 = ("YARIN", gad) if yarin else (gad, gtar)  # sağ üstte tarih zaten var
+        r1, r2 = ("YARIN" if yarin else "BUGÜN", GUN_ADI[g1.weekday()])  # sağ üstte tarih zaten var
         w = d.textlength(r1, font=fa) + 16 + d.textlength(r2, font=fbb)
         x0, x1, y0, y1 = W / 2 - w / 2 - 70, W / 2 + w / 2 + 70, 488, 568
         d.rounded_rectangle([x0, y0, x1, y1], radius=40, fill=SARI)
@@ -462,7 +462,7 @@ def seslendirme_metinleri(veri, gun, yarin=True):
     v = veri[0]
     kar_var = any(x in ("yk", "k", "kk") for x in v.values())
     ne = "kar" if kar_var else "yağmur"
-    kim = "Yarın" if yarin else f"{GUN_ADI[gun.weekday()]} günü"
+    kim = "Yarın" if yarin else "Bugün"
     out = [f"{kim}, {gun.day} {AY_ADI[gun.month]} {GUN_ADI[gun.weekday()]}, {ne} nereye yağacak? Bölge bölge bakalım."]
     for b in BOLGELER:
         ad = b + (" Bölgesi" if "Anadolu" not in b else "")
