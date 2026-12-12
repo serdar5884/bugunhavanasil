@@ -22,7 +22,7 @@ jobs:
       - name: Sesli videoları üret
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
-        run: python -u tts_onizleme.py
+        run: SADECE_SES=1 python -u tts_onizleme.py
       - name: Çıktıları ayrı dala koy (ses-onizleme-cikti; main'e dokunmaz)
         run: |
           cd cikti

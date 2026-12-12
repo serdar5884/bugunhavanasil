@@ -56,10 +56,12 @@ def uret(etiket, konus=None):
     print(f"[{etiket}] hazır")
 
 
-if __name__ == "__main__":
+def ana():
     os.makedirs("cikti", exist_ok=True)
     if not ANAHTAR:
         sys.exit("GOOGLE_TTS_API_KEY yok")
+    if os.environ.get("SADECE_SES") == "1":
+        return sadece_ses()
     try:
         tr = [v["name"] for v in istek("voices?languageCode=tr-TR").get("voices", [])]
         print("Google Türkçe sesler:", ", ".join(sorted(tr)))
@@ -71,3 +73,29 @@ if __name__ == "__main__":
         if tr and ad not in tr:
             print(f"[{etiket}] {ad} listede yok, atlandı"); continue
         uret(etiket, (ad, hiz))
+
+
+ERKEK = [("wavenet_E", "tr-TR-Wavenet-E", 1.08)] + [(f"chirp3hd_{a}", f"tr-TR-Chirp3-HD-{a}", 1.0)
+                                                   for a in ("Orus", "Puck", "Iapetus", "Algenib", "Enceladus", "Sadaltager")]
+
+
+def sadece_ses():
+    """Yalnız ses dosyaları (hızlı karşılaştırma): il özel Reels'in sesli yorumu, her erkek sesiyle."""
+    import datetime, il_ozel, ses
+    gun = int(os.environ.get("ONIZLEME_GUN", "2"))
+    tarih = datetime.datetime.now(il_ozel.TR).date() + datetime.timedelta(days=gun - 1)
+    merkez, ilceler = il_ozel.veri_cek(IL)
+    ym = il_ozel.emojisiz(il_ozel.hava_yorumu(IL, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
+                                                           if tarih.isoformat() in v], tarih))
+    metin = ses.okunur(ym)
+    print("Metin:", metin)
+    for etiket, ad, hiz in ERKEK:
+        try:
+            y, d = google_konus(ad, hiz)(metin, os.path.join("cikti", f"{IL}_{etiket}.mp3"))
+            print(f"[{etiket}] {d:.1f} sn")
+        except Exception as e:
+            print(f"[{etiket}] olmadı:", e)
+
+
+if __name__ == "__main__":
+    ana()
