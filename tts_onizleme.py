@@ -40,9 +40,9 @@ def google_konus(ad, hiz):
 
 def uret(etiket, konus=None):
     """il_ozel'i bir kez çalıştırır (yalnız 1. varyant), videoyu cikti/<etiket>.mp4 olarak kopyalar."""
-    kod = ("import sys, ses, il_ozel, tts_onizleme as t\n"
+    kod = ("import os, sys, ses, il_ozel, tts_onizleme as t\n"
            + (f"ses.konus = t.google_konus({konus[0]!r}, {konus[1]!r})\n" if konus else "")
-           + f"sys.argv = ['il_ozel.py', '--il', {IL!r}, '--gun', '1', '--video', '--varyant', '1', '--cikti', 'tmp_{etiket}']\n"
+           + f"sys.argv = ['il_ozel.py', '--il', {IL!r}, '--gun', os.environ.get('ONIZLEME_GUN', '2'), '--video', '--varyant', '1', '--cikti', 'tmp_{etiket}']\n"
            + "il_ozel.main()\n")
     r = subprocess.run([sys.executable, "-c", kod])
     mp4 = sorted(f for f in os.listdir(f"tmp_{etiket}") if f.endswith(".mp4") and "_" in f
