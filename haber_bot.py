@@ -160,6 +160,21 @@ def foto_zemin(olay, anahtar):
     return ImageEnhance.Brightness(src.crop((x0, y0, x0 + W, y0 + H))).enhance(0.45)
 
 
+def haber_cumlesi(x):
+    if x.get("can_kaybi"):
+        return f"{bulunma(x['il'])} {'sel' if x['olay'] == 'SEL' else 'çığ'} felaketi: can kaybı yaşandı."
+    if x.get("tahmin"):
+        return f"{bulunma(x['il'])} {CUMLE_TAHMIN[x['olay']]}."
+    return f"{bulunma(x['il'])} {CUMLE[x['olay']]}."
+
+
+def anons(x):
+    """Reels'te sesli okunan metin: kartta yazanlar (kaynak ve tarih okunmaz)."""
+    giris = "Hava uyarısı!" if x.get("tahmin") else "Son dakika!"
+    bas = " Hayatını kaybedenlerin yakınlarına başsağlığı diliyoruz." if x.get("can_kaybi") else ""
+    return f"{giris} {haber_cumlesi(x)}{bas} Bölgedeyseniz resmi kurumların uyarılarını takip edin."
+
+
 def haber_gorseli(x, yol):
     renk = x["renk"]
     img = foto_zemin(x["olay"], x["il"]) or _zemin((20, 22, 30), tuple(int(c * .5) for c in renk))
@@ -188,13 +203,7 @@ def haber_gorseli(x, yol):
     iw = d.textlength(il, font=f_il)
     d.rounded_rectangle([W / 2 - iw / 2 - 40, 790, W / 2 + iw / 2 + 40, 920], radius=30, fill=renk)
     d.text((W / 2 - iw / 2, 800), il, font=f_il, fill="white")
-    # kendi cümlemiz
-    if x.get("can_kaybi"):
-        cumle = f"{bulunma(x['il'])} {'sel' if x['olay'] == 'SEL' else 'çığ'} felaketi: can kaybı yaşandı."
-    elif tahmin:
-        cumle = f"{bulunma(x['il'])} {CUMLE_TAHMIN[x['olay']]}."
-    else:
-        cumle = f"{bulunma(x['il'])} {CUMLE[x['olay']]}."
+    cumle = haber_cumlesi(x)  # kendi cümlemiz
     f_c = font("SemiBold", 52)
     y = 1010
     for s in _sar(d, cumle, f_c, W - 2 * M):
@@ -257,7 +266,7 @@ def main():
         yeni.append(anahtar)
         dosya = os.path.join(a.cikti, f"haber_{bugun.replace('-', '')}_{len(yeni)}_{hashlib.md5(anahtar.encode()).hexdigest()[:6]}.jpg")
         haber_gorseli(x, dosya)
-        kayit = {"gorsel": dosya, "tur": "hikaye",
+        kayit = {"gorsel": dosya, "tur": "hikaye", "anons": anons(x),
                  "hareket": {"ÇIĞ": "kar", "KAR": "kar", "SEL": "yagmur", "YAĞIŞ": "yagmur", "HEYELAN": "yagmur",
                              "HORTUM": "firtina", "FIRTINA": "firtina", "DOLU": "firtina", "YILDIRIM": "firtina",
                              "SİS": "sis"}.get(x["olay"]),

@@ -437,8 +437,8 @@ def uyari(klasor):
                     print("İl listesi sayfası eklenemedi:", e)
             if mp4 and p.get("anons"):  # kısa sesli anons (ilk kartın üstünde); olmazsa sessiz devam
                 try:
-                    from ses import konus, seslendir
-                    sy, dd = konus(p["anons"], mp4[:-4] + "_anons.mp3")  # hızlandırılmaz: süre konuşmaya göre uzar
+                    from ses import oku, okunur, seslendir
+                    sy, dd = oku(okunur(p["anons"]), mp4[:-4] + "_anons.mp3")  # hızlandırılmaz: süre konuşmaya göre uzar
                     mp4 = seslendir(mp4, sy, dd, mp4[:-4] + "_sesli.mp4")
                 except Exception as e:
                     print("Sesli anons eklenemedi:", e)

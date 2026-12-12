@@ -298,6 +298,23 @@ def main(klasor):
     subprocess.run(komut, check=True)
     from hareket import guvenli_alan
     guvenli_alan(cikti)  # tam ekranda kırpılmasın
+    if satir:  # açılış başlığı sayfanın sesiyle okunur; müzik konuşma boyunca kısılır
+        try:
+            import re
+            from ses import oku, okunur
+            sy, d = oku(okunur(re.sub(r"^[^\wÇĞİÖŞÜçğıöşü]+", "", satir)), os.path.join(tmp, "kanca.mp3"))
+            if d < toplam - 1.5:
+                son_t = 0.4 + d + 0.3
+                af = (f"[0:a]volume='0.25+0.75*clip((t-{son_t:.2f})/0.6,0,1)':eval=frame[m];"
+                      "[1:a]adelay=400:all=1,apad[s];[m][s]amix=inputs=2:duration=first:normalize=0[a]")
+                yeni = cikti[:-4] + "_sesli.mp4"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", cikti, "-i", sy, "-filter_complex", af,
+                                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                                "-movflags", "+faststart", yeni], check=True)
+                os.replace(yeni, cikti)
+                print(f"Açılış sesli okundu ({d:.1f} sn)")
+        except Exception as e:
+            print("Açılış seslendirilemedi, müzikli devam:", e)
     Image.open(kareler[0]).save(os.path.join(klasor, "reels_kapak.jpg"), quality=90)
     print(f"Reels hazır: {cikti} ({toplam:.1f} sn, {os.path.getsize(cikti) // 1024} KB)")
 

@@ -41,7 +41,9 @@ def okunur(metin):
     m = re.sub(r"\(([^)]*°[^)]*)\)", lambda x: " (" + x.group(1) + ") ", metin)
     m = re.sub(r"-(\d)", r"eksi \1", m)
     m = m.replace("°C", " derece").replace("°", " derece").replace("/", " ile ").replace("(", ", ").replace(")", ",")
-    return re.sub(r"\s+", " ", m).strip()
+    m = re.sub(r"derece'(\w)", r"derece\1", m)  # 20 derece'den -> 20 dereceden
+    m = re.sub(r"\s+([,.!?])", r"\1", re.sub(r"\s+", " ", m))  # "yarın , 13 Aralık," -> "yarın, 13 Aralık,"
+    return re.sub(r",+(?=[,.!?])", "", m).strip()  # "9 il,." -> "9 il."
 
 
 def seslendir(mp4, sy, d, cikti, muzik=None, min_sure=12, gecik=0.9, nefes=0.8):
@@ -100,17 +102,20 @@ def google_konus(metin, yol):
     return yol, sure(yol)
 
 
-def ses_hazirla(metin, yol):
-    """İl özel yorumunu önceden seslendirir (video bu süreye göre üretilsin diye). Önce Google WaveNet E,
-    olmazsa Edge (Ahmet) sesi. Döner: (dosya, süre) ya da None."""
-    metin = okunur(metin)
+def oku(metin, yol):
+    """Sayfanın sesi: önce Google WaveNet E, olmazsa Edge (Ahmet). Döner: (dosya, süre); ikisi de olmazsa hata."""
     if os.environ.get("GOOGLE_TTS_API_KEY"):
         try:
             return google_konus(metin, yol)
         except Exception as e:
             print("Google sesi olmadı, Edge sesine geçiliyor:", e)
+    return konus(metin, yol)
+
+
+def ses_hazirla(metin, yol):
+    """İl özel yorumunu önceden seslendirir (video bu süreye göre üretilsin diye). Döner: (dosya, süre) ya da None."""
     try:
-        return konus(metin, yol)
+        return oku(okunur(metin), yol)
     except Exception as e:
         print("Yorum seslendirilemedi:", e)
         return None
@@ -127,7 +132,7 @@ def sesli_ekle(mp4, metin, sure=12, hazir=None):
     <ad>_konusma.mp4 olarak ayrıca saklanır. Hiç hızlandırmaz, süreyi uzatır. Hata olursa videoya dokunmaz. Döner: True/False.
     hazir: ses_hazirla'nın döndürdüğü (dosya, süre); verilirse yeniden seslendirilmez."""
     try:
-        sy, d = hazir or konus(okunur(metin), mp4[:-4] + "_yorum.mp3")
+        sy, d = hazir or oku(okunur(metin), mp4[:-4] + "_yorum.mp3")
         konusma = mp4[:-4] + "_konusma.mp4"
         seslendir(mp4, sy, d, konusma, None, sure)
         var = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", mp4],

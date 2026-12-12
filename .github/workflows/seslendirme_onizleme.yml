@@ -1,0 +1,24 @@
+name: Seslendirme önizlemesi (paylaşım yok)
+on:
+  push:
+    branches: [seslendirme-onizleme]
+permissions:
+  contents: write
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+      - env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: python -u seslendirme_onizleme.py
+      - run: |
+          cd cikti && git init -q && git checkout -q -b ses-onizleme-cikti
+          git config user.name onizleme && git config user.email onizleme@users.noreply.github.com
+          git add -A && git commit -qm onizleme
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ses-onizleme-cikti
