@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       KLASOR: ${{ inputs.klasor }}
     steps:

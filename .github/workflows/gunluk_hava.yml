@@ -16,6 +16,7 @@ permissions:
 
 env:
   IG_TOKEN: ${{ secrets.IG_TOKEN }}
+  GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
 
 jobs:
   hava:
@@ -30,8 +31,6 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg
           pip install -r requirements.txt
       - name: Görselleri üret
-        env:
-          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
         run: |
           if [ "${{ github.event.schedule }}" = "13 17 * * *" ]; then GUN=2; else GUN=${{ inputs.gun || '1' }}; fi
           if [ "$GUN" = "2" ]; then KLASOR=yayin/aksam; elif [ "$GUN" = "hs" ]; then KLASOR=yayin/haftasonu; else KLASOR=yayin/gunluk; fi

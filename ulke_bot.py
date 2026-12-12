@@ -244,6 +244,14 @@ def tarih_rozeti(d, x, y, t):
     d.text((x + kw + 30, y + 100), gun + ek, font=f_gun, fill=SARI)
 
 
+def anons(o):
+    """Reels'te sesli okunan metin: kartın başlığı, açıklaması ve liste ipucu (kartta yazanlar)."""
+    from ses import kucuk
+    alt_baslik = o.get("alt_baslik") or (f"{gun_adi(o['tarih'])} {len(o['iller'])} ilde" if o.get("iller") else "")
+    ipucu = o.get("ipucu") or (f"{len(o['iller'])} ilin listesi sonraki sayfada." if o.get("iller") else "")
+    return " ".join(x for x in (f"{alt_baslik} {kucuk(o['baslik'])}".strip(), paragraf(o), ipucu.replace("»", "").strip()) if x)
+
+
 def kart(o, yol):
     renk = o.get("tema") == "renkli"
     if renk:
@@ -622,7 +630,7 @@ def main():
                 dikey(p, h2)
                 ekler.append(h2)
             kayit["ek"] = ekler
-        paylasim.append({**kayit, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": caption(o),
+        paylasim.append({**kayit, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": caption(o), "anons": anons(o),
                          "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])})
         if len(paylasim) >= 3:  # bir seferde en fazla 3 gelişme
             break
