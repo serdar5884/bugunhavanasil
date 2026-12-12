@@ -77,10 +77,13 @@ def ana():
 
 
 ERKEK = [  # (etiket, ses, hız, perde, heyecanlı metin)
-    ("wavenet_E_heyecanli", "tr-TR-Wavenet-E", 1.18, 2.0, True),
-    ("chirp3hd_Puck_heyecanli", "tr-TR-Chirp3-HD-Puck", 1.12, 0, True),
-    ("chirp3hd_Fenrir_heyecanli", "tr-TR-Chirp3-HD-Fenrir", 1.12, 0, True),
-    ("chirp3hd_Orus_heyecanli", "tr-TR-Chirp3-HD-Orus", 1.12, 0, True),
+    ("wavenet_E", "tr-TR-Wavenet-E", 1.08, 0, False),
+    ("chirp3hd_Orus", "tr-TR-Chirp3-HD-Orus", 1.0, 0, False),
+    ("chirp3hd_Iapetus", "tr-TR-Chirp3-HD-Iapetus", 1.0, 0, False),
+    ("chirp3hd_Algenib", "tr-TR-Chirp3-HD-Algenib", 1.0, 0, False),
+    ("chirp3hd_Enceladus", "tr-TR-Chirp3-HD-Enceladus", 1.0, 0, False),
+    ("chirp3hd_Sadaltager", "tr-TR-Chirp3-HD-Sadaltager", 1.0, 0, False),
+    ("chirp3hd_Schedar", "tr-TR-Chirp3-HD-Schedar", 1.0, 0, False),
 ]
 
 
