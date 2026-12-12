@@ -50,7 +50,12 @@ def seslendir(mp4, sy, d, cikti, muzik=None, min_sure=12, gecik=0.9, nefes=0.8):
     video = sure(mp4)
     toplam = max(min_sure, video, gecik + d + nefes)
     uz = max(0.0, toplam - video)
-    vf = f"[0:v]tpad=stop_mode=clone:stop_duration={uz:.2f}[v]" if uz > 0.05 else "[0:v]null[v]"
+    if uz > 0.05:  # yedek: videonun sonundaki kararmadan önceki kare dondurulur, kararma yeni sona taşınır
+        kes = max(1.0, video - 1.0)
+        vf = (f"[0:v]trim=0:{kes:.2f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={toplam - kes:.2f},"
+              f"fade=t=out:st={toplam - 0.8:.2f}:d=0.8[v]")
+    else:
+        vf = "[0:v]null[v]"
     if muzik is None:
         af = f"[1:a]adelay={int(gecik * 1000)}|{int(gecik * 1000)},apad[a]"
     else:
@@ -62,11 +67,27 @@ def seslendir(mp4, sy, d, cikti, muzik=None, min_sure=12, gecik=0.9, nefes=0.8):
     return cikti
 
 
-def sesli_ekle(mp4, metin, sure=12):
-    """Hareketli kart videosuna yorumu okur; müzik altta %16'ya iner. Müzikli kopyalar için sade sesli sürüm
-    <ad>_konusma.mp4 olarak ayrıca saklanır. Hiç hızlandırmaz, süreyi uzatır. Hata olursa videoya dokunmaz. Döner: True/False."""
+def ses_hazirla(metin, yol):
+    """Yorumu önceden seslendirir (video bu süreye göre üretilsin diye). Döner: (dosya, süre) ya da None."""
     try:
-        sy, d = konus(okunur(metin), mp4[:-4] + "_yorum.mp3")
+        return konus(okunur(metin), yol)
+    except Exception as e:
+        print("Yorum seslendirilemedi:", e)
+        return None
+
+
+def gerekli_sure(d, min_sure=12, gecik=0.9, nefes=0.8):
+    """Konuşma d saniye sürüyorsa videonun olması gereken süresi (tam saniye, en az min_sure)."""
+    import math
+    return max(min_sure, math.ceil(gecik + d + nefes + 0.2))
+
+
+def sesli_ekle(mp4, metin, sure=12, hazir=None):
+    """Hareketli kart videosuna yorumu okur; müzik altta %16'ya iner. Müzikli kopyalar için sade sesli sürüm
+    <ad>_konusma.mp4 olarak ayrıca saklanır. Hiç hızlandırmaz, süreyi uzatır. Hata olursa videoya dokunmaz. Döner: True/False.
+    hazir: ses_hazirla'nın döndürdüğü (dosya, süre); verilirse yeniden seslendirilmez."""
+    try:
+        sy, d = hazir or konus(okunur(metin), mp4[:-4] + "_yorum.mp3")
         konusma = mp4[:-4] + "_konusma.mp4"
         seslendir(mp4, sy, d, konusma, None, sure)
         var = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", mp4],

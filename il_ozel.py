@@ -481,14 +481,23 @@ def main():
                     print("Hareketli:", animasyon(a.il, merkez, ilceler, tarih, yol, gun, tema=k))
             except Exception as e:
                 print("Hareketli görsel üretilemedi:", e)
-            mp4, kapak, sanatci = (video(yol, hikaye=True) if hikaye_k and kod else
-                                   hazir_tasarim.video(yol) if hazir else video(yol))
+            ym, ses_h, vsure = None, None, 12
             if YORUM and os.environ.get("SESLI_OKUMA", "1") == "1":  # kart altındaki hava yorumu sesli okunur
+                try:  # önce seslendir: video konuşma bitene kadar sürsün (görüntü kararıp kaybolmasın)
+                    from ses import ses_hazirla, gerekli_sure
+                    ym = emojisiz(hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
+                                                             if tarih.isoformat() in v], tarih))
+                    ses_h = ses_hazirla(ym, yol[:-4] + "_yorum.mp3")
+                    if ses_h:
+                        vsure = gerekli_sure(ses_h[1])
+                except Exception as e:
+                    print("Sesli yorum hazırlanamadı:", e)
+            mp4, kapak, sanatci = (video(yol, sure=vsure, hikaye=True) if hikaye_k and kod else
+                                   hazir_tasarim.video(yol, sure=vsure) if hazir else video(yol, sure=vsure))
+            if ym and ses_h:
                 try:
                     from ses import sesli_ekle
-                    ym = hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
-                                                    if tarih.isoformat() in v], tarih)
-                    print("Sesli yorum:", sesli_ekle(mp4, emojisiz(ym)))
+                    print(f"Sesli yorum ({ses_h[1]:.1f} sn konuşma, {vsure} sn video):", sesli_ekle(mp4, ym, hazir=ses_h))
                 except Exception as e:
                     print("Sesli yorum eklenemedi:", e)
             if sanatci:
