@@ -67,10 +67,50 @@ def seslendir(mp4, sy, d, cikti, muzik=None, min_sure=12, gecik=0.9, nefes=0.8):
     return cikti
 
 
+GOOGLE_SES, GOOGLE_HIZ = "tr-TR-Wavenet-E", 1.08  # il özel Reels sesi (kullanıcının seçimi)
+
+
+def google_konus(metin, yol):
+    """Google Cloud TTS (WaveNet E) ile seslendirir. Anahtar GOOGLE_TTS_API_KEY'den okunur; adresi hiç yazdırılmaz."""
+    import base64, json, urllib.error, urllib.request
+    anahtar = os.environ.get("GOOGLE_TTS_API_KEY", "")
+    if not anahtar:
+        raise RuntimeError("GOOGLE_TTS_API_KEY yok")
+    govde = {"input": {"text": metin}, "voice": {"languageCode": "tr-TR", "name": GOOGLE_SES},
+             "audioConfig": {"audioEncoding": "MP3", "speakingRate": GOOGLE_HIZ}}
+    req = urllib.request.Request(f"https://texttospeech.googleapis.com/v1/text:synthesize?key={anahtar}",
+                                 data=json.dumps(govde).encode(), headers={"Content-Type": "application/json"})
+    son = None
+    for _ in range(3):
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=60)); break
+        except urllib.error.HTTPError as e:  # yalnız hata kodu ve gövdesi, anahtarlı adres değil
+            son = f"HTTP {e.code}: {e.read().decode(errors='ignore')[:200]}"
+        except Exception as e:
+            son = type(e).__name__
+        time.sleep(2)
+    else:
+        raise RuntimeError(f"Google seslendirme olmadı ({son})")
+    ham = yol[:-4] + "_ham.mp3"
+    with open(ham, "wb") as f:
+        f.write(base64.b64decode(r["audioContent"]))
+    kes = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", ham, "-af", f"{kes},areverse,{kes},areverse,volume=1.6", yol], check=True)
+    os.remove(ham)
+    return yol, sure(yol)
+
+
 def ses_hazirla(metin, yol):
-    """Yorumu önceden seslendirir (video bu süreye göre üretilsin diye). Döner: (dosya, süre) ya da None."""
+    """İl özel yorumunu önceden seslendirir (video bu süreye göre üretilsin diye). Önce Google WaveNet E,
+    olmazsa Edge (Ahmet) sesi. Döner: (dosya, süre) ya da None."""
+    metin = okunur(metin)
+    if os.environ.get("GOOGLE_TTS_API_KEY"):
+        try:
+            return google_konus(metin, yol)
+        except Exception as e:
+            print("Google sesi olmadı, Edge sesine geçiliyor:", e)
     try:
-        return konus(okunur(metin), yol)
+        return konus(metin, yol)
     except Exception as e:
         print("Yorum seslendirilemedi:", e)
         return None
