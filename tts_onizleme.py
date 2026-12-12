@@ -23,12 +23,13 @@ def istek(yol, govde=None):
         raise RuntimeError(f"Google TTS hata {e.code}: {e.read().decode()[:400]}") from None
 
 
-def google_konus(ad, hiz):
+def google_konus(ad, hiz, perde=0.0):
     import ses
     def konus(metin, yol):
         print(f"[{ad}] {len(metin)} karakter")
         r = istek("text:synthesize", {"input": {"text": metin}, "voice": {"languageCode": "tr-TR", "name": ad},
-                                      "audioConfig": {"audioEncoding": "MP3", "speakingRate": hiz}})
+                                      "audioConfig": {"audioEncoding": "MP3", "speakingRate": hiz,
+                                                      **({"pitch": perde} if perde else {})}})
         ham = yol[:-4] + "_ham.mp3"
         open(ham, "wb").write(base64.b64decode(r["audioContent"]))
         kes = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02"
@@ -75,8 +76,20 @@ def ana():
         uret(etiket, (ad, hiz))
 
 
-ERKEK = [("wavenet_E", "tr-TR-Wavenet-E", 1.08)] + [(f"chirp3hd_{a}", f"tr-TR-Chirp3-HD-{a}", 1.0)
-                                                   for a in ("Orus", "Puck", "Iapetus", "Algenib", "Enceladus", "Sadaltager")]
+ERKEK = [  # (etiket, ses, hız, perde, heyecanlı metin)
+    ("wavenet_E_heyecanli", "tr-TR-Wavenet-E", 1.18, 2.0, True),
+    ("chirp3hd_Puck_heyecanli", "tr-TR-Chirp3-HD-Puck", 1.12, 0, True),
+    ("chirp3hd_Fenrir_heyecanli", "tr-TR-Chirp3-HD-Fenrir", 1.12, 0, True),
+    ("chirp3hd_Orus_heyecanli", "tr-TR-Chirp3-HD-Orus", 1.12, 0, True),
+]
+
+
+def heyecan(metin):
+    """Cümle sonlarını ünlemle bitirir (ses daha canlı okur): 'var , 14 derece' gibi boşlukları da toparlar."""
+    import re
+    m = re.sub(r"\s+,", ",", metin)
+    m = re.sub(r",\s*\.", ".", m)
+    return re.sub(r"\.(\s|$)", r"!\1", m)
 
 
 def sadece_ses():
@@ -89,9 +102,10 @@ def sadece_ses():
                                                            if tarih.isoformat() in v], tarih))
     metin = ses.okunur(ym)
     print("Metin:", metin)
-    for etiket, ad, hiz in ERKEK:
+    print("Heyecanlı metin:", heyecan(metin))
+    for etiket, ad, hiz, perde, hey in ERKEK:
         try:
-            y, d = google_konus(ad, hiz)(metin, os.path.join("cikti", f"{IL}_{etiket}.mp3"))
+            y, d = google_konus(ad, hiz, perde)(heyecan(metin) if hey else metin, os.path.join("cikti", f"{IL}_{etiket}.mp3"))
             print(f"[{etiket}] {d:.1f} sn")
         except Exception as e:
             print(f"[{etiket}] olmadı:", e)
