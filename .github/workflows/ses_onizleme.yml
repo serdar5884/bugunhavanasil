@@ -5,7 +5,7 @@ on:
     branches: [ses-onizleme]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   onizleme:
@@ -23,7 +23,10 @@ jobs:
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
         run: python -u tts_onizleme.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ses-onizleme
-          path: cikti/
+      - name: Çıktıları ayrı dala koy (ses-onizleme-cikti; main'e dokunmaz)
+        run: |
+          cd cikti
+          git init -q -b ses-onizleme-cikti
+          git config user.name "hava-bot"; git config user.email "hava-bot@users.noreply.github.com"
+          git add -A && git commit -qm "Ses önizleme çıktıları"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ses-onizleme-cikti
