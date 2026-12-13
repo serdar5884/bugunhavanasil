@@ -33,6 +33,10 @@ TEMALAR = [
          baslik="orta"),
     dict(ad="elektrik", ton=((30, 140, 255), (8, 24, 110)), oran=.62, vurgu=(0, 235, 255), kart=((20, 95, 225), (8, 40, 150)),
          baslik="orta"),  # @sivashaberajansi: parlak kraliyet mavisi, turkuaz vurgu
+    dict(ad="gokyuzu_sablon", ton=((25, 135, 240), (140, 205, 250)), oran=.85, vurgu=(20, 90, 200),
+         kart=((255, 255, 255), (232, 242, 253)), opak=225, koyu_kart=True, baslik_vurgu=(255, 236, 110)),  # Sivas eski gökyüzü şablonunun renkleri
+    dict(ad="krem_sablon", ton=((250, 241, 225), (238, 222, 198)), oran=.92, vurgu=(195, 95, 50),
+         kart=((247, 238, 224), (234, 221, 200)), opak=235, koyu_kart=True, baslik_renk=(200, 100, 60)),  # eski krem şablonu
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
 IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"]}  # 3.: sadece hikâye (@adana.haberi)
@@ -347,13 +351,15 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         ton = _dikey_degrade(W2, H2, *T["ton"]).convert(img.mode)
         img = Image.blend(img, ton, T.get("oran", .5))
     kr = T.get("kart")
-    cam = lambda box, r=24: _ck(img, box, r, renk=kr, opak=185 if kr else 165)
+    cam = lambda box, r=24: _ck(img, box, r, renk=kr, opak=T.get("opak", 185 if kr else 165))
+    koyu = T.get("koyu_kart")  # açık renkli kartlarda koyu yazı (eski hazır şablonların renkleri)
+    yazi, yazi2 = ((18, 30, 55), (80, 92, 115)) if koyu else ("white", (255, 255, 255, 210))
     d = ImageDraw.Draw(img, "RGBA")
     # açık zeminli temada başlık koyu yazılır
     ust_renk = img.getpixel((W2 // 2, 200))[:3]
     acik = sum(ust_renk) / 3 > 170
-    bas_renk = (18, 30, 55) if acik else "white"
-    bas_vurgu = (18, 30, 55) if acik else vurgu
+    bas_renk = T.get("baslik_renk") or ((18, 30, 55) if acik else "white")
+    bas_vurgu = T.get("baslik_vurgu") or ((18, 30, 55) if acik else vurgu)
     golge = (0, 0, 0, 0) if acik else (0, 0, 0, 110)
 
     def yaz(xy, s_, f, fill, o=4, **kw):
@@ -389,10 +395,10 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         ikon(d, tp, x + 82, yk + 122, 140)
         d.text((x + 160, yk + 18), f"{etk} · {GUN_KISA[dt.weekday()]}", font=font("ExtraBold", 34), fill=vurgu)
         fs = font("ExtraBold", 96)
-        d.text((x + 156, yk + 54), f"{v['max']}°", font=fs, fill="white")
+        d.text((x + 156, yk + 54), f"{v['max']}°", font=fs, fill=yazi)
         d.text((x + 164 + d.textlength(f"{v['max']}°", font=fs), yk + 98), f"/{v['min']}°", font=font("Bold", 42),
-               fill=(255, 255, 255, 215))
-        d.text((x + 160, yk + 170), mt, font=metni_sigdir(d, mt, "Bold", 32, kw - 175), fill="white")
+               fill=yazi2)
+        d.text((x + 160, yk + 170), mt, font=metni_sigdir(d, mt, "Bold", 32, kw - 175), fill=yazi)
     # kısa hava yorumu
     by = yk + kh + 22
     if YORUM:
@@ -414,7 +420,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         cam([M2, by, W2 - M2, by + bh], r=22)
         d.rounded_rectangle([M2 + 16, by + 20, M2 + 24, by + bh - 20], radius=4, fill=vurgu)
         for i, s_ in enumerate(sat):
-            d.text((M2 + 44, by + 16 + i * sa), s_, font=fy, fill="white")
+            d.text((M2 + 44, by + 16 + i * sa), s_, font=fy, fill=yazi)
         by += bh
     # ilçeler
     y0 = by + 70
@@ -432,11 +438,11 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         cam([x, y, x + cw, y + ch], r=18)
         mt, tp = HADISE.get(v["hadise"] or "", (v["hadise"] or "-", "bulut"))
         ikon(d, tp, x + 50, y + ch / 2, int(min(84, ch * .66, cw * .3)))
-        d.text((x + 98, y + ch * .30), v["il"], font=metni_sigdir(d, v["il"], "ExtraBold", 33, cw - 112), fill="white", anchor="lm")
+        d.text((x + 98, y + ch * .30), v["il"], font=metni_sigdir(d, v["il"], "ExtraBold", 33, cw - 112), fill=yazi, anchor="lm")
         fb = font("ExtraBold", int(min(48, ch * .4)))
-        d.text((x + 98, y + ch * .68), f"{v['max']}°", font=fb, fill="white", anchor="lm")
+        d.text((x + 98, y + ch * .68), f"{v['max']}°", font=fb, fill=yazi, anchor="lm")
         d.text((x + 104 + d.textlength(f"{v['max']}°", font=fb), y + ch * .72), f"/{v['min']}°", font=font("Bold", 28),
-               fill=(255, 255, 255, 205), anchor="lm")
+               fill=yazi2, anchor="lm")
     yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
     d.text((M2, ALT2 + 2), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24),
