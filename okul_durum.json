@@ -1,269 +1,5 @@
 {
- "_son_tarama": "2026-12-13T23:31:30.158702+03:00",
- "2026-12-10": {
-  "iller": {
-   "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
-   "Van": "Elle doğrulandı",
-   "Bolu": "Elle doğrulandı",
-   "Karabük": "Elle doğrulandı",
-   "Samsun": "Google Haberler: Samsun'da kar ve buzlanma nedeniyle 7 ilçede bazı okullarda eğitime ara verildi",
-   "Ordu": "Google Haberler: Ordu'nun iki ilçesinde eğitime kar tatili",
-   "İstanbul": "Google Haberler: İstanbul için lodos ve sağanak uyarısı! Meteoroloji ve AKOM tarih verdi: Yeni yağışlı sist",
-   "Çankırı": "Google Haberler: Çankırı'nın Bayramören ilçesinde olumsuz hava koşulları nedeniyle taşımalı eğitime ara ver",
-   "Afyonkarahisar": "Google Haberler: Afyonkarahisar'ın İhsaniye ilçesinde eğitime bir gün ara verildi",
-   "Erzincan": "Google Haberler: Erzincan'ın Üzümlü ilçesinde taşımalı eğitime 1 gün ara verildi",
-   "Düzce": "Google Haberler: Düzce'nin Yığılca ilçesinde taşımalı eğitime bugün ara verildi",
-   "Zonguldak": "Google Haberler: Zonguldak'ta taşımalı eğitime bir gün ara verildi"
-  },
-  "paylasilan": [
-   "Bolu (Gerede, Göynük, Dörtdivan, Kıbrıscık, Mengen, Mudurnu, Seben, Yeniçağa)",
-   "Çankırı (yalnızca taşımalı eğitim)",
-   "Karabük (Safranbolu, Eflani, Ovacık)",
-   "Kastamonu (Pınarbaşı, Küre, Şenpazar, Ağlı)",
-   "Van (Saray, Çatak, Özalp, Muradiye, Bahçesaray, Gevaş, Gürpınar)"
-  ],
-  "son": "2026-12-10T08:01:38.396311+03:00",
-  "kapsam": {
-   "Kastamonu": {
-    "tum": false,
-    "ilceler": [
-     "Pınarbaşı",
-     "Küre",
-     "Şenpazar",
-     "Ağlı"
-    ],
-    "elle": true,
-    "tasimali": false,
-    "tum_acik": false,
-    "notlar": [
-     "tasimali"
-    ],
-    "linkler": []
-   },
-   "Van": {
-    "tum": false,
-    "ilceler": [
-     "Saray",
-     "Çatak",
-     "Özalp",
-     "Muradiye",
-     "Bahçesaray",
-     "Gevaş",
-     "Gürpınar"
-    ],
-    "elle": true,
-    "tasimali": false,
-    "tum_acik": false,
-    "notlar": [],
-    "linkler": []
-   },
-   "Bolu": {
-    "tum": false,
-    "ilceler": [
-     "Gerede",
-     "Göynük",
-     "Dörtdivan",
-     "Kıbrıscık",
-     "Mengen",
-     "Mudurnu",
-     "Seben",
-     "Yeniçağa"
-    ],
-    "elle": true,
-    "tasimali": false,
-    "tum_acik": false,
-    "notlar": [],
-    "linkler": []
-   },
-   "Karabük": {
-    "tum": false,
-    "ilceler": [
-     "Safranbolu",
-     "Eflani",
-     "Ovacık"
-    ],
-    "elle": true,
-    "tasimali": false,
-    "tum_acik": false,
-    "notlar": [],
-    "linkler": []
-   },
-   "Samsun": {
-    "tum": false,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 7,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 13,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Ordu": {
-    "tum": false,
-    "ilceler": [
-     "Perşembe"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Sözcü Gazetesi"
-    ],
-    "kaynak_say": 31,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true
-   },
-   "İstanbul": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Hürriyet",
-     "Posta"
-    ],
-    "kaynak_say": 19,
-    "tasimali_kaynak": false,
-    "notlar": [],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true,
-    "teyit": {
-     "dogru": false,
-     "kapsam": "yok",
-     "ilceler": [],
-     "kaynak": "https://www.milligazete.com.tr/10-aralik-2026-okullar-tatil-mi-hangi-illerde-kar-tatili-var-istanbul-ve-ankara-valilik-aciklamalari",
-     "not": "10 Aralık 2026 Perşembe için İstanbul Valiliği veya kaymakamlıklardan tatil kararı bulunamadı. Taranan haberlerde bu tarih için İstanbul'da il geneli, ilçe veya taşımalı eğitim tatili yok, okulların normal devam etmesi bekleniyor. Tek İstanbul kararı Çatalca ve Silivri'de 7 Aralık içindi, başka güne ait olduğu için sayılmaz.",
-     "zaman": "2026-12-10T09:01:48.348430+03:00"
-    }
-   },
-   "Çankırı": {
-    "tum": false,
-    "ilceler": [
-     "Bayramören"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Hürriyet",
-     "Milliyet"
-    ],
-    "kaynak_say": 9,
-    "tasimali_kaynak": true,
-    "notlar": [
-     "tasimali"
-    ],
-    "linkler": [
-     "https://www.cnnturk.com/yerel-haberler/cankiri/cankirinin-bayramoren-ilcesinde-olumsuz-hava-kosullari-nedeniyle-tasimali-egitime-ara-verildi-3504746"
-    ],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true,
-    "teyit": {
-     "dogru": true,
-     "kapsam": "tasimali",
-     "ilceler": [
-      "Bayramören",
-      "Yapraklı"
-     ],
-     "kaynak": "https://www.cnnturk.com/yerel-haberler/cankiri/cankirinin-bayramoren-ilcesinde-olumsuz-hava-kosullari-nedeniyle-tasimali-egitime-ara-verildi-3504746",
-     "not": "Bayramören Kaymakamlığı (AA haberi) ve Yapraklı Kaymakamlığı, 10 Aralık 2026 Perşembe günü için yalnızca taşımalı eğitime ara verdi. Çankırı genelinde ya da diğer ilçelerde okul tatili duyurusu bulamadım. Okullar il genelinde tatil değil.",
-     "zaman": "2026-12-10T08:01:38.396311+03:00"
-    }
-   },
-   "Afyonkarahisar": {
-    "tum": false,
-    "ilceler": [
-     "İhsaniye"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 3,
-    "tasimali_kaynak": false,
-    "notlar": [
-     "gun:1"
-    ],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true
-   },
-   "Erzincan": {
-    "tum": false,
-    "ilceler": [
-     "Üzümlü"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 3,
-    "tasimali_kaynak": true,
-    "notlar": [
-     "tasimali",
-     "gun:1"
-    ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true
-   },
-   "Düzce": {
-    "tum": false,
-    "ilceler": [
-     "Yığılca"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 3,
-    "tasimali_kaynak": true,
-    "notlar": [
-     "tasimali"
-    ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true
-   },
-   "Zonguldak": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Habertürk"
-    ],
-    "kaynak_say": 4,
-    "tasimali_kaynak": true,
-    "notlar": [
-     "tasimali",
-     "gun:1"
-    ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true
-   }
-  },
-  "sayi": 2
- },
+ "_son_tarama": "2026-12-14T00:01:40.330863+03:00",
  "2026-12-11": {
   "iller": {
    "Ankara": "Google Haberler: Ankara'da beklenen kar yağışı nedeniyle okullar tatil edildi",
@@ -505,7 +241,8 @@
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
    "Samsun": "Google Haberler: Samsun'da 4 ilçede okullar tatil edildi!",
-   "Iğdır": "Google Haberler: İki ilde kar alarmı! 14 Aralık'ta okullar tatil edildi"
+   "Iğdır": "Google Haberler: İki ilde kar alarmı! 14 Aralık'ta okullar tatil edildi",
+   "Ordu": "Google Haberler: Ordu'nun Akkuş ilçesinde eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Samsun (Kavak, Havza, Vezirköprü, Ladik)",
@@ -524,7 +261,7 @@
      "Habertürk",
      "AA"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 18,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -573,7 +310,7 @@
      "AA",
      "CNN Türk"
     ],
-    "kaynak_say": 25,
+    "kaynak_say": 36,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -615,7 +352,7 @@
      "İnternet Haber",
      "TGRT Haber"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 23,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -627,9 +364,29 @@
      "kapsam": "yok",
      "ilceler": [],
      "kaynak": "https://www.turkiyegazetesi.com.tr/yasam/iki-ilde-kar-alarmi-14-aralikta-okullar-tatil-edildi-1835590",
-     "not": "Kaynak haber Iğdır'dan değil, Samsun (Kavak, Havza, Vezirköprü, Ladik) ve Sinop'tan bahsediyor. 13 Aralık akşamı itibarıyla Iğdır Valiliği ya da kaymakamlıklar 14 Aralık için il geneli, ilçe veya taşımalı eğitim tatili açıklamamış. Meteoroloji'nin kar bekleyen iller listesinde de Iğdır yok.",
-     "zaman": "2026-12-13T23:01:17.734531+03:00"
+     "not": "Kaynak haber Iğdır'dan değil, Samsun (Kavak, Havza, Vezirköprü, Ladik) ve Sinop için. 13 Aralık akşamı itibarıyla Iğdır Valiliği veya kaymakamlıkları 14 Aralık için tatil ya da taşımalı eğitim kararı açıklamadı. Iğdır'ın kar beklenen iller listesinde de yer almıyor.",
+     "zaman": "2026-12-14T00:01:40.330863+03:00"
     }
+   },
+   "Ordu": {
+    "tum": false,
+    "ilceler": [
+     "Akkuş"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 1
