@@ -1,1 +1,34 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261214_3_hikaye.jpg",
+  "ek": [],
+  "gonderi_gorsel": "yayin/okul/okul_20261214_3.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 14 ARALIK PAZARTESI (BUGÜN): OKULLAR TATİL!\n\nValilik açıklamalarına göre bugün (14 Aralık Pazartesi) 1 ilde eğitime ara verildi (yalnızca belirli ilçelerde). \n\n📍 Ordu (Akkuş)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Orduokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261214_3_iller_hikaye.jpg": 5
+  },
+  "ilk_sure": 3,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "14 Aralık Pazartesi, okullar tatil! Ordu bazı ilçelerinde tatil.",
+  "okul_anim": {
+   "iller": [
+    "Ordu (Akkuş)"
+   ],
+   "gun": "2026-12-14",
+   "simdi": "2026-12-14T00:31:11.663293+03:00"
+  },
+  "liste_ek": [
+   "yayin/okul/okul_20261214_3_iller_hikaye.jpg"
+  ]
+ }
+]
