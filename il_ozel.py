@@ -321,6 +321,129 @@ def gorsel(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     img.save(yol, quality=93)
 
 
+def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
+    """Reels için 1080x1920 doğrudan çizilen büyük yazılı düzen (kullanıcının seçtiği A tasarımı).
+    Eski kart 1080x1350 çizilip dikeye uzatılıyor ve küçültülüyordu; burada yazılar tam boyutta.
+    Ortak sayfanın tema renkleri (ton, kart, vurgu, logo) korunur."""
+    import hava_bot
+    from tasarim import cam_kart as _ck, _dikey_degrade, takvim_ikon
+    W2, H2, M2, UST2, ALT2 = 1080, 1920, 75, 70, 1810
+    t = tarih.isoformat()
+    m = merkez.get(t)
+    if not m:
+        raise RuntimeError(f"{il} için {t} tahmini yok")
+    ilce_v = [{"il": ad, **d[t]} for ad, d in sorted(ilceler.items(), key=lambda x: x[0].replace("Ş", "Sz").replace("İ", "Iz"))
+              if t in d]
+    eski_h = hava_bot.H
+    hava_bot.H = H2
+    try:
+        sahne = baskin_sahne([{"hadise": m["hadise"]}] * 3 + [{"hadise": v["hadise"]} for v in ilce_v])
+        img = sahne_ciz(sahne, il)
+    finally:
+        hava_bot.H = eski_h
+    T = TEMALAR[tema % len(TEMALAR)]
+    vurgu = T.get("vurgu", (255, 205, 0))
+    if T.get("ton"):
+        ton = _dikey_degrade(W2, H2, *T["ton"]).convert(img.mode)
+        img = Image.blend(img, ton, T.get("oran", .5))
+    kr = T.get("kart")
+    cam = lambda box, r=24: _ck(img, box, r, renk=kr, opak=185 if kr else 165)
+    d = ImageDraw.Draw(img, "RGBA")
+    # açık zeminli temada başlık koyu yazılır
+    ust_renk = img.getpixel((W2 // 2, 200))[:3]
+    acik = sum(ust_renk) / 3 > 170
+    bas_renk = (18, 30, 55) if acik else "white"
+    bas_vurgu = (18, 30, 55) if acik else vurgu
+    golge = (0, 0, 0, 0) if acik else (0, 0, 0, 110)
+
+    def yaz(xy, s_, f, fill, o=4, **kw):
+        d.text((xy[0] + o // 2, xy[1] + o), s_, font=f, fill=golge, **kw)
+        d.text(xy, s_, font=f, fill=fill, **kw)
+    if T.get("logo") and os.path.exists(T["logo"]):  # ortak sayfanın kendi logosu (isteğiyle), sağ üst
+        lg = Image.open(T["logo"]).convert("RGBA")
+        lw = 190
+        lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
+        img.alpha_composite(lg, (W2 - M2 + 40 - lw, 20)) if img.mode == "RGBA" else img.paste(lg, (W2 - M2 + 40 - lw, 20), lg)
+        d = ImageDraw.Draw(img, "RGBA")
+    gun_k = {1: "BUGÜN", 2: "YARIN"}.get(gun_no) or GUNLER[tarih.weekday()].replace("i", "İ").upper()
+    yaz((W2 / 2, UST2), f"{gun_k} HAVA NASIL?", font("ExtraBold", 48), bas_vurgu, o=3, anchor="mt")
+    il_b = il.replace("i", "İ").replace("ı", "I").upper()
+    yaz((W2 / 2, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, W2 - 2 * M2), bas_renk, o=6, anchor="mt")
+    tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
+    fd = font("Medium", 38)
+    tw = d.textlength(tr, font=fd)
+    takvim_ikon(d, (W2 - tw) / 2 - 26, UST2 + 236, 36, renk=(18, 30, 55, 220) if acik else (255, 255, 255, 220))
+    d.text(((W2 - tw) / 2 + 26, UST2 + 230), tr, font=fd, fill=bas_renk)
+    # merkez: iki gün yan yana
+    yarin = tarih + datetime.timedelta(days=1)
+    gunler2 = [(tarih, {1: "BUGÜN", 2: "YARIN"}.get(gun_no, GUN_KISA[tarih.weekday()].upper()))]
+    if merkez.get(yarin.isoformat()):
+        gunler2.append((yarin, {1: "YARIN", 2: "ÖBÜR GÜN"}.get(gun_no, GUN_KISA[yarin.weekday()].upper())))
+    yk, kh = UST2 + 300, 230
+    kw = (W2 - 2 * M2 - 20 * (len(gunler2) - 1)) / len(gunler2)
+    for i, (dt, etk) in enumerate(gunler2):
+        v = merkez[dt.isoformat()]
+        x = M2 + i * (kw + 20)
+        cam([x, yk, x + kw, yk + kh])
+        mt, tp = HADISE.get(v["hadise"] or "", (v["hadise"] or "-", "bulut"))
+        ikon(d, tp, x + 82, yk + 122, 140)
+        d.text((x + 160, yk + 18), f"{etk} · {GUN_KISA[dt.weekday()]}", font=font("ExtraBold", 34), fill=vurgu)
+        fs = font("ExtraBold", 96)
+        d.text((x + 156, yk + 54), f"{v['max']}°", font=fs, fill="white")
+        d.text((x + 164 + d.textlength(f"{v['max']}°", font=fs), yk + 98), f"/{v['min']}°", font=font("Bold", 42),
+               fill=(255, 255, 255, 215))
+        d.text((x + 160, yk + 170), mt, font=metni_sigdir(d, mt, "Bold", 32, kw - 175), fill="white")
+    # kısa hava yorumu
+    by = yk + kh + 22
+    if YORUM:
+        metin = emojisiz(hava_yorumu(il, merkez, ilce_v, tarih))
+        for boy in (39, 36, 33, 30):
+            fy = font("Bold", boy)
+            sat, s_ = [], ""
+            for k_ in metin.split():
+                if s_ and d.textlength(s_ + " " + k_, font=fy) > W2 - 2 * M2 - 70:
+                    sat.append(s_); s_ = k_
+                else:
+                    s_ = (s_ + " " + k_).strip()
+            sat.append(s_)
+            if len(sat) <= 4:
+                break
+        sat = sat[:4]
+        sa = int(boy * 1.33)
+        bh = 34 + len(sat) * sa
+        cam([M2, by, W2 - M2, by + bh], r=22)
+        d.rounded_rectangle([M2 + 16, by + 20, M2 + 24, by + bh - 20], radius=4, fill=vurgu)
+        for i, s_ in enumerate(sat):
+            d.text((M2 + 44, by + 16 + i * sa), s_, font=fy, fill="white")
+        by += bh
+    # ilçeler
+    y0 = by + 70
+    etk = {"BUGÜN": "Bugün", "YARIN": "Yarın", "ÖBÜR GÜN": "Öbür gün"}.get(gunler2[0][1], gunler2[0][1].title())
+    yaz((M2, y0 - 52), f"İlçeler · {etk}", font("ExtraBold", 36), bas_vurgu, o=2)
+    n = min(len(ilce_v), 24)
+    sut = 4 if n > 18 else 3 if n > 4 else 2
+    gap = 14
+    satir = max(1, (n + sut - 1) // sut)
+    alt_s = ALT2 - 190
+    ch = min(150, (alt_s - y0) / satir - gap)
+    cw = (W2 - 2 * M2 - gap * (sut - 1)) / sut
+    for i, v in enumerate(ilce_v[:n]):
+        x, y = M2 + (i % sut) * (cw + gap), y0 + (i // sut) * (ch + gap)
+        cam([x, y, x + cw, y + ch], r=18)
+        mt, tp = HADISE.get(v["hadise"] or "", (v["hadise"] or "-", "bulut"))
+        ikon(d, tp, x + 50, y + ch / 2, int(min(84, ch * .66, cw * .3)))
+        d.text((x + 98, y + ch * .30), v["il"], font=metni_sigdir(d, v["il"], "ExtraBold", 33, cw - 112), fill="white", anchor="lm")
+        fb = font("ExtraBold", int(min(48, ch * .4)))
+        d.text((x + 98, y + ch * .68), f"{v['max']}°", font=fb, fill="white", anchor="lm")
+        d.text((x + 104 + d.textlength(f"{v['max']}°", font=fb), y + ch * .72), f"/{v['min']}°", font=font("Bold", 28),
+               fill=(255, 255, 255, 205), anchor="lm")
+    yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
+    destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
+    d.text((M2, ALT2 + 2), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24),
+           fill=(18, 30, 55) if acik else (255, 255, 255, 190))
+    img.convert("RGB").save(yol, quality=93)
+
+
 def gap_x(n):
     return 12 * n
 
@@ -342,10 +465,11 @@ def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0,
         for i in range(n):
             hava_bot.FAZ = i / n
             k_yol = os.path.join(tmp, f"k{i:03d}.jpg")
-            (gorsel_hikaye if hikaye else gorsel)(il, merkez, ilceler, tarih, k_yol, gun_no, tema)
-            if hikaye and i == 0:
+            buyuk = tam_ekran and not hikaye  # Reels: 1080x1920 doğrudan büyük yazılı düzen
+            (gorsel_hikaye if hikaye else gorsel_buyuk if buyuk else gorsel)(il, merkez, ilceler, tarih, k_yol, gun_no, tema)
+            if (hikaye or buyuk) and i == 0:
                 shutil.copy(k_yol, yol[:-4] + "_kapak.jpg")
-            if tam_ekran and not hikaye:
+            if tam_ekran and not hikaye and not buyuk:
                 kare = Image.open(k_yol).convert("RGB")
                 h0 = kare.height
                 kare = dikey(kare)
@@ -375,14 +499,16 @@ def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0,
     return mp4
 
 
-def video(gorsel_yolu, sure=12, hikaye=False):
+def video(gorsel_yolu, sure=12, hikaye=False, buyuk=False):
     """9:16 Reels: bulanık arka plan ortasında hareketli kart + Pixabay müziği. Döner: (video, kapak, sanatçı)"""
     import glob, subprocess
     from reels_bot import dikey
     kapak = gorsel_yolu[:-4] + "_kapak.jpg"
     mp4 = gorsel_yolu[:-4] + ".mp4"
     hareketli = gorsel_yolu[:-4] + "_hareketli.mp4"
-    if hikaye:  # görsel zaten 1080x1920 hikâye düzeninde
+    if buyuk and os.path.exists(kapak) and os.path.exists(hareketli):  # kapak: büyük düzenin ilk karesi (animasyon yazdı)
+        pass
+    elif hikaye:  # görsel zaten 1080x1920 hikâye düzeninde
         import shutil
         shutil.copy(gorsel_yolu, kapak)
     else:
@@ -493,7 +619,7 @@ def main():
                 except Exception as e:
                     print("Sesli yorum hazırlanamadı:", e)
             mp4, kapak, sanatci = (video(yol, sure=vsure, hikaye=True) if hikaye_k and kod else
-                                   hazir_tasarim.video(yol, sure=vsure) if hazir else video(yol, sure=vsure))
+                                   hazir_tasarim.video(yol, sure=vsure) if hazir else video(yol, sure=vsure, buyuk=bool(kod)))
             if ym and ses_h:
                 try:
                     from ses import sesli_ekle
