@@ -75,7 +75,7 @@ def tahminler(gunler, simdi):
                 if i == 2:
                     print("MGM verisi alınamadı:", il, no, e)
                 time.sleep(5 * (i + 1))
-    out = []
+    out, SICAK[:] = [], []
     for g in gunler:
         no = (g - simdi.date()).days + 1
         v = list(ThreadPoolExecutor(10).map(al, [(il, no) for il in PLAKA[1:]]))
@@ -83,7 +83,11 @@ def tahminler(gunler, simdi):
         if len(eksik) > 8:
             sys.exit(f"HATA: {g} için {len(eksik)} ilin MGM verisi yok, paylaşılmadı")
         out.append({il: (HADISE.get(x.get("hadise") or "") if x else None) for il, x in zip(PLAKA[1:], v)})
+        SICAK.append({il: (x.get("max"), x.get("min")) for il, x in zip(PLAKA[1:], v) if x})
     return out
+
+
+SICAK = []  # gün başına {il: (en yüksek, en düşük)}; tahminler()/demo() doldurur
 
 
 def demo():
@@ -99,6 +103,13 @@ def demo():
         d1[il] = d1[il] or "kk"; d2[il] = d2[il] or "y"
     for il in "Balıkesir Çanakkale Yalova İzmir Manisa Uşak Aydın Denizli Muğla Antalya Burdur Mersin Adana Osmaniye Hatay Gaziantep Kilis Şanlıurfa Karaman".split():
         d1[il] = d1[il] or "y"; d2[il] = d2[il] or "y"
+    r = random.Random(4)
+    SICAK[:] = []
+    for _ in range(2):
+        g = {}
+        for il in PLAKA[1:]:
+            mx = r.randint(-4, 16); g[il] = (mx, mx - r.randint(4, 9))
+        SICAK.append(g)
     return [d1, d2]
 
 
@@ -319,7 +330,8 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
             d = ImageDraw.Draw(img, "RGBA")
             d.rounded_rectangle([mx + (bx - bw / 2) * r - 3, my + (by - bh / 2) * r - 3, mx + (bx + bw / 2) * r + 3, my + (by + bh / 2) * r + 3], radius=6, outline=(255, 170, 0), width=4)
             # il etiketleri
-            fl = font("ExtraBold", 29)
+            fl = font("ExtraBold", 27); fs = font("Black", 27)
+            sic = SICAK[0] if SICAK else {}
             dolu = [(mx - 12, my - 12, mx + 222, my + mini[0].height + 12)]
             def cakisir(q): return any(not (q[2] < z[0] or q[0] > z[2] or q[3] < z[1] or q[1] > z[3]) for z in dolu)
             et = Image.new("RGBA", img.size, (0, 0, 0, 0)); ed = ImageDraw.Draw(et)
@@ -327,9 +339,12 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
                 a = ease((tt - .7 - j * .05) / .3) * ease((T_B - tt) / .25)
                 if a <= 0: continue
                 x, y = ekran(*MERKEZ[il])
-                w = ed.textlength(il, font=fl) + 30
+                mx_, mn_ = sic.get(il, (None, None))
+                dr = f"{mx_}°/{mn_}°" if mx_ is not None and mn_ is not None else ""
+                w = ed.textlength(il, font=fl) + (ed.textlength(" " + dr, font=fs) if dr else 0) + 30
                 yer = None
-                for ox, oy in ((0, -44), (0, 44), (w / 2 + 26, 0), (-w / 2 - 26, 0), (0, -86), (0, 86)):
+                for ox, oy in ((0, -42), (0, 42), (w / 2 + 24, 0), (-w / 2 - 24, 0), (w / 2 + 10, -40), (-w / 2 - 10, -40),
+                               (w / 2 + 10, 40), (-w / 2 - 10, 40), (0, -82), (0, 82)):
                     q = (x + ox - w / 2, y + oy - 22, x + ox + w / 2, y + oy + 22)
                     if not cakisir(q) and VX0 + 6 < q[0] and q[2] < VX0 + VW - 6 and VY0 + 6 < q[1] and q[3] < VY0 + VH - 6:
                         yer = q; break
@@ -337,7 +352,13 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
                 dolu.append(yer)
                 ed.rounded_rectangle([yer[0], yer[1] + 4, yer[2], yer[3] + 4], radius=22, fill=(30, 60, 110, int(60 * a)))
                 ed.rounded_rectangle(yer, radius=22, fill=(255, 255, 255, int(250 * a)))
-                ed.text((yer[0] + 15, (yer[1] + yer[3]) / 2 - fl.size * .62), il, font=fl, fill=LACI + (int(255 * a),))
+                ty = (yer[1] + yer[3]) / 2 - fl.size * .62
+                ed.text((yer[0] + 15, ty), il, font=fl, fill=LACI + (int(255 * a),))
+                if dr:
+                    kx = yer[0] + 15 + ed.textlength(il + " ", font=fl)
+                    koyu = KAT[veri[0][il]][2] if veri[0].get(il) else (200, 90, 20)
+                    ed.text((kx, ty), f"{mx_}°", font=fs, fill=koyu + (int(255 * a),))
+                    ed.text((kx + ed.textlength(f"{mx_}°", font=fs), ty), f"/{mn_}°", font=fl, fill=GRI + (int(255 * a),))
             etiket = et
 
         # --- ekranda kar / yağmur ---
@@ -362,7 +383,7 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
         a = ease((t - bas_t) / .35)
         fb = metni_sigdir(d, bas, "Black", 84, W - 140)
         yazi(img, bas, fb, LACI, 368, alfa=a, dy=(1 - a) * 26)
-        alt = (f"{bi + 1}/7 bölge · {GUN_ADI[g1.weekday()]} tahmini" if b else f"7 bölge · {GUN_ADI[g1.weekday()]} kar ve yağmur tahmini")
+        alt = ((f"{bi + 1}/7 bölge · en yüksek / en düşük °C" if SICAK else f"{bi + 1}/7 bölge · {GUN_ADI[g1.weekday()]} tahmini") if b else f"7 bölge · {GUN_ADI[g1.weekday()]} kar ve yağmur tahmini")
         yazi(img, alt, font("Bold", 32), GRI, 440, alfa=a)
         d = ImageDraw.Draw(img, "RGBA")
 
