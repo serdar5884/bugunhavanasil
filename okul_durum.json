@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-13T23:01:17.734531+03:00",
+ "_son_tarama": "2026-12-13T23:31:30.158702+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -524,7 +524,7 @@
      "Habertürk",
      "AA"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 15,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -570,9 +570,10 @@
      "Anadolu Ajansı",
      "TRT Haber",
      "Habertürk",
-     "AA"
+     "AA",
+     "CNN Türk"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 25,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -583,7 +584,7 @@
      "https://www.aa.com.tr/tr/gundem/samsunun-bazi-ilcelerinde-ve-sinopta-tasimali-egitime-1-gun-ara-verildi/4157676"
     ],
     "tam_kaynak": false,
-    "tasimali": true,
+    "tasimali": false,
     "kesin": true,
     "teyit": {
      "dogru": true,
@@ -614,7 +615,7 @@
      "İnternet Haber",
      "TGRT Haber"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
