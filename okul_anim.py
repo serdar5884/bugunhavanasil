@@ -8,7 +8,8 @@ W, H, FPS = 1080, 1920, 30
 SARI, BEYAZ, KIRMIZI = (255, 205, 0), (255, 255, 255), (226, 38, 52)
 AYLAR = ["", "OCAK", "ŞUBAT", "MART", "NİSAN", "MAYIS", "HAZİRAN", "TEMMUZ", "AĞUSTOS", "EYLÜL", "EKİM", "KASIM", "ARALIK"]
 GUNLER = ["PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA", "CUMARTESİ", "PAZAR"]
-IL_EKRAN, ILCE_EKRAN = 7, 4   # bir ekranda en fazla il geneli satırı / ilçe bazında il
+IL_EKRAN, ILCE_EKRAN = 5, 4   # bir ekranda en fazla il geneli satırı / ilçe bazında il
+YER = 760                     # ilçe bazında ekranda satırlara ayrılan yükseklik (px)
 ARALIK = 0.42                 # satırların arka arkaya gelme aralığı (sn)
 
 
@@ -45,7 +46,7 @@ def satirlar(iller):
     for x in iller:
         il = x.split(" (")[0]
         if " (" not in x:
-            ig.append((buyuk(il), None, SARI if len(ig) % 2 == 0 else BEYAZ))
+            ig.append((buyuk(il), "İL GENELİ", SARI if len(ig) % 2 == 0 else BEYAZ))
             continue
         ic_ = x.split(" (", 1)[1].rstrip(")")
         if "taşımalı" in ic_:
@@ -54,7 +55,7 @@ def satirlar(iller):
             alt = "BAZI İLÇELER"
         else:
             adlar = ic_.split(", ")
-            alt = " • ".join(buyuk(a) for a in adlar) if len(adlar) <= 3 else f"{len(adlar)} İLÇE"
+            alt = " • ".join(buyuk(a) for a in adlar)  # tüm ilçe adları (kullanıcı isteği); bolum() satırlara böler
         ic.append((buyuk(il), alt, SARI))
     return ig, ic
 
@@ -63,12 +64,51 @@ def ekranlar(iller):
     """[(başlık, satırlar), ...]; uzun listeler parçalara bölünür."""
     ig, ic = satirlar(iller)
     out = []
-    for parca, baslik, n in ((ig, "İL GENELİNDE TATİL", IL_EKRAN), (ic, "İLÇE BAZINDA TATİL", ILCE_EKRAN)):
-        k = -(-len(parca) // n)               # ekran sayısı; iller ekranlara eşit dağıtılır (8 il -> 4 + 4)
-        boy = -(-len(parca) // k) if k else 0
-        for i in range(0, len(parca), boy or 1):
-            out.append((baslik + (" (DEVAM)" if i else ""), parca[i:i + boy]))
+    k = -(-len(ig) // IL_EKRAN)               # ekran sayısı; iller ekranlara eşit dağıtılır (8 il -> 4 + 4)
+    boy = -(-len(ig) // k) if k else 0
+    for i in range(0, len(ig), boy or 1):
+        out.append(("İL GENELİNDE TATİL" + (" (DEVAM)" if i else ""), ig[i:i + boy]))
+    # ilçe bazında: ilçe adları uzun olabilir, ekranlar yüksekliğe göre doldurulur
+    grup, h = [], 0
+    for x in ic:
+        hx = yukseklik([x])
+        if grup and (h + hx > YER or len(grup) >= ILCE_EKRAN):
+            out.append(("İLÇE BAZINDA TATİL" + (" (DEVAM)" if any(b.startswith("İLÇE") for b, _ in out) else ""), grup))
+            grup, h = [], 0
+        grup.append(x); h += hx
+    if grup:
+        out.append(("İLÇE BAZINDA TATİL" + (" (DEVAM)" if any(b.startswith("İLÇE") for b, _ in out) else ""), grup))
     return out
+
+
+_OLC = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+
+
+def alt_satirlar(alt, boy):
+    """Alt yazıyı (ilçe adları ' • ' ile) ekrana sığacak satırlara böler. Döner: (font, [satır, ...])."""
+    for b in (int(boy * .48), int(boy * .44), int(boy * .40), int(boy * .36)):
+        f = font("ExtraBold", b)
+        out, s = [], ""
+        for p in alt.split(" • "):
+            aday = (s + " • " + p) if s else p
+            if s and _OLC.textlength(aday, font=f) > W - 180:
+                out.append(s); s = p
+            else:
+                s = aday
+        out.append(s)
+        if len(out) <= 3:
+            break
+    return f, out
+
+
+def yukseklik(sat, boy=104):
+    h = 0
+    for ust, alt, _ in sat:
+        h += boy * 1.02
+        if alt:
+            f, ss = alt_satirlar(alt, boy)
+            h += f.size * 1.2 * len(ss) + f.size * .15
+    return h
 
 
 def bolum(img, t, baslik, sat, t_bas, t_son):
@@ -76,7 +116,7 @@ def bolum(img, t, baslik, sat, t_bas, t_son):
         return
     cik = ease((t_son - t) / 0.35)
     yazi(img, baslik, font("Bold", 46), (190, 210, 255), 560, alfa=ease((t - t_bas) / .3) * cik)
-    boy = 104 if len(sat) <= 6 else 92
+    boy = 104 if len(sat) <= 6 and yukseklik(sat) <= YER else 92
     y = 650
     d = ImageDraw.Draw(img)
     for i, (ust, alt, renk) in enumerate(sat):
@@ -85,9 +125,13 @@ def bolum(img, t, baslik, sat, t_bas, t_son):
         yazi(img, ust, f, renk, y + f.size * .5, alfa=a * cik, dy=(1 - a) * 40)
         y += f.size * 1.02
         if alt:
-            fa = metni_sigdir(d, alt, "ExtraBold", int(boy * .48), W - 180)
-            yazi(img, alt, fa, BEYAZ, y + fa.size * .4, alfa=a * cik, dy=(1 - a) * 40)
-            y += fa.size * 1.35
+            fa, ss = alt_satirlar(alt, boy)
+            if alt == "İL GENELİ":
+                fa = font("ExtraBold", int(boy * .36))
+            for s_ in ss:
+                yazi(img, s_, fa, BEYAZ, y + fa.size * .4, alfa=a * cik, dy=(1 - a) * 40)
+                y += fa.size * 1.2
+            y += fa.size * .15
 
 
 def ekran_suresi(sat):
