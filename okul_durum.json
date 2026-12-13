@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-13T22:31:21.872804+03:00",
+ "_son_tarama": "2026-12-13T23:01:17.734531+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -503,10 +503,15 @@
  },
  "2026-12-14": {
   "iller": {
-   "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı"
+   "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
+   "Samsun": "Google Haberler: Samsun'da 4 ilçede okullar tatil edildi!",
+   "Iğdır": "Google Haberler: İki ilde kar alarmı! 14 Aralık'ta okullar tatil edildi"
   },
-  "paylasilan": [],
-  "son": "",
+  "paylasilan": [
+   "Samsun (Kavak, Havza, Vezirköprü, Ladik)",
+   "Sinop (yalnızca taşımalı eğitim)"
+  ],
+  "son": "2026-12-13T23:01:17.734531+03:00",
   "kapsam": {
    "Sinop": {
     "tum": true,
@@ -514,19 +519,118 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "Anadolu Ajansı",
+     "Habertürk",
+     "AA"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 10,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.aa.com.tr/tr/gundem/samsunun-bazi-ilcelerinde-ve-sinopta-tasimali-egitime-1-gun-ara-verildi/4157676"
+    ],
     "tam_kaynak": false,
     "tasimali": true,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "tasimali",
+     "ilceler": [
+      "Saraydüzü (tamamı)",
+      "Ayancık (belirli köyler)",
+      "Boyabat (belirli köyler)",
+      "Durağan (belirli köyler)"
+     ],
+     "kaynak": "https://www.aa.com.tr/tr/gundem/samsunun-bazi-ilcelerinde-ve-sinopta-tasimali-egitime-1-gun-ara-verildi/4157676",
+     "not": "Sinop Valiliği, 14 Aralık 2026 Pazartesi için yalnızca taşımalı eğitime ara verildiğini açıkladı. Karar Saraydüzü'nün tamamını ve Ayancık, Boyabat ve Durağan'daki belirli köyleri kapsıyor. Okullar il genelinde veya ilçelerin tamamında tatil edilmedi. AA ve diğer haber kaynakları açıklamayı aktarıyor.",
+     "zaman": "2026-12-13T23:01:17.734531+03:00"
+    },
+    "tam_metin": {
+     "metin": "Mevcut kar örtüsü ve buzlanma nedeniyle meydana gelebilecek olumsuzluklara karşı önleyici tedbir olarak 14 Aralık Pazartesi günü Saraydüzü ilçesinin tamamında, Boyabat, Durağan ve Ayancık ilçelerinin bazı köylerinde kısmi olarak taşımalı eğitime ara verilmiştir.",
+     "kaynak": "aa.com.tr",
+     "link": "https://www.aa.com.tr/tr/gundem/samsunun-bazi-ilcelerinde-ve-sinopta-tasimali-egitime-1-gun-ara-verildi/4157676"
+    }
+   },
+   "Samsun": {
+    "tum": false,
+    "ilceler": [
+     "Kavak",
+     "Havza",
+     "Vezirköprü",
+     "Ladik"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 4,
+    "siteler": [
+     "Sözcü Gazetesi",
+     "Anadolu Ajansı",
+     "TRT Haber",
+     "Habertürk",
+     "AA"
+    ],
+    "kaynak_say": 14,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [
+     "https://www.sozcu.com.tr/turkiye-14-aralik-2026-pazartesi-hangi-illerde-okullar-tatil-edildi-p389330",
+     "https://www.aa.com.tr/tr/gundem/samsunun-bazi-ilcelerinde-ve-sinopta-tasimali-egitime-1-gun-ara-verildi/4157676"
+    ],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Kavak",
+      "Havza",
+      "Vezirköprü",
+      "Ladik"
+     ],
+     "kaynak": "https://www.sozcu.com.tr/turkiye-14-aralik-2026-pazartesi-hangi-illerde-okullar-tatil-edildi-p389330",
+     "not": "Samsun İl MEM açıklamasını aktaran Sözcü ve Evrensel/AA haberlerine göre 14 Aralık Pazartesi günü bu 4 ilçede tüm okullar tatil edildi. Alaçam'da ise yalnızca 4 okulda ara verildi. Tatil taşımalı eğitimle sınırlı değil, ilçe bazlı. 'Tatil edilmedi' diyen Son Mühür ve Özgün Kocaeli haberleri daha eski olabilir ve resmi duyurularla çelişiyor. Nethaber'in taşımalı eğitim haberi 5 gün öncesine ait, başka bir güne ilişkin.",
+     "zaman": "2026-12-13T23:01:17.734531+03:00"
+    },
+    "tam_metin": {
+     "metin": "Mevcut kar örtüsü ve buzlanma nedeniyle meydana gelebilecek olumsuzluklara karşı önleyici tedbir olarak 14 Aralık Pazartesi günü Saraydüzü ilçesinin tamamında, Boyabat, Durağan ve Ayancık ilçelerinin bazı köylerinde kısmi olarak taşımalı eğitime ara verilmiştir.",
+     "kaynak": "sozcu.com.tr",
+     "link": "https://www.sozcu.com.tr/turkiye-14-aralik-2026-pazartesi-hangi-illerde-okullar-tatil-edildi-p389330"
+    }
+   },
+   "Iğdır": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Türkiye Gazetesi",
+     "İnternet Haber",
+     "TGRT Haber"
+    ],
+    "kaynak_say": 8,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": false,
+     "kapsam": "yok",
+     "ilceler": [],
+     "kaynak": "https://www.turkiyegazetesi.com.tr/yasam/iki-ilde-kar-alarmi-14-aralikta-okullar-tatil-edildi-1835590",
+     "not": "Kaynak haber Iğdır'dan değil, Samsun (Kavak, Havza, Vezirköprü, Ladik) ve Sinop'tan bahsediyor. 13 Aralık akşamı itibarıyla Iğdır Valiliği ya da kaymakamlıklar 14 Aralık için il geneli, ilçe veya taşımalı eğitim tatili açıklamamış. Meteoroloji'nin kar bekleyen iller listesinde de Iğdır yok.",
+     "zaman": "2026-12-13T23:01:17.734531+03:00"
+    }
    }
-  }
+  },
+  "sayi": 1
  }
 }
