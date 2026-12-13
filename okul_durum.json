@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-13T22:01:28.633618+03:00",
+ "_son_tarama": "2026-12-13T22:31:21.872804+03:00",
  "2026-12-10": {
   "iller": {
    "Kastamonu": "Google Haberler: Kastamonu'da kar yağışı nedeniyle 2 ilçede daha taşımalı eğitime ara verildi",
@@ -500,5 +500,33 @@
    }
   },
   "sayi": 3
+ },
+ "2026-12-14": {
+  "iller": {
+   "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Sinop": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "İhlas Haber Ajansı"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
+   }
+  }
  }
 }
