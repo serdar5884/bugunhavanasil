@@ -252,8 +252,127 @@ def anons(o):
     return " ".join(x for x in (f"{alt_baslik} {kucuk(o['baslik'])}".strip(), paragraf(o), ipucu.replace("»", "").strip()) if x)
 
 
+def _ikon(d, k, x, y, r=36):
+    """Bilgi satırı simgesi: sarı daire içinde takvim / konum / uyarı."""
+    LAC = (14, 24, 46)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=SARI)
+    if k == "takvim":
+        d.rounded_rectangle([x - 17, y - 13, x + 17, y + 17], radius=4, outline=LAC, width=4)
+        d.rectangle([x - 17, y - 13, x + 17, y - 4], fill=LAC)
+        for dx in (-9, 9): d.line([x + dx, y - 20, x + dx, y - 9], fill=LAC, width=4)
+        for dx in (-8, 0, 8): d.rectangle([x + dx - 2, y + 3, x + dx + 2, y + 7], fill=LAC)
+    elif k == "konum":
+        d.ellipse([x - 14, y - 20, x + 14, y + 8], fill=LAC)
+        d.polygon([(x - 12, y - 2), (x + 12, y - 2), (x, y + 20)], fill=LAC)
+        d.ellipse([x - 5, y - 11, x + 5, y - 1], fill=SARI)
+    else:  # uyarı
+        d.polygon([(x, y - 20), (x + 21, y + 16), (x - 21, y + 16)], fill=LAC)
+        d.rectangle([x - 2, y - 7, x + 2, y + 5], fill=SARI)
+        d.ellipse([x - 3, y + 8, x + 3, y + 13], fill=SARI)
+
+
+def _sar_gen(d, metin, f, genis):
+    sat, s_ = [], ""
+    for k_ in metin.split(" "):
+        if d.textlength((s_ + " " + k_).strip(), font=f) <= genis:
+            s_ = (s_ + " " + k_).strip()
+        else:
+            sat.append(s_); s_ = k_
+    if s_: sat.append(s_)
+    return sat
+
+
+def kart_haber(o, img, yol):
+    """Yurt geneli haber kartı (Aralık 2026): uzun paragraf yerine büyük başlık, tek satırlık öz ve
+    simgeli bilgi satırları (ne zaman / nerede / dikkat). Sesli okuma metni (anons) değişmedi."""
+    d = ImageDraw.Draw(img, "RGBA")
+    for y in range(H // 4, H):  # alttan koyulaşan perde
+        a = int(240 * max(0, (y - H / 4) / (H * 3 / 4)) ** 0.55)
+        d.line([(0, y), (W, y)], fill=(6, 12, 26, a))
+    M = 64
+    f1, f2 = font("ExtraBold", 40), font("Bold", 26)
+    d.text((M, 46), "BUGÜN", font=f1, fill=SARI)
+    d.text((M + d.textlength("BUGÜN", font=f1) + 10, 58), "HAVA NASIL?", font=f2, fill="white")
+    fr = font("ExtraBold", 28); rozet = "YURT GENELİ"; rw = d.textlength(rozet, font=fr)
+    d.rounded_rectangle([W - M - rw - 36, 46, W - M, 96], radius=25, fill=(215, 30, 40))
+    d.text((W - M - rw - 18, 55), rozet, font=fr, fill="white")
+
+    t = o["tarih"]; n = len(o["iller"])
+    bolge = {}
+    for il in o["iller"]:
+        bolge[IL_BOLGE[il]] = bolge.get(IL_BOLGE[il], 0) + 1
+    ilk = sorted(bolge.items(), key=lambda x: -x[1])[:2]
+    fiil = o.get("fiil") or FIIL[o["tur"]]
+    yarin = gun_adi(t) == "Yarın"
+    satirlar = [("takvim", "NE ZAMAN", f"{GUNLER[t.weekday()]}, {t.day} {AYLAR[t.month]}" + (" · Yarın" if yarin else "")),
+                ("konum", "EN ÇOK ETKİLENECEK", " ve ".join(f"{b} ({k} il)" for b, k in ilk))]
+    if o.get("ek"):
+        satirlar.append(("uyari", "DİKKAT", o["ek"]))
+    alt = H - 250
+    genis = W - 2 * M
+    ipucu = o.get("ipucu") or (f"{n} ilin listesi sonraki sayfada »" if o.get("iller") else "")
+    f_i = font("Bold", 40)
+    for vb in (40, 37, 34, 31):
+        f_v, f_l = font("SemiBold", vb), font("ExtraBold", 24)
+        f_b = metni_sigdir(d, o["baslik"], "ExtraBold", 124, genis)
+        f_oz = font("Bold", 46)
+        oz = _sar_gen(d, f"{n} il merkezinde {fiil}.", f_oz, genis)
+        sat_v = [_sar_gen(d, v, f_v, genis - 150) for _, _, v in satirlar]
+        h_satir = [max(84, 34 + len(v) * (vb + 10) + 14) for v in sat_v]
+        panel_h = sum(h_satir) + 28
+        toplam = 74 + 22 + f_b.size + 18 + len(oz) * 58 + 26 + panel_h + (84 if ipucu else 0)
+        y0 = alt - toplam
+        if y0 >= 140:
+            break
+    # gün rozeti (sarı hap)
+    ab = (o.get("alt_baslik") or f"{gun_adi(t)} {n} ilde").replace("i", "İ").replace("ı", "I").upper()
+    fa = font("ExtraBold", 40); aw = d.textlength(ab, font=fa)
+    d.rounded_rectangle([M, y0, M + aw + 48, y0 + 74], radius=37, fill=SARI)
+    d.text((M + 24, y0 + 37), ab, font=fa, fill=(14, 24, 46), anchor="lm")
+    y = y0 + 74 + 22
+    d.text((M + 4, y + 5), o["baslik"], font=f_b, fill=(0, 0, 0, 150))
+    d.text((M, y), o["baslik"], font=f_b, fill="white")
+    y += f_b.size + 18
+    for j, s in enumerate(oz):  # öz cümle: sayı sarı
+        x = M
+        for k_, kel in enumerate(s.split(" ")):
+            renk_ = SARI if j == 0 and k_ < 2 else (255, 255, 255)
+            d.text((x, y), kel, font=f_oz, fill=renk_)
+            x += d.textlength(kel + " ", font=f_oz)
+        y += 58
+    y += 26
+    # bilgi paneli
+    pnl = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(pnl).rounded_rectangle([M - 10, y, W - M + 10, y + panel_h], radius=28, fill=(255, 255, 255, 34),
+                                          outline=(255, 255, 255, 70), width=2)
+    img.paste(pnl, (0, 0), pnl)
+    d = ImageDraw.Draw(img, "RGBA")
+    yy = y + 14
+    for (ik, et, _), sv, hh in zip(satirlar, sat_v, h_satir):
+        _ikon(d, ik, M + 50, yy + hh / 2)
+        tx = M + 110
+        ty = yy + (hh - (30 + len(sv) * (vb + 10))) / 2
+        d.text((tx, ty), et, font=f_l, fill=(255, 226, 120))
+        ty += 32
+        for s in sv:
+            d.text((tx, ty), s, font=f_v, fill="white"); ty += vb + 10
+        yy += hh
+    y += panel_h + 18
+    if ipucu:
+        d.rounded_rectangle([M, y, M + d.textlength(ipucu, font=f_i) + 44, y + 62], radius=31, fill=(255, 255, 255))
+        d.text((M + 22, y + 31), ipucu, font=f_i, fill=(14, 24, 46), anchor="lm")
+    yorum_cagrisi(d, M + 40, H - 212, W - M - 40, H - 160)
+    destek_bandi(d, M, H - 150, W - M, H - 55)
+    d.text((M, H - 44), o.get("kaynak", "Kaynak: MGM il merkezi tahminleri"), font=font("Regular", 22), fill=(255, 255, 255, 170))
+    img.convert("RGB").save(yol, quality=93)
+
+
 def kart(o, yol):
     renk = o.get("tema") == "renkli"
+    if not renk and not o.get("paragraf") and o.get("iller") and o.get("tur") in set(FIIL) | {"GUNES", "AYAZ", "SIS", "SOGUK", "SICAK"} \
+            and not o.get("kurumsal"):
+        img = fotograf(o.get("foto", o["sahne"]), o["tarih"]) or sahne_ciz(o["sahne"], o["tur"]).convert("RGB")
+        return kart_haber(o, ImageEnhance.Brightness(img).enhance(0.85), yol)
     if renk:
         img = renkli_zemin(o["tarih"])
     else:
