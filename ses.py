@@ -38,6 +38,11 @@ def konus(metin, yol):
 def okunur(metin):
     """Hava yorumunu sese uygun yazıya çevirir: 0°/-3° -> 0 derece ile eksi 3 derece."""
     import re
+    # MGM kısaltması tam adıyla okunur (ekiyle birlikte): MGM'nin -> Meteoroloji Genel Müdürlüğü'nün
+    ek = {"nin": "nün", "ye": "ne", "yi": "nü", "de": "nde", "den": "nden", "da": "nde", "dan": "nden", "ya": "ne", "yı": "nü",
+          "nın": "nün"}
+    metin = re.sub(r"\bMGM(?:['’](\w+))?", lambda x: "Meteoroloji Genel Müdürlüğü" + (ek.get(x.group(1), "") if x.group(1) else ""),
+                   metin)
     m = re.sub(r"\(([^)]*°[^)]*)\)", lambda x: " (" + x.group(1) + ") ", metin)
     m = re.sub(r"-(\d)", r"eksi \1", m)
     m = m.replace("°C", " derece").replace("°", " derece").replace("/", " ile ").replace("(", ", ").replace(")", ",")
