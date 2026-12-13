@@ -1,0 +1,27 @@
+name: İl A tasarımı önizleme (paylaşım yok)
+on:
+  push:
+    branches: [il-a-tasarim]
+permissions:
+  contents: write
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+      - env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: |
+          TZ=Europe/Istanbul python -u il_ozel.py --il Adana --gun 1 --video --varyant 1 --cikti cikti_il
+          mkdir -p cikti && cp cikti_il/*_kapak.jpg cikti/il_a_kapak.jpg && cp "$(ls cikti_il/*.mp4 | grep -v hareketli | grep -v konusma | head -1)" cikti/il_a.mp4
+          ls -la cikti_il
+      - run: |
+          cd cikti && git init -q && git checkout -q -b ses-onizleme-cikti
+          git config user.name onizleme && git config user.email onizleme@users.noreply.github.com
+          git add -A && git commit -qm onizleme
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ses-onizleme-cikti
