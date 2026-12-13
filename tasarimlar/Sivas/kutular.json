@@ -160,7 +160,8 @@
    255,
    255,
    230
-  ]
+  ],
+  "kod": "gokyuzu"
  },
  {
   "ad": "kod_acik",
@@ -329,7 +330,8 @@
    120,
    76,
    255
-  ]
+  ],
+  "kod": "turuncu"
  },
  {
   "ad": "kod_elektrik",
