@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-14T00:31:11.663293+03:00",
+ "_son_tarama": "2026-12-14T05:31:42.631324+03:00",
  "2026-12-11": {
   "iller": {
    "Ankara": "Google Haberler: Ankara'da beklenen kar yağışı nedeniyle okullar tatil edildi",
@@ -242,14 +242,16 @@
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
    "Samsun": "Google Haberler: Samsun'da 4 ilçede okullar tatil edildi!",
    "Iğdır": "Google Haberler: İki ilde kar alarmı! 14 Aralık'ta okullar tatil edildi",
-   "Ordu": "Google Haberler: Ordu'nun Akkuş ilçesinde eğitime 1 gün ara verildi"
+   "Ordu": "Google Haberler: Ordu'nun Akkuş ilçesinde eğitime 1 gün ara verildi",
+   "Çorum": "Google Haberler: Çorum’da kar ve buzlanma nedeniyle eğitime ara verildi"
   },
   "paylasilan": [
+   "Çorum (Boğazkale, Mecitözü)",
    "Ordu (Akkuş)",
    "Samsun (Kavak, Havza, Vezirköprü, Ladik)",
    "Sinop (yalnızca taşımalı eğitim)"
   ],
-  "son": "2026-12-14T00:31:11.663293+03:00",
+  "son": "2026-12-14T05:31:42.631324+03:00",
   "kapsam": {
    "Sinop": {
     "tum": true,
@@ -260,9 +262,10 @@
      "İhlas Haber Ajansı",
      "Anadolu Ajansı",
      "Habertürk",
-     "AA"
+     "AA",
+     "Mynet"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 27,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -312,7 +315,7 @@
      "AA",
      "CNN Türk"
     ],
-    "kaynak_say": 48,
+    "kaynak_say": 57,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -323,7 +326,7 @@
      "https://www.aa.com.tr/tr/gundem/samsunun-bazi-ilcelerinde-ve-sinopta-tasimali-egitime-1-gun-ara-verildi/4157676",
      "https://www.aa.com.tr/tr/gundem/samsun-ve-sinopun-bazi-ilcelerinde-egitime-1-gun-ara-verildi/4157676"
     ],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
     "teyit": {
@@ -355,7 +358,7 @@
      "İnternet Haber",
      "TGRT Haber"
     ],
-    "kaynak_say": 32,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -367,8 +370,8 @@
      "kapsam": "yok",
      "ilceler": [],
      "kaynak": "https://www.turkiyegazetesi.com.tr/yasam/iki-ilde-kar-alarmi-14-aralikta-okullar-tatil-edildi-1835590",
-     "not": "Kaynak haber Iğdır'dan değil, Samsun (Kavak, Havza, Vezirköprü, Ladik) ve Sinop için. 13 Aralık akşamı itibarıyla Iğdır Valiliği veya kaymakamlıkları 14 Aralık için tatil ya da taşımalı eğitim kararı açıklamadı. Iğdır'ın kar beklenen iller listesinde de yer almıyor.",
-     "zaman": "2026-12-14T00:01:40.330863+03:00"
+     "not": "Kaynak haber Iğdır'dan değil, Samsun ve Sinop'tan bahsediyor. Iğdır için 14 Aralık 2026'da il geneli, ilçe veya taşımalı eğitim tatili açıklanmamış. Haberler.com ve Milli Gazete'ye göre okullar açık görünüyor.",
+     "zaman": "2026-12-14T05:31:42.631324+03:00"
     }
    },
    "Ordu": {
@@ -382,7 +385,7 @@
      "Habertürk",
      "Hürriyet"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -403,8 +406,43 @@
      "not": "Ordu Valiliği, Akkuş ilçesindeki tüm eğitim kurumlarında 14 Aralık 2026 Pazartesi günü eğitime ara verildiğini açıkladı. Yeni Şafak ve Hibya (13 Aralık 23:52) bunu aktarıyor. Karar yalnızca Akkuş için geçerli, il geneli için tatil yok. CNN Türk'teki AA haberi 7 Aralık'taki önceki karara ait, bu yüzden kaynak olarak kullanılmadı.",
      "zaman": "2026-12-14T00:31:11.663293+03:00"
     }
+   },
+   "Çorum": {
+    "tum": false,
+    "ilceler": [
+     "Boğazkale",
+     "Mecitözü"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Yeni Akit Gazetesi",
+     "Anadolu Ajansı"
+    ],
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [
+     "https://www.24saatgazetesi.com/corumda-kar-ve-buzlanma-nedeniyle-egitime-ara-verildi"
+    ],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Boğazkale",
+      "Mecitözü"
+     ],
+     "kaynak": "https://www.24saatgazetesi.com/corumda-kar-ve-buzlanma-nedeniyle-egitime-ara-verildi",
+     "not": "İl geneli tatil iddiası yanlış. Çorum Valiliği 14 Aralık 2026 Pazartesi için yalnızca Boğazkale ve Mecitözü'nde tüm okulları tatil etti. İl merkezi ile Alaca, Bayat, Dodurga, Oğuzlar, Ortaköy ve İskilip'te yalnızca taşımalı eğitime ara verildi. Valilik, bunların dışındaki yerlerde eğitimin süreceğini açıkladı. AA, Haberler.com ve Takvim de bu bilgiyi doğruluyor.",
+     "zaman": "2026-12-14T05:31:42.631324+03:00"
+    }
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }
