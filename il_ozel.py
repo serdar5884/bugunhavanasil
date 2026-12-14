@@ -350,14 +350,24 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     if T.get("ton"):
         ton = _dikey_degrade(W2, H2, *T["ton"]).convert(img.mode)
         img = Image.blend(img, ton, T.get("oran", .5))
+    # açık zeminli temada başlık koyu yazılır. Karar zeminin geniş bir şeridinin ortalamasıyla ve tema başına bir kez
+    # verilir: tek piksele bakınca düşen kar/yağmur damlası denk geldiği karelerde renkler değişip yazı yanıp sönüyordu.
+    from PIL import ImageStat
+    ak = (il, tema % len(TEMALAR), sahne)
+    if ak not in _ACIK:
+        _ACIK[ak] = sum(ImageStat.Stat(img.convert("RGB").crop((0, 140, W2, 300))).mean) / 3 > 170
+    acik = _ACIK[ak]
+    # tasarım hafif küçültülür (OLCEK) ve yukarı alınır: alttaki tanıtım bantları Instagram'ın açıklama yazısının
+    # üstünde kalsın. Zemin büyütülmüş kopyasından kesilir, küçültülünce asıl zeminle birebir örtüşür (dikiş olmaz).
+    zemin = img
+    x0 = (W2 - W2 * OLCEK) / 2
+    img = zemin.resize((round(W2 / OLCEK), round(H2 / OLCEK)), Image.LANCZOS).crop(
+        (round(x0 / OLCEK), round(UST_KAY / OLCEK), round(x0 / OLCEK) + W2, round(UST_KAY / OLCEK) + H2))
     kr = T.get("kart")
     cam = lambda box, r=24: _ck(img, box, r, renk=kr, opak=T.get("opak", 185 if kr else 165))
     koyu = T.get("koyu_kart")  # açık renkli kartlarda koyu yazı (eski hazır şablonların renkleri)
     yazi, yazi2 = ((18, 30, 55), (80, 92, 115)) if koyu else ("white", (255, 255, 255, 210))
     d = ImageDraw.Draw(img, "RGBA")
-    # açık zeminli temada başlık koyu yazılır
-    ust_renk = img.getpixel((W2 // 2, 200))[:3]
-    acik = sum(ust_renk) / 3 > 170
     bas_renk = T.get("baslik_renk") or ((18, 30, 55) if acik else "white")
     bas_vurgu = T.get("baslik_vurgu") or ((18, 30, 55) if acik else vurgu)
     golge = (0, 0, 0, 0) if acik else (0, 0, 0, 110)
@@ -447,7 +457,14 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
     d.text((M2, ALT2 + 2), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24),
            fill=(18, 30, 55) if acik else (255, 255, 255, 190))
-    img.convert("RGB").save(yol, quality=93)
+    kucuk = img.convert("RGB").resize((round(W2 * OLCEK), round(H2 * OLCEK)), Image.LANCZOS)
+    son = zemin.convert("RGB")
+    son.paste(kucuk, (round(x0), UST_KAY))
+    son.save(yol, quality=93)
+
+
+_ACIK = {}
+OLCEK, UST_KAY = 0.88, 20  # A tasarımının küçültme oranı ve üstten kayması (px)
 
 
 def gap_x(n):
