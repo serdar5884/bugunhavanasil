@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-14T07:31:17.818348+03:00",
+ "_son_tarama": "2026-12-14T08:01:41.355994+03:00",
  "2026-12-11": {
   "iller": {
    "Ankara": "Google Haberler: Ankara'da beklenen kar yağışı nedeniyle okullar tatil edildi",
@@ -265,7 +265,7 @@
      "AA",
      "Mynet"
     ],
-    "kaynak_say": 53,
+    "kaynak_say": 58,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -315,7 +315,7 @@
      "AA",
      "CNN Türk"
     ],
-    "kaynak_say": 92,
+    "kaynak_say": 101,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -358,7 +358,7 @@
      "İnternet Haber",
      "TGRT Haber"
     ],
-    "kaynak_say": 55,
+    "kaynak_say": 57,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -370,8 +370,8 @@
      "kapsam": "yok",
      "ilceler": [],
      "kaynak": "https://www.turkiyegazetesi.com.tr/yasam/iki-ilde-kar-alarmi-14-aralikta-okullar-tatil-edildi-1835590",
-     "not": "Kaynak haber (\"İki ilde kar alarmı\") Iğdır'ı değil, Samsun ve Sinop'u anlatıyor. Iğdır Valiliği veya kaymakamlıklarından 14 Aralık 2026 için tatil ya da taşımalı eğitim kararı bulunamadı. Haberler.com, Milli Gazete ve diğer haberlere göre 13 Aralık akşamı itibarıyla Iğdır'da okullar açık görünüyor.",
-     "zaman": "2026-12-14T07:01:27.812853+03:00"
+     "not": "Kaynak haber Iğdır'dan değil, Samsun (Kavak, Havza, Vezirköprü, Ladik) ve Sinop (taşımalı eğitim) ile ilgili. Iğdır Valiliği veya kaymakamlıkları 14 Aralık 2026 için tatil ya da taşımalı eğitime ara kararı açıklamadı. Milli Gazete ve diğer haberlerde Iğdır'da okulların açık olduğu yazıyor.",
+     "zaman": "2026-12-14T08:01:41.355994+03:00"
     }
    },
    "Ordu": {
@@ -385,7 +385,7 @@
      "Habertürk",
      "Hürriyet"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -419,7 +419,7 @@
      "Yeni Akit Gazetesi",
      "Anadolu Ajansı"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
