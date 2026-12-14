@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-14T06:01:35.090436+03:00",
+ "_son_tarama": "2026-12-14T06:31:18.335473+03:00",
  "2026-12-11": {
   "iller": {
    "Ankara": "Google Haberler: Ankara'da beklenen kar yağışı nedeniyle okullar tatil edildi",
@@ -265,7 +265,7 @@
      "AA",
      "Mynet"
     ],
-    "kaynak_say": 34,
+    "kaynak_say": 40,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -315,7 +315,7 @@
      "AA",
      "CNN Türk"
     ],
-    "kaynak_say": 66,
+    "kaynak_say": 75,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -358,7 +358,7 @@
      "İnternet Haber",
      "TGRT Haber"
     ],
-    "kaynak_say": 44,
+    "kaynak_say": 48,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -385,7 +385,7 @@
      "Habertürk",
      "Hürriyet"
     ],
-    "kaynak_say": 5,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -419,7 +419,7 @@
      "Yeni Akit Gazetesi",
      "Anadolu Ajansı"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 9,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
