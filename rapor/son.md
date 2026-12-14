@@ -1,44 +1,36 @@
-# Günlük istatistik – 13.12.2026 10:41
+# Günlük istatistik – 14.12.2026 11:11
 
-Son 24 saatte 23 paylaşım, toplam 0 izlenme.
+Son 24 saatte 15 paylaşım, toplam 0 izlenme.
 
 ## Ortak sayfalar (Sivas)
 
 | Sayfa | Reels | İzlenme | Beğeni | Paylaşım | Kaydetme |
 |---|---|---|---|---|---|
-| @adana.radar | 2 | 0 | 0 | 0 | 0 |
-| @adanahabersondakika | 1 | 0 | 0 | 0 | 0 |
-| @adanahaber_tv | 1 | 0 | 0 | 0 | 0 |
 | @saricam_burada_0101 | 1 | 0 | 0 | 0 | 0 |
 | @sivashaberajansi | 1 | 0 | 0 | 0 | 0 |
+| @adanahabersondakika | 1 | 0 | 0 | 0 | 0 |
 | @global.sivas.haber | 1 | 0 | 0 | 0 | 0 |
+| @adanahaber_tv | 1 | 0 | 0 | 0 | 0 |
 | @sivaskulishaberr | 1 | 0 | 0 | 0 | 0 |
 | @sivasekspres | 1 | 0 | 0 | 0 | 0 |
+| @adana.radar | 1 | 0 | 0 | 0 | 0 |
 
 ## Tüm paylaşımlar (izlenmeye göre)
 
 | Saat | Paylaşım | Ortak | İzlenme | Erişim | Beğeni | Yorum | Paylaşım | Kaydetme |
 |---|---|---|---|---|---|---|---|---|
-| 08:54 | [⚠️ AYAZ VE DON GELİYOR!](https://www.instagram.com/reel/Dg4LHloCsOV/) | - | - | - | 3 | 2 | - | - |
-| 08:52 | [⚠️ YAĞMUR DEVAM EDİYOR!](https://www.instagram.com/reel/Dg4K5gViUzZ/) | - | - | - | 2 | 0 | - | - |
-| 08:50 | [⚠️ KAR GELİYOR!](https://www.instagram.com/reel/Dg4KnryzmGL/) | - | - | - | 7 | 0 | - | - |
-| 08:48 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4Ka1QxXan/) | @adana.radar | - | - | 0 | 0 | - | - |
-| 08:36 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4JGoWh-b3/) | @adanahabersondakika | - | - | 0 | 0 | - | - |
-| 08:26 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4H4SizDMp/) | @adanahaber_tv | - | - | 1 | 0 | - | - |
-| 08:15 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4GpLNC83Q/) | @saricam_burada_0101 | - | - | 0 | 0 | - | - |
-| 08:14 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4GjMQT3D5/) | @sivashaberajansi | - | - | 1 | 0 | - | - |
-| 08:03 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4FS3UTBCx/) | @global.sivas.haber | - | - | 5 | 0 | - | - |
-| 07:52 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4EDrssC_s/) | @sivaskulishaberr | - | - | 9 | 0 | - | - |
-| 07:41 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg4CuEcKKIy/) | @sivasekspres | - | - | 7 | 0 | - | - |
-| 07:40 | [❄️ Bugün 30 ilde kar yağışı var! Senin ilin listede mi?](https://www.instagram.com/reel/Dg4CowBBY_C/) | - | - | - | 1 | 0 | - | - |
-| 07:39 | [🌤 Bugün hava nasıl? Türkiye hava durumu yorumu – 13.12.](https://www.instagram.com/reel/Dg4CjhtNtg4/) | - | - | - | 1 | 0 | - | - |
-| 07:38 | [🌤 Bugün hava nasıl? Türkiye bölge bölge hava durumu – 1](https://www.instagram.com/p/Dg4Ce9MAvBF/) | - | - | - | 0 | 0 | - | - |
-| 20:25 | [⚠️ KAR GELİYOR!](https://www.instagram.com/reel/Dg21a-Ahuy0/) | - | - | - | 4 | 2 | - | - |
-| 20:24 | [🌤 Yarın hava nasıl? Türkiye hava durumu yorumu – 13.12.](https://www.instagram.com/reel/Dg21UCmTSut/) | - | - | - | 1 | 0 | - | - |
-| 20:23 | [❄️ KAR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN](https://www.instagram.com/reel/Dg21KQ_xilT/) | - | - | - | 2 | 0 | - | - |
-| 20:05 | [🥶 Bu gece 20 ilde termometre sıfıra ve altına iniyor!](https://www.instagram.com/p/Dg2zHO-D0hp/) | - | - | - | 4 | 0 | - | - |
-| 18:34 | [🔴 SON DAKİKA | İstanbul: Firtina](https://www.instagram.com/reel/Dg2oq1hhPkc/) | - | - | - | 1 | 0 | - | - |
-| 17:03 | [❄️ Yarın 33 ilde kar yağışı bekleniyor! Senin ilin list](https://www.instagram.com/reel/Dg2eUHzqEgn/) | - | - | - | 4 | 4 | - | - |
-| 08:52 | [⚠️ AYAZ VE DON GELİYOR!](https://www.instagram.com/reel/Dg1mIrUoQg4/) | - | - | - | 6 | 0 | - | - |
-| 08:51 | [⚠️ KAR GELİYOR!](https://www.instagram.com/reel/Dg1l713IODG/) | - | - | - | 6 | 0 | - | - |
-| 08:49 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg1lwR9B-Yf/) | @adana.radar | - | - | 2 | 0 | - | - |
+| 10:18 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg65jFCJc6h/) | @saricam_burada_0101 | - | - | 0 | 0 | - | - |
+| 10:10 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg64qQCNhm2/) | @sivashaberajansi | - | - | 1 | 0 | - | - |
+| 10:05 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg63_Y8K7V7/) | @adanahabersondakika | - | - | 0 | 0 | - | - |
+| 10:00 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg63bm1vhxT/) | @global.sivas.haber | - | - | 3 | 0 | - | - |
+| 09:53 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg62pXZh4bT/) | @adanahaber_tv | - | - | 0 | 0 | - | - |
+| 09:49 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg62LZJR82W/) | @sivaskulishaberr | - | - | 3 | 0 | - | - |
+| 09:38 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg607LPh7cr/) | @sivasekspres | - | - | 5 | 0 | - | - |
+| 09:33 | [📅 BU HAFTA KAR VAR! 14-18 Aralık haftası](https://www.instagram.com/reel/Dg60XrIT2_S/) | - | - | - | 0 | 0 | - | - |
+| 09:21 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/Dg6y1Xwh4Ka/) | @adana.radar | - | - | 1 | 0 | - | - |
+| 05:35 | [🏫❄️ 14 ARALIK PAZARTESI (BUGÜN): OKULLAR TATİL!](https://www.instagram.com/reel/Dg6ZMm_NpJe/) | - | - | - | 16 | 0 | - | - |
+| 00:36 | [🏫❄️ 14 ARALIK PAZARTESI (BUGÜN): OKULLAR TATİL!](https://www.instagram.com/reel/Dg526Yygg5h/) | - | - | - | 11 | 2 | - | - |
+| 23:05 | [🏫❄️ 14 ARALIK PAZARTESI (YARIN): OKULLAR TATİL!](https://www.instagram.com/reel/Dg5sekdh2Kf/) | - | - | - | 40 | 14 | - | - |
+| 20:23 | [🌤 Yarın hava nasıl? Türkiye hava durumu yorumu – 14.12.](https://www.instagram.com/reel/Dg5Z9WQoyYr/) | - | - | - | 12 | 0 | - | - |
+| 20:22 | [❄️ KAR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN](https://www.instagram.com/reel/Dg5Z2kyIh1k/) | - | - | - | 39 | 0 | - | - |
+| 17:03 | [❄️ Yarın 13 ilde kar yağışı bekleniyor! Senin ilin list](https://www.instagram.com/reel/Dg5DDgNxQvP/) | - | - | - | 15 | 8 | - | - |
