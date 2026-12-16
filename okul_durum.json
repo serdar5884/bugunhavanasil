@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-16T09:01:47.882011+03:00",
+ "_son_tarama": "2026-12-16T19:01:48.998413+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -245,7 +245,7 @@
      "Sözcü Gazetesi",
      "Yeni Şafak"
     ],
-    "kaynak_say": 268,
+    "kaynak_say": 284,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -272,7 +272,8 @@
     "tum": false,
     "ilceler": [
      "Kaman",
-     "Akçakent"
+     "Akçakent",
+     "Akpınar"
     ],
     "tum_acik": false,
     "ilce_sayi": 10,
@@ -281,15 +282,20 @@
      "TGRT Haber",
      "Sabah",
      "KARAR",
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "Hürriyet",
+     "İnternet Haber",
+     "Mynet"
     ],
-    "kaynak_say": 77,
+    "kaynak_say": 89,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [
      "https://www.cumhuriyet.com.tr/turkiye/kirsehir-de-2-ilcede-okullar-tatil-edildi-2565302"
     ],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
     "teyit": {
