@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-16T00:31:05.693240+03:00",
+ "_son_tarama": "2026-12-16T05:31:14.112192+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -217,9 +217,10 @@
    "Kırşehir": "Google Haberler: Kırşehir’de 2 ilçede okullar tatil edildi"
   },
   "paylasilan": [
+   "Kırşehir (Kaman, Akçakent)",
    "Konya (Sarayönü, Ilgın, Kadınhanı, Tuzlukçu)"
   ],
-  "son": "2026-12-15T23:31:35.176440+03:00",
+  "son": "2026-12-16T05:31:14.112192+03:00",
   "kapsam": {
    "Konya": {
     "tum": false,
@@ -230,7 +231,7 @@
      "Tuzlukçu"
     ],
     "tum_acik": false,
-    "ilce_sayi": 6,
+    "ilce_sayi": 10,
     "siteler": [
      "İhlas Haber Ajansı",
      "Milliyet",
@@ -238,9 +239,12 @@
      "Haber Global",
      "Mynet",
      "TGRT Haber",
-     "Anadolu Ajansı"
+     "Anadolu Ajansı",
+     "İnternet Haber",
+     "KARAR",
+     "Sözcü Gazetesi"
     ],
-    "kaynak_say": 32,
+    "kaynak_say": 62,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -270,12 +274,15 @@
      "Akçakent"
     ],
     "tum_acik": false,
-    "ilce_sayi": 6,
+    "ilce_sayi": 10,
     "siteler": [
      "Cumhuriyet",
-     "TGRT Haber"
+     "TGRT Haber",
+     "Sabah",
+     "KARAR",
+     "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 15,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -297,6 +304,6 @@
     }
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
