@@ -49,16 +49,25 @@ def turkiye_yorumu(tum, gun=1):
     sicak = max(hepsi, key=lambda v: v["max"]) if hepsi else None
     soguk = min(hepsi, key=lambda v: v["min"] if v["min"] is not None else 99) if hepsi else None
 
+    # başlık her gün (sabah/akşam ayrı) sıradaki seçenekle değişir, hep aynı başlık çıkmaz
+    sec = lambda xs: xs[(datetime.date.today().toordinal() * 2 + (0 if gun == 1 else 1)) % len(xs)]
+    buyuk = lambda x: x.replace("i", "İ").upper()
+    KIM = buyuk(kim)
     if soguk_b and acik_b:
-        baslik = "HAVA BÖLGEDEN BÖLGEYE DEĞİŞİYOR!"
+        olay = {"karli": "KAR", "yagmurlu": "YAĞMUR", "firtinali": "SAĞANAK"}[sahne[soguk_b[0]]]
+        baslik = sec([f"{KIM} TÜM BÖLGELERDE HAVA NASIL?",
+                      iki if len(iki := f"{buyuk(_bulunma(KISA[soguk_b[0]]))} {olay}, {buyuk(_bulunma(KISA[acik_b[0]]))} GÜNEŞ!") <= 26
+                      else f"BİR YANDA {olay}, BİR YANDA GÜNEŞ!",
+                      "TÜRKİYE'DE HAVA İKİYE BÖLÜNDÜ!",
+                      "HANGİ BÖLGEDE HAVA NASIL?"])
     elif len(kar) >= 3:
-        baslik = f"{len(kar)} İLDE KAR VAR!"
+        baslik = sec([f"{len(kar)} İLDE KAR VAR!", f"{len(kar)} İLDE KAR BEKLENİYOR!", f"{len(kar)} İL BEYAZA BÜRÜNÜYOR!"])
     elif len(yag) >= 10:
-        baslik = "ŞEMSİYELER HAZIR!"
+        baslik = sec(["ŞEMSİYELER HAZIR!", f"{len(yag)} İLDE YAĞIŞ VAR!", "YAĞMURA HAZIRLIKLI OLUN!"])
     elif len(acik_b) >= 5:
-        baslik = "GÜNEŞ YÜZÜNÜ GÖSTERDİ!"
+        baslik = sec(["GÜNEŞ YÜZÜNÜ GÖSTERDİ!", "GÜNEŞLİ BİR GÜN!", f"{KIM} HAVA YÜZ GÜLDÜRÜYOR!"])
     else:
-        baslik = "HAVA NASIL?"
+        baslik = sec([f"{KIM} HAVA NASIL?", "TÜRKİYE'DE HAVA NASIL?", "HANGİ İLDE HAVA NASIL?"])
 
     c = []
     if soguk_b and acik_b:
