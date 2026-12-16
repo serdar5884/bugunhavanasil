@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-16T22:01:24.676888+03:00",
+ "_son_tarama": "2026-12-16T22:31:20.091802+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -245,7 +245,7 @@
      "Sözcü Gazetesi",
      "Yeni Şafak"
     ],
-    "kaynak_say": 378,
+    "kaynak_say": 393,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -287,7 +287,7 @@
      "İnternet Haber",
      "Mynet"
     ],
-    "kaynak_say": 161,
+    "kaynak_say": 172,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -312,5 +312,50 @@
    }
   },
   "sayi": 2
+ },
+ "2026-12-17": {
+  "iller": {
+   "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi"
+  },
+  "paylasilan": [
+   "Hakkari (Merkez, Çukurca (yalnızca taşımalı eğitim))"
+  ],
+  "son": "2026-12-16T22:31:20.091802+03:00",
+  "kapsam": {
+   "Hakkari": {
+    "tum": false,
+    "ilceler": [
+     "Merkez",
+     "Çukurca (yalnızca taşımalı eğitim)"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk",
+     "İhlas Haber Ajansı"
+    ],
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.hakkarihabertv.com/hakkaride-okullar-tatil-edildi-3-91752h.htm"
+    ],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Merkez",
+      "Çukurca (yalnızca taşımalı eğitim)"
+     ],
+     "kaynak": "https://www.hakkarihabertv.com/hakkaride-okullar-tatil-edildi-3-91752h.htm",
+     "not": "Hakkari Valiliği açıklamasına göre 17 Aralık 2026 Perşembe günü yalnızca Hakkari merkez ilçedeki tüm resmi ve özel eğitim kurumlarında eğitime ara verildi. Çukurca'da tatil sadece taşımalı eğitim öğrencilerini kapsıyor. Diğer ilçelerle ilgili tatil duyurusu bulamadım, bu yüzden karar il geneli değil. Haberi İHA da geçti (saraymedya, 16 Aralık 22:29). Büyük ulusal kaynaklardan doğrudan teyit bulamadım. Valilik açıklamasını aktaran yerel haber siteleri tutarlı.",
+     "zaman": "2026-12-16T22:31:20.091802+03:00"
+    }
+   }
+  },
+  "sayi": 1
  }
 }
