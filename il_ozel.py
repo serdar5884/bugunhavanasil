@@ -37,6 +37,8 @@ TEMALAR = [
          kart=((255, 255, 255), (232, 242, 253)), opak=225, koyu_kart=True, baslik_vurgu=(255, 236, 110)),  # Sivas eski gökyüzü şablonunun renkleri
     dict(ad="krem_sablon", ton=((250, 241, 225), (238, 222, 198)), oran=.92, vurgu=(195, 95, 50),
          kart=((247, 238, 224), (234, 221, 200)), opak=235, koyu_kart=True, baslik_renk=(200, 100, 60)),  # eski krem şablonu
+    dict(ad="bordo_kart", ton=((252, 240, 242), (240, 212, 218)), oran=.88, vurgu=(255, 226, 150),
+         kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
 IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"]}  # 3.: sadece hikâye (@adana.haberi)
