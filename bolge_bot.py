@@ -235,6 +235,7 @@ VX0, VY0, VW, VH = 66, 616, 948, 548  # harita penceresi (kartın içi)
 PEN_MASKE = Image.new("L", (VW, VH), 0)
 ImageDraw.Draw(PEN_MASKE).rounded_rectangle([0, 0, VW - 1, VH - 1], radius=32, fill=255)
 BILGI = (50, 1206, 1030, 1490)        # alt bilgi kartı
+BOLGE_SURE = 4.5  # her bölgenin ekranda kalma süresi (sn); ses uzunsa uzar
 
 
 def kart(img, kutu, r=44, golge=True):
@@ -262,7 +263,7 @@ def il_listesi(d, iller, f, max_w):
     return s
 
 
-def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
+def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karusel=False):
     """Tek günlük (ertesi gün) bölge bölge harita videosu. sureler: (giriş, [7 bölge], kapanış) sn; seslendirmeye göre uzar."""
     g1 = gunler[0]
     gtar = f"{g1.day} {AYLAR[g1.month]}"
@@ -273,7 +274,7 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
     tum = kamera(MW / 2, MH / 2, MW * 1.05, MH * 1.08)
     bol = list(BOLGELER)
     tum_iller = list(MERKEZ)
-    T_GIRIS, TB, T_SON = sureler or (4.2, [3.6] * len(bol), 3.8)
+    T_GIRIS, TB, T_SON = sureler or (4.2, [BOLGE_SURE] * len(bol), 3.8)
     BAS = [T_GIRIS + sum(TB[:i]) for i in range(len(bol))]
     sure = T_GIRIS + sum(TB) + T_SON
 
@@ -303,7 +304,7 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
         t = n / FPS
         (cx, cy, cw, ch), b, bi, tt = plan(t)
         gi = 0
-        T_B = TB[bi] if b else 3.6
+        T_B = TB[bi] if b else BOLGE_SURE
         img = zem.copy()
         # --- yağış yoğunluğu (bölge + gün), yumuşak geçiş ---
         iller = BOLGELER[b] if b else tum_iller
@@ -379,7 +380,7 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
         if b: bas = buyuk(b) + (" BÖLGESİ" if "Anadolu" not in b else "")
         elif bi < 0: bas = ana_baslik
         else: bas = "İLİN HANGİ RENKTE?"
-        if bas != bas_onceki: bas_onceki, bas_t = bas, t
+        if bas != bas_onceki: bas_onceki, bas_t = bas, (t - 1 if sadece_kare else t)  # tek karede başlık tam görünsün
         a = ease((t - bas_t) / .35)
         fb = metni_sigdir(d, bas, "Black", 84, W - 140)
         yazi(img, bas, fb, LACI, 368, alfa=a, dy=(1 - a) * 26)
@@ -441,6 +442,19 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False):
             r = 11 if akt else 7
             d.ellipse([x - r, 1532 - r, x + r, 1532 + r], fill=SARI if akt else ((255, 255, 255, 230) if j > bi else LACI))
         yazi(img, "Kaynak: MGM", font("Bold", 26), GRI, 1580)
+        if b or (karusel and bi < 0):  # ipucu: videoda basılı tut, kaydırmalı gönderide kaydır
+            d = ImageDraw.Draw(img, "RGBA")
+            fh = font("ExtraBold", 30)
+            ht = "Kaydır, kendi bölgeni bul" if karusel else "Bölgende ekrana basılı tut, incele"
+            hw = d.textlength(ht, font=fh); ix = W / 2 - (hw + 46) / 2
+            d.rounded_rectangle([ix - 26, 1612, ix + hw + 46 + 26, 1672], radius=30, fill=(18, 38, 84, 215))
+            if karusel:  # ok işareti
+                ax = ix + hw + 24
+                d.polygon([(ax, 1628), (ax + 18, 1642), (ax, 1656)], fill=SARI)
+                d.text((ix, 1642 - fh.size * .62), ht, font=fh, fill="white")
+            else:  # duraklat işareti
+                d.rectangle([ix, 1629, ix + 8, 1655], fill=SARI); d.rectangle([ix + 16, 1629, ix + 24, 1655], fill=SARI)
+                d.text((ix + 46, 1642 - fh.size * .62), ht, font=fh, fill="white")
 
         if sadece_kare:
             img.convert("RGB").save(f"{yol}_{n}.jpg", quality=88)
@@ -517,7 +531,7 @@ def seslendir_ve_sureler(metinler, klasor):
         return None, []
     d = [x[1] if x else 0 for x in sesler]
     giris = max(4.2, 0.4 + d[0] + 0.5)
-    bolge = [max(3.6, 0.4 + x + 0.45) for x in d[1:-1]]
+    bolge = [max(BOLGE_SURE, 0.4 + x + 0.45) for x in d[1:-1]]
     son = max(3.8, 0.4 + d[-1] + 0.8)
     return (giris, bolge, son), sesler
 
@@ -574,6 +588,33 @@ def main():
             os.remove(x[0])
     open(os.path.join(a.cikti, "caption.txt"), "w", encoding="utf-8").write(aciklama(veri, gunler))
     print(f"Bölge videosu hazır ({sure:.1f} sn)")
+    try:
+        karusel_kareleri(veri, gunler, os.path.join(a.cikti, "karusel"), sureler, yarin)
+    except Exception as e:
+        print("Kaydırmalı gönderi görselleri üretilemedi:", e)
+
+
+def karusel_kareleri(veri, gunler, klasor, sureler=None, yarin=False):
+    """Aynı tasarımla kaydırmalı gönderi: giriş + 7 bölge (her biri bölgenin oturmuş anı)."""
+    import shutil
+    shutil.rmtree(klasor, ignore_errors=True); os.makedirs(klasor)
+    T_GIRIS, TB, _ = sureler or (4.2, [BOLGE_SURE] * len(BOLGELER), 3.8)
+    anlar = [T_GIRIS - 0.5] + [T_GIRIS + sum(TB[:i]) + TB[i] - 0.4 for i in range(len(TB))]
+    kareler = [int(x * FPS) for x in anlar]
+    on = os.path.join(klasor, "_k")
+    video(veri, gunler, on, sadece_kare=kareler, sureler=sureler, yarin=yarin, karusel=True)
+    from PIL import ImageFilter
+    for j, n in enumerate(kareler):  # Instagram kaydırmalı gönderi 4:5 ister: içerik ölçeklenir, kenarlar bulanık zemin
+        k = Image.open(f"{on}_{n}.jpg").convert("RGB"); os.remove(f"{on}_{n}.jpg")
+        ic = k.crop((0, 170, W, 1700))
+        ic = ic.resize((int(W * 1350 / ic.height), 1350), Image.LANCZOS)
+        z = k.resize((1080, int(1080 * k.height / k.width))).crop((0, 285, 1080, 1635)).filter(ImageFilter.GaussianBlur(18))
+        z.paste(ic, ((1080 - ic.width) // 2, 0))
+        z.save(os.path.join(klasor, f"{j + 1:02d}.jpg"), quality=90)
+    c = aciklama(veri, gunler)
+    open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(
+        "👉 Kendi bölgeni bulmak için kaydır, ilini incele.\n\n" + c)
+    print("Kaydırmalı gönderi görselleri hazır:", len(kareler))
 
 
 if __name__ == "__main__":
