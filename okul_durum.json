@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-16T23:01:35.277384+03:00",
+ "_son_tarama": "2026-12-16T23:28:33.140457+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -245,7 +245,7 @@
      "Sözcü Gazetesi",
      "Yeni Şafak"
     ],
-    "kaynak_say": 408,
+    "kaynak_say": 422,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -285,9 +285,10 @@
      "İhlas Haber Ajansı",
      "Hürriyet",
      "İnternet Haber",
-     "Mynet"
+     "Mynet",
+     "Anadolu Ajansı"
     ],
-    "kaynak_say": 183,
+    "kaynak_say": 194,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -315,12 +316,14 @@
  },
  "2026-12-17": {
   "iller": {
-   "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi"
+   "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi",
+   "Sivas": "Elle doğrulandı"
   },
   "paylasilan": [
-   "Hakkari (Merkez, Çukurca (yalnızca taşımalı eğitim))"
+   "Hakkari (Merkez, Çukurca (yalnızca taşımalı eğitim))",
+   "Sivas (Merkez (yalnızca taşımalı eğitim))"
   ],
-  "son": "2026-12-16T22:31:20.091802+03:00",
+  "son": "2026-12-16T23:28:33.140457+03:00",
   "kapsam": {
    "Hakkari": {
     "tum": false,
@@ -336,7 +339,7 @@
      "Sözcü Gazetesi",
      "Milliyet"
     ],
-    "kaynak_say": 18,
+    "kaynak_say": 30,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -356,8 +359,19 @@
      "not": "Hakkari Valiliği açıklamasına göre 17 Aralık 2026 Perşembe günü yalnızca Hakkari merkez ilçedeki tüm resmi ve özel eğitim kurumlarında eğitime ara verildi. Çukurca'da tatil sadece taşımalı eğitim öğrencilerini kapsıyor. Diğer ilçelerle ilgili tatil duyurusu bulamadım, bu yüzden karar il geneli değil. Haberi İHA da geçti (saraymedya, 16 Aralık 22:29). Büyük ulusal kaynaklardan doğrudan teyit bulamadım. Valilik açıklamasını aktaran yerel haber siteleri tutarlı.",
      "zaman": "2026-12-16T22:31:20.091802+03:00"
     }
+   },
+   "Sivas": {
+    "tum": false,
+    "ilceler": [
+     "Merkez (yalnızca taşımalı eğitim)"
+    ],
+    "elle": true,
+    "tasimali": false,
+    "tum_acik": false,
+    "notlar": [],
+    "linkler": []
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
