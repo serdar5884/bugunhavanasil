@@ -301,6 +301,7 @@ def genel(klasor):
 
 
 AKIS_SINIRI = 3          # uyarı/haber/yurt geneli kartlarından günde en fazla bu kadarı akışa (Reels) düşer, gerisi sadece hikâye
+OKUL_KAPANIS = "Bizi takip etmeyi unutma, bu haberi sevdiklerinle paylaş!"
 SESSIZ = (23, 0), (6, 30)  # bu saatler arası paylaşım yok (kırmızı uyarı hikâyesi hariç); kartlar kuyrukta bekler
 KUYRUK_OMRU = 14 * 3600    # saniye: bundan eski kartlar artık paylaşılmaz
 UYARI_KLASORLERI = ("yayin/uyari", "yayin/ozel", "yayin/ulke")
@@ -439,6 +440,19 @@ def uyari(klasor):
                 try:
                     from ses import oku, okunur, seslendir
                     sy, dd = oku(okunur(p["anons"]), mp4[:-4] + "_anons.mp3")  # hızlandırılmaz: süre konuşmaya göre uzar
+                    try:  # Reels'in sonunda kapanış: takip et + paylaş (ortak il gönderilerinde yok; onlar bu yoldan geçmez)
+                        ky, kd = oku(OKUL_KAPANIS, mp4[:-4] + "_kapanis.mp3")
+                        vs = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                                            "-of", "csv=p=0", mp4], text=True).strip())
+                        bosluk = max(0.6, vs - 0.9 - dd - kd - 0.5)  # kapanış videonun son saniyelerine denk gelsin
+                        tum = mp4[:-4] + "_anons_tum.mp3"
+                        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sy, "-f", "lavfi", "-t", f"{bosluk:.2f}",
+                                        "-i", "anullsrc=r=24000:cl=mono", "-i", ky, "-filter_complex",
+                                        "[0:a]aresample=24000,aformat=channel_layouts=mono[a];[2:a]aresample=24000,aformat=channel_layouts=mono[c];"
+                                        "[a][1:a][c]concat=n=3:v=0:a=1[o]", "-map", "[o]", tum], check=True)
+                        sy, dd = tum, dd + bosluk + kd
+                    except Exception as e:
+                        print("Kapanış seslendirmesi eklenemedi:", e)
                     mp4 = seslendir(mp4, sy, dd, mp4[:-4] + "_sesli.mp4")
                 except Exception as e:
                     print("Sesli anons eklenemedi:", e)
