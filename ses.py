@@ -152,3 +152,30 @@ def sesli_ekle(mp4, metin, sure=12, hazir=None):
     except Exception as e:
         print("Yorum seslendirilemedi:", e)
         return False
+
+
+KAPANIS = "Bugün Hava Nasıl sayfasını takip etmeyi ve paylaşmayı unutmayın!"
+
+
+def kapanis_ekle(mp4, metin=KAPANIS):
+    """Videonun sonuna sayfanın sesiyle (WaveNet E) kısa takip çağrısı ekler: son kare konuşma boyunca durur.
+    Videodaki ses korunur. Hata olursa videoya dokunmaz. Döner: True/False."""
+    try:
+        sy, d = oku(metin, mp4[:-4] + "_kapanis.mp3")
+        v = sure(mp4)
+        ek, ms = d + 1.0, 150
+        var = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                                   "-of", "csv=p=0", mp4], capture_output=True, text=True).stdout.strip())
+        gec = int(v * 1000) + ms
+        af = (f"[0:a]apad[o];[1:a]adelay={gec}|{gec},apad[s];[o][s]amix=inputs=2:duration=first:normalize=0[a]" if var
+              else f"[1:a]adelay={gec}|{gec},apad[a]")
+        yeni = mp4[:-4] + "_kp.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", sy, "-filter_complex",
+                        f"[0:v]tpad=stop_mode=clone:stop_duration={ek:.2f}[v];{af}", "-map", "[v]", "-map", "[a]",
+                        "-t", f"{v + ek:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", yeni], check=True)
+        os.replace(yeni, mp4)
+        return True
+    except Exception as e:
+        print("Kapanış sesi eklenemedi:", e)
+        return False
