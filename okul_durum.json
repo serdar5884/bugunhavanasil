@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-16T22:31:20.091802+03:00",
+ "_son_tarama": "2026-12-16T23:01:35.277384+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -245,7 +245,7 @@
      "Sözcü Gazetesi",
      "Yeni Şafak"
     ],
-    "kaynak_say": 393,
+    "kaynak_say": 408,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -287,7 +287,7 @@
      "İnternet Haber",
      "Mynet"
     ],
-    "kaynak_say": 172,
+    "kaynak_say": 183,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -332,15 +332,17 @@
     "ilce_sayi": 0,
     "siteler": [
      "Habertürk",
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "Sözcü Gazetesi",
+     "Milliyet"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
      "https://www.hakkarihabertv.com/hakkaride-okullar-tatil-edildi-3-91752h.htm"
     ],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
     "teyit": {
