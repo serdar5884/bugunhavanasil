@@ -18,10 +18,9 @@ jobs:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
         run: |
           mkdir -p cikti b y
-          TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 1 --cikti b
-          TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 2 --cikti y || echo yarin-yok
-          mv b/reels.mp4 cikti/sivas_bugun_harita.mp4; mv b/veri.json cikti/veri.json
-          [ -f y/reels.mp4 ] && mv y/reels.mp4 cikti/sivas_yarin_harita.mp4 || true
+          TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 1 --cikti b --tema gece --hesap "@sivasta.hava.nasil"
+          mv b/reels.mp4 cikti/sivas_bugun_harita_gece.mp4; mv b/veri.json cikti/veri.json
+          TZ=Europe/Istanbul python -u sivas_sayfa_kart.py cikti/veri.json cikti video ses
           python -c "import json,urllib.request" && TZ=Europe/Istanbul python -u - <<'PY' || true
           import json
           from hava_bot import mgm_get
