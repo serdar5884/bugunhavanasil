@@ -99,7 +99,7 @@ def s_yorum(img, t, H):
     p0 = out_cubic(kis(t, 0, .45))
     yazi(img, "Yorumlara", "Regular", 64, BEYAZ, W / 2, cy - 450 + 30 * (1 - p0), alfa=p0)
     yazi(img, "ilçeni yaz!", "Black", 110, SARI, W / 2, cy - 360 + 30 * (1 - p0), alfa=p0)
-    soru = "Zara yarın nasıl?"
+    soru = "İmranlı yarın nasıl?"
     n = int(len(soru) * kis(t, .5, 1.5))
     p1 = out_back(kis(t, .3, .7))
     if p1 > 0:
@@ -113,7 +113,7 @@ def s_yorum(img, t, H):
             d.ellipse([W - 270 + i * 55 - 12, cy + 5 - zipla - 12, W - 270 + i * 55 + 12, cy + 5 - zipla + 12], fill=(255, 255, 255, 230))
     p2 = out_back(kis(t, 2.4, 2.85))
     if p2 > 0:
-        satirlar = ["Zara, yarın: Kar yağışlı", "En yüksek -1°, en düşük -9°", "Rüzgâr kuzeyden, 15 km/sa"]
+        satirlar = ["İmranlı, yarın: Kar yağışlı", "En yüksek -1°, en düşük -9°", "Rüzgâr kuzeyden, 15 km/sa"]
         balon(img, 210, cy - 60 + 40 * (1 - min(1, p2)), W - 70, HESAP, satirlar, (22, 52, 110, 240), BEYAZ, alfa=min(1, p2),
               f=font("Bold", 42))
         ikon(img, "kar", 110, W - 140, cy - 40, olcek=min(1, p2), aci=math.sin(t * 2) * 8)
