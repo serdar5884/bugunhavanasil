@@ -1,0 +1,37 @@
+name: Sivas sayfası önizlemesi (paylaşım yok)
+on:
+  push:
+    branches: [sivas-sayfa-onizleme]
+permissions:
+  contents: write
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+      - env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: |
+          mkdir -p cikti b y
+          TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 1 --cikti b
+          TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 2 --cikti y || echo yarin-yok
+          mv b/reels.mp4 cikti/sivas_bugun_harita.mp4; mv b/veri.json cikti/veri.json
+          [ -f y/reels.mp4 ] && mv y/reels.mp4 cikti/sivas_yarin_harita.mp4 || true
+          python -c "import json,urllib.request" && TZ=Europe/Istanbul python -u - <<'PY' || true
+          import json
+          from hava_bot import mgm_get
+          try:
+              d = mgm_get("/sondurumlar?il=Sivas")
+              json.dump(d, open("cikti/sondurum.json", "w", encoding="utf-8"), ensure_ascii=False)
+          except Exception as e: print("sondurum yok:", e)
+          PY
+      - run: |
+          cd cikti && git init -q && git checkout -q -b sivas-sayfa-cikti
+          git config user.name onizleme && git config user.email onizleme@users.noreply.github.com
+          git add -A && git commit -qm onizleme
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sivas-sayfa-cikti
