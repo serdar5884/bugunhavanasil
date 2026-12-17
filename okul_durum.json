@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-17T22:31:01.067216+03:00",
+ "_son_tarama": "2026-12-17T23:02:20.587818+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -395,7 +395,7 @@
      "BirGün Gazetesi",
      "Hürriyet"
     ],
-    "kaynak_say": 158,
+    "kaynak_say": 164,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -428,7 +428,7 @@
     "siteler": [
      "Milli Gazete"
     ],
-    "kaynak_say": 38,
+    "kaynak_say": 42,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -454,9 +454,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "TGRT Haber"
+     "TGRT Haber",
+     "TRT Haber"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 7,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
