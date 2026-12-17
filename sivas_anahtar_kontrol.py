@@ -50,3 +50,7 @@ b = get("me", fields="business").get("business", {})
 if b.get("id"):
     for e in ("instagram_business_accounts", "owned_instagram_accounts", "instagram_accounts"):
         print("İŞLETME", e, "->", json.dumps(get(f"{b['id']}/{e}", fields="id,username"), ensure_ascii=False)[:400])
+
+# Sayfa jetonu ise
+r = get("me", fields="id,name,instagram_business_account{id,username,followers_count}")
+print("SAYFA:", json.dumps(r, ensure_ascii=False)[:400])
