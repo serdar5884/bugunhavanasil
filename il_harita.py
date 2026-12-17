@@ -19,6 +19,7 @@ SOZ = {"yk": "yoğun kar", "k": "kar", "kk": "karla karışık yağmur", "y": "y
 GECE = False          # --tema gece: koyu lacivert "Kış gecesi" görünümü (il sayfaları), sarı yok
 HESAP_ETIKET = None   # üstteki marka etiketi (ör. "@sivasta.hava.nasil")
 BUZ = (140, 210, 255)
+ACIK_GECE = ((255, 190, 158), (214, 96, 52))  # gece teması "açık" rengi (şeftali)
 
 
 def zemin_gece():
@@ -268,7 +269,9 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
                 v = durum.get(a_, {})
                 ad = a_.replace(" merkez", "")
                 sic = derece(v.get("max")) if v else ""
-                w = ed.textlength(ad, font=fl) + (ed.textlength(" " + sic, font=ft_) if sic else 0) + 32
+                dus = (" / " + derece(v.get("min"))) if v and v.get("min") is not None else ""  # en yüksek / en düşük
+                w = ed.textlength(ad, font=fl) + (ed.textlength(" " + sic, font=ft_) if sic else 0) + \
+                    (ed.textlength(dus, font=ft_) if sic and dus else 0) + 32
                 x, y = ekran(*h.merkez[a_])
                 yer = None
                 for ox, oy in ((0, -46), (0, 46), (w / 2 + 28, 0), (-w / 2 - 28, 0), (0, -90), (0, 90)):
@@ -283,7 +286,10 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
                 ed.text((yer[0] + 16, ty), ad, font=fl, fill=LACI + (int(255 * al),))
                 if sic:
                     koyu = KAT2[v["kat"]][2]
-                    ed.text((yer[0] + 16 + ed.textlength(ad + " ", font=fl), ty), sic, font=ft_, fill=koyu + (int(255 * al),))
+                    sx = yer[0] + 16 + ed.textlength(ad + " ", font=fl)
+                    ed.text((sx, ty), sic, font=ft_, fill=koyu + (int(255 * al),))
+                    if dus:
+                        ed.text((sx + ed.textlength(sic, font=ft_), ty), dus, font=ft_, fill=(120, 132, 150, int(255 * al)))
         yagis_ciz(img, t, kar_i, yag_i)
         if et: img.alpha_composite(et)
         d = ImageDraw.Draw(img, "RGBA")
@@ -303,7 +309,7 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
         if bas != bas_onceki: bas_onceki, bas_t = bas, t
         a = ease((t - bas_t) / .35)
         yazi(img, bas, metni_sigdir(d, bas, "Black", 84, W - 140), YAZI, 368, alfa=a, dy=(1 - a) * 26)
-        alt = (f"{si + 1}/{len(sahne)} · {gun_ad} tahmini" if aktif else f"Merkez ve {len(ilceler)} ilçe · {gun_ad} tahmini")
+        alt = (f"{si + 1}/{len(sahne)} · {gun_ad} · en yüksek / en düşük" if aktif else f"Merkez ve {len(ilceler)} ilçe · {gun_ad} tahmini")
         yazi(img, alt, font("Bold", 32), YAZI2, 440, alfa=a)
         d = ImageDraw.Draw(img, "RGBA")
         fa, fbb = font("Black", 38), font("Bold", 30)
@@ -410,6 +416,8 @@ def main():
     a = ap.parse_args()
     global GECE, HESAP_ETIKET
     GECE = a.tema == "gece"; HESAP_ETIKET = a.hesap or None
+    if GECE:  # gece temasında sarı yok: açık hava şeftali tonuyla
+        KAT2["a"] = ("AÇIK", ACIK_GECE[0], ACIK_GECE[1])
     os.makedirs(a.cikti, exist_ok=True)
     simdi = datetime.datetime.now(TR)
     tarih = simdi.date() + datetime.timedelta(days=a.gun - 1)
@@ -441,9 +449,39 @@ def main():
     sure, _ = video(a.il, tarih, geo, durum, merkez_ad, mp4, sureler=sureler, yarin=yarin)
     if sureler:
         sesi_ekle(mp4, sureler, sesler); print("Seslendirme eklendi")
+    try:
+        muzik_ekle(mp4, a.cikti, tarih, sesli=bool(sureler))
+    except Exception as e:
+        print("Müzik eklenemedi, müziksiz devam:", e)
     print(f"Video hazır ({sure:.1f} sn)")
     if a.yayin:
         yayin_dosyalari(a.il, tarih, durum, merkez_ad, grp, yarin, a.cikti, mp4)
+
+
+def muzik_ekle(mp4, klasor, tarih, sesli=True):
+    """Ana sayfadaki gibi arka plan müziği (muzik/ klasöründen, güne göre sırayla); ses varsa altında kısık çalar."""
+    import glob
+    parcalar = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "muzik", "*.mp3")))
+    if not parcalar:
+        return
+    parca = parcalar[(tarih.toordinal() + 3) % len(parcalar)]
+    sure = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4], text=True))
+    var = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", mp4],
+                              capture_output=True, text=True).stdout.strip())
+    hacim = 0.16 if (sesli and var) else 0.8
+    m = (f"[1:a]atrim=0:{sure:.2f},asetpts=PTS-STARTPTS,volume={hacim},afade=t=in:d=0.8,"
+         f"afade=t=out:st={max(0, sure - 2.0):.2f}:d=2.0,aformat=channel_layouts=stereo[m]")
+    af = f"{m};[0:a]aformat=channel_layouts=stereo[s];[s][m]amix=inputs=2:duration=first:normalize=0[a]" if var else m.replace("[m]", "[a]")
+    gecici = mp4[:-4] + "_muzik.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-stream_loop", "-1", "-i", parca, "-filter_complex", af,
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-t", f"{sure:.2f}",
+                    "-movflags", "+faststart", gecici], check=True)
+    os.replace(gecici, mp4)
+    dosya = os.path.basename(parca)[3:-4]
+    sanatci = next((ad for on, ad in (("alex-morgan", "Alex Morgan"), ("atlasaudio", "AtlasAudio"), ("nastelbom", "Nastelbom"),
+                                      ("velariomusic", "VelarioMusic"), ("andriig", "AndriiG")) if dosya.startswith(on)), dosya.split("-")[0])
+    open(os.path.join(klasor, "muzik.txt"), "w", encoding="utf-8").write(sanatci)
+    print("Müzik:", os.path.basename(parca))
 
 
 def yayin_dosyalari(il, tarih, durum, merkez_ad, grp, yarin, klasor, mp4):
