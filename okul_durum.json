@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-18T00:01:35.643644+03:00",
+ "_son_tarama": "2026-12-18T00:31:24.321920+03:00",
  "2026-12-16": {
   "iller": {
    "Konya": "Google Haberler: Konya’da 4 ilçede okullar tatil edildi İhlas Haber Ajansı",
@@ -230,7 +230,8 @@
  },
  "2026-12-18": {
   "iller": {
-   "Sivas": "Google Haberler: Sivas'ta eğitime ara! Valilik açıkladı: Cuma günü taşımalı eğitim veren okullar tatil edil"
+   "Sivas": "Google Haberler: Sivas'ta eğitime ara! Valilik açıkladı: Cuma günü taşımalı eğitim veren okullar tatil edil",
+   "Elazığ": "Google Haberler: Elazığ’da okullar tatil edildi İhlas Haber Ajansı"
   },
   "paylasilan": [
    "Sivas (yalnızca taşımalı eğitim)"
@@ -247,7 +248,7 @@
      "TRT Haber",
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 28,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -265,6 +266,35 @@
      "kaynak": "https://www.ensondakika.com.tr/sivas-il-merkezinde-tasimali-egitime-yarin-ara-verildi/764743/",
      "not": "Sivas Valiliği, AA'nın aktardığı açıklamada 18 Aralık 2026 Cuma günü için yalnızca merkez ilçeye bağlı köy ve beldelerden taşımalı eğitim alan öğrenciler için 1 gün ara verildiğini duyurdu. Okullar il genelinde tatil değil. Taşımalı eğitim kapsamında olmayan öğrenciler için eğitim normal sürecek. Diğer ilçelerle ilgili kararları kaymakamlıklar ayrıca duyuracak.",
      "zaman": "2026-12-17T22:31:01.067216+03:00"
+    }
+   },
+   "Elazığ": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "İhlas Haber Ajansı",
+     "Habertürk"
+    ],
+    "kaynak_say": 3,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": false,
+     "kapsam": "tasimali",
+     "ilceler": [
+      "Merkez",
+      "Sivrice",
+      "Baskil"
+     ],
+     "kaynak": "https://www.haberler.com/cevre/elazig-da-merkez-ve-2-ilcede-buzlanma-nedeniyle-20536882-haberi/",
+     "not": "Elazığ Valiliği'nin açıklamasına göre 18 Aralık 2026 Cuma günü yalnızca merkez, Sivrice ve Baskil'de taşımalı eğitime ara verildi. Okullar il genelinde tatil değil.",
+     "zaman": "2026-12-18T00:31:24.321920+03:00"
     }
    }
   },
