@@ -15,7 +15,8 @@ from hava_bot import BOLGELER, HADISE, mgm_get, merkezleri_yukle
 import instagram_paylas as ig
 import cevap_dili
 
-DURUM = "yorum_durum.json"  # uyarı botuyla çakışmasın diye ayrı dosya
+DURUM = os.environ.get("YORUM_DURUM", "yorum_durum.json")  # uyarı botuyla çakışmasın diye ayrı dosya (Sivas sayfası: kendi dosyası)
+VARSAYILAN_IL = os.environ.get("VARSAYILAN_IL", "")  # il sayfası (ör. Sivas): yer yazılmamış soruya o ilin cevabı
 SON_GONDERI = 40  # tüm paylaşımlar Reels olduğu için günde 10+ gönderi var; son 40 gönderi (2-3 gün) izlenir
 TUR_BASINA_EN_FAZLA = 25
 TR = datetime.timezone(datetime.timedelta(hours=3))
@@ -524,12 +525,24 @@ def dizi_baglami(metin, y, ham, hesap):
     return (metin + " " + " ".join(ek)).strip() if ek else metin
 
 
+def varsayilan_ekle(metin):
+    """İl sayfasında il yazılmamış soruya varsayılan il eklenir: "Zara yarın?" -> Sivas Zara, "yarın kar var mı" -> Sivas."""
+    if not VARSAYILAN_IL or illeri_bul(metin):
+        return metin
+    bulunan = hedefleri_bul(metin)
+    if bulunan and not SON_BELIRSIZ:
+        return metin  # başka ilin ilçesi açıkça yazılmış
+    if not bulunan and not SON_BELIRSIZ and not soru_mu(metin) and not OKUL_SORU.search(metin):
+        return metin  # teşekkür, emoji vb.
+    return f"{metin} {VARSAYILAN_IL}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dene")
     a = ap.parse_args()
     if a.dene:
-        print(cevap_metni(a.dene, "deneme"))
+        print(cevap_metni(varsayilan_ekle(a.dene), "deneme"))
         return
     if not ig.TOKEN:
         sys.exit("IG_TOKEN yok – yorum cevaplama atlandı")
@@ -598,6 +611,9 @@ def main():
             metin_y = y.get("text", "")
             if yanit:
                 metin_y = dizi_baglami(metin_y, y, ham, hesap)
+                y = dict(y, text=metin_y)
+            if VARSAYILAN_IL:
+                metin_y = varsayilan_ekle(metin_y)
                 y = dict(y, text=metin_y)
             bek = durum.setdefault("belirsiz_bekleyen", {}).get(y.get("username", ""))
             if bek and illeri_bul(metin_y) and set(illeri_bul(metin_y)) & set(bek["iller"]) and not any(
