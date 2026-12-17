@@ -412,11 +412,12 @@ def main():
     ap.add_argument("--veri", help="kaydedilmiş veri (json)"); ap.add_argument("--sessiz", action="store_true")
     ap.add_argument("--kare", help="yalnız bu kareleri jpg kaydet (virgülle)")
     ap.add_argument("--tema", default="", help="gece: koyu Kış gecesi görünümü"); ap.add_argument("--hesap", default="")
+    ap.add_argument("--sarisiz", action="store_true", help="açık temada da sarı yerine şeftali")
     ap.add_argument("--yayin", action="store_true", help="bot: caption.txt, reels_kapak.jpg, hikaye.jpg da yaz")
     a = ap.parse_args()
     global GECE, HESAP_ETIKET
     GECE = a.tema == "gece"; HESAP_ETIKET = a.hesap or None
-    if GECE:  # gece temasında sarı yok: açık hava şeftali tonuyla
+    if GECE or a.sarisiz:  # il sayfası: sarı yok, açık hava şeftali tonuyla
         KAT2["a"] = ("AÇIK", ACIK_GECE[0], ACIK_GECE[1])
     os.makedirs(a.cikti, exist_ok=True)
     simdi = datetime.datetime.now(TR)
