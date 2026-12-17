@@ -1,0 +1,33 @@
+name: Sivas sayfası (@sivasta.hava.nasil) akşam "Yarın Sivas'ta" paylaşımı
+
+on:
+  # Zamanlama cron-job.org'dan yapılıyor (her gün 20:20)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
+  IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
+  GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+
+jobs:
+  sivas_aksam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Font ve kütüphaneler
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg
+          pip install -r requirements.txt
+      - name: Yarının Sivas haritalı videosunu üret
+        run: TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 2 --tema gece --hesap @sivasta.hava.nasil --yayin --cikti yayin/sivas_aksam
+      - name: Instagram'a paylaş (Reels + hikâye)
+        run: |
+          if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, paylaşım atlandı"; exit 0; fi
+          python -u instagram_paylas.py reels yayin/sivas_aksam
+          python -u instagram_paylas.py hikaye yayin/sivas_aksam/hikaye.jpg || echo "Hikâye paylaşılamadı"
