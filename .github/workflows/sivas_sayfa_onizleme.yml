@@ -18,7 +18,7 @@ jobs:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
         run: |
           mkdir -p cikti b y
-          TZ=Europe/Istanbul python -u sivas_sayfa_gok.py onizleme_sivas_veri.json cikti video ses
+          TZ=Europe/Istanbul python -u sivas_sayfa_gok.py canli cikti/canli
           python -c "import json,urllib.request" && TZ=Europe/Istanbul python -u - <<'PY' || true
           import json
           from hava_bot import mgm_get

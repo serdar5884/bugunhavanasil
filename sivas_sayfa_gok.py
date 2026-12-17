@@ -291,6 +291,33 @@ def yorum_metni(veri, tarih):
     return emojisiz(hava_yorumu("Sivas", veri["merkez"], [{"il": a, **v[ts]} for a, v in veri["ilceler"].items() if ts in v], tarih)).strip()
 
 
+def canli(klasor):
+    """Bot: MGM'den bugünün Sivas verisini çeker; klasöre reels.mp4, reels_kapak.jpg, hikaye.jpg, caption.txt yazar."""
+    from il_ozel import veri_cek
+    from ses import ses_hazirla, gerekli_sure, sesli_ekle
+    TR = datetime.timezone(datetime.timedelta(hours=3)); tarih = datetime.datetime.now(TR).date()
+    m, ilc = veri_cek("Sivas"); veri = {"merkez": m, "ilceler": ilc, "tarih": tarih.isoformat()}
+    if tarih.isoformat() not in m: sys.exit("MGM'de bugünün Sivas tahmini yok, paylaşım yapılmadı")
+    os.makedirs(klasor, exist_ok=True)
+    json.dump(veri, open(os.path.join(klasor, "veri.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    yorum = yorum_metni(veri, tarih); print("Yorum:", yorum)
+    k = kare(veri, tarih, yorum); k.save(os.path.join(klasor, "reels_kapak.jpg"), quality=92); k.save(os.path.join(klasor, "hikaye.jpg"), quality=92)
+    okunacak = yorum + " Takip etmeyi ve paylaşmayı unutmayın."
+    hazir = ses_hazirla(okunacak, os.path.join(klasor, "yorum.mp3")); sure = max(16, gerekli_sure(hazir[1])) if hazir else 16
+    mp4 = os.path.join(klasor, "reels.mp4"); video(veri, tarih, mp4, yorum, sure=sure)
+    if hazir: print("Ses:", sesli_ekle(mp4, okunacak, sure=sure, hazir=hazir))
+    v = m[tarih.isoformat()]; ad = HADISE.get(v.get("hadise") or "", ("Değişken", ""))[0]
+    cap = (f"📍 Sivas'ta bugün hava nasıl? {tarih.day} {AY[tarih.month]} {GUN[tarih.weekday()]}\n\n"
+           f"Merkez: {ad}, {drc(v.get('max'))} / {drc(v.get('min'))}\n\n🗣️ {yorum}\n\n"
+           "Hangi ilçedesin? Yorumlara yaz 👇 Takip et, sevdiklerinle paylaş!\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
+           "#Sivas #sivashava #sivashavadurumu #havadurumu #Sivasta")
+    open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(cap)
+    print("Hazır:", klasor)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "canli":
+    canli(os.path.abspath(sys.argv[2])); sys.exit(0)
+
 if __name__ == "__main__":
     veri = json.load(open(sys.argv[1], encoding="utf-8")); out = os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True)
     tarih = datetime.date.fromisoformat(veri["tarih"]); arg = sys.argv[3:]
