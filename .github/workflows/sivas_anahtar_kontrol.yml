@@ -1,0 +1,13 @@
+name: Sivas anahtar kontrolü (paylaşım yok)
+on:
+  push:
+    branches: [sivas-sayfa-onizleme]
+    paths: [sivas_anahtar_kontrol.py, .github/workflows/sivas_anahtar_kontrol.yml, .tetik]
+jobs:
+  k:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -u sivas_anahtar_kontrol.py
+        env:
+          SIVAS_IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}

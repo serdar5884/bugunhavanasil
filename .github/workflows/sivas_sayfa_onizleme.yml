@@ -2,6 +2,7 @@ name: Sivas sayfası önizlemesi (paylaşım yok)
 on:
   push:
     branches: [sivas-sayfa-onizleme]
+    paths-ignore: [sivas_anahtar_kontrol.py, .github/workflows/sivas_anahtar_kontrol.yml, .tetik]
 permissions:
   contents: write
 jobs:
