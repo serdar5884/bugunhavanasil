@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-17T00:32:03.633873+03:00",
+ "_son_tarama": "2026-12-17T05:31:04.102007+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -317,13 +317,15 @@
  "2026-12-17": {
   "iller": {
    "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi",
-   "Sivas": "Elle doğrulandı"
+   "Sivas": "Elle doğrulandı",
+   "Elazığ": "Google Haberler: Elazığ’da okullar tatil edildi"
   },
   "paylasilan": [
+   "Elazığ (Merkez)",
    "Hakkari (Merkez, Çukurca (yalnızca taşımalı eğitim))",
    "Sivas (Merkez (yalnızca taşımalı eğitim))"
   ],
-  "son": "2026-12-16T23:28:33.140457+03:00",
+  "son": "2026-12-17T05:31:04.102007+03:00",
   "kapsam": {
    "Hakkari": {
     "tum": false,
@@ -340,9 +342,11 @@
      "Milliyet",
      "Türkiye Gazetesi"
     ],
-    "kaynak_say": 59,
+    "kaynak_say": 80,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "tasimali"
+    ],
     "linkler": [
      "https://www.hakkarihabertv.com/hakkaride-okullar-tatil-edildi-3-91752h.htm"
     ],
@@ -371,8 +375,46 @@
     "tum_acik": false,
     "notlar": [],
     "linkler": []
+   },
+   "Elazığ": {
+    "tum": false,
+    "ilceler": [
+     "Merkez"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "CNN Türk",
+     "Habertürk",
+     "İhlas Haber Ajansı",
+     "DHA | Demirören Haber Ajansı"
+    ],
+    "kaynak_say": 9,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.cnnturk.com/turkiye/elazigda-okullar-tatil-edildi-3508149"
+    ],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Merkez"
+     ],
+     "kaynak": "https://www.cnnturk.com/turkiye/elazigda-okullar-tatil-edildi-3508149",
+     "not": "Elazığ Valiliği 17 Aralık 2026 Perşembe günü için yalnızca il merkezindeki resmî/özel okullar, kurslar ve kreşlerde 1 gün ara verildiğini duyurdu (İHA, CNN Türk, Karar). İlçeler için kararı kaymakamlıklar verecek. Bulduğum kaynaklarda ilçe tatil kararı yok. Sondakika23 'il geneli' diyor ama bu, Valilik metniyle çelişiyor. Bu yüzden il geneli değil.",
+     "zaman": "2026-12-17T05:31:04.102007+03:00"
+    },
+    "tam_metin": {
+     "metin": "İlimiz merkezinde devam eden yoğun kar yağışı ve olumsuz hava şartları nedeniyle ulaşımda yaşanabilecek aksaklıklar göz önünde bulundurularak; İl merkezimizde tüm eğitim ve öğretim faaliyetlerine (resmî/özel okullar, kurslar, kreşler, rehabilitasyon merkezleri) 17 Aralık 2026 Perşembe günü 1(bir) gün süreyle ara verilmiştir. Kamu kurumlarında çalışan malul, gazi, hamile, engelli ve ağır kronik hastalığı olanlar, çocuğu engelli olan kadın personel ile çocuğu kreş/anaokuluna giden kadın personel (sağlık, güvenlik veya 24 saat esasına göre hizmet veren birimlerde çalışan personelin durumu ilgili birim amiri tarafından değerlendirilecektir) idari izinli sayılacaktır. Ilçelerimizde eğitim ve öğretime ara verilip verilmeyeceği hususunda kaymakamlıklarımız tarafından karar alınacak olup vatandaşlarımızın ilçelerine ilişkin duyurular için kaymakamlıklarımızın kurumsal sosyal medya hesaplarını ve internet sitelerini takip etmeleri gerekmektedir",
+     "kaynak": "cnnturk.com",
+     "link": "https://www.cnnturk.com/turkiye/elazigda-okullar-tatil-edildi-3508149"
+    }
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }
