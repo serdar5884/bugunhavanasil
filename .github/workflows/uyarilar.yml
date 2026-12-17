@@ -47,6 +47,7 @@ jobs:
           git add -A yayin/ozel ozel_durum.json 2>/dev/null || true
           git add -A yayin/okul okul_durum.json valilik_hesaplar.json 2>/dev/null || true
           git add sivas_duyuru_durum.json 2>/dev/null || true
+          git add -A yayin/sivas_duyuru 2>/dev/null || true  # kapak/hikâye görselleri Instagram'ın erişebileceği yerde olsun
           git commit -m "Uyarı kontrolü $(date +%F_%H%M)" || echo "yeni uyarı yok"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Instagram'a paylaş
@@ -65,14 +66,19 @@ jobs:
         run: |
           if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, Sivas paylaşımı atlandı"; exit 0; fi
           for d in yayin/sivas_duyuru/*/; do
+            d="${d%/}"
             [ -f "$d/reels.mp4" ] || continue
-            python -u instagram_paylas.py reels "$d" || echo "Sivas Reels paylaşılamadı: $d"
-            python -u instagram_paylas.py hikaye "$d/hikaye.jpg" || echo "Sivas hikâye paylaşılamadı: $d"
+            if python -u instagram_paylas.py reels "$d"; then
+              python -u instagram_paylas.py hikaye "$d/hikaye.jpg" || echo "Sivas hikâye paylaşılamadı: $d"
+            else
+              echo "Sivas Reels paylaşılamadı: $d (sonraki kontrolde yeniden denenecek)"
+              [ -f "$d/anahtar.txt" ] && python -u sivas_duyuru.py geri "$(cat "$d/anahtar.txt")"
+            fi
           done
       - name: Kuyruğu kaydet (bekleyen / tekrar denenecek kartlar)
         if: always()
         run: |
-          for f in yayin/uyari/kuyruk.json yayin/uyari/akis.json yayin/ozel/kuyruk.json yayin/ozel/akis.json yayin/okul/kuyruk.json yayin/okul/akis.json; do [ -f $f ] && git add $f; done; true
+          for f in yayin/uyari/kuyruk.json yayin/uyari/akis.json yayin/ozel/kuyruk.json yayin/ozel/akis.json yayin/okul/kuyruk.json yayin/okul/akis.json sivas_duyuru_durum.json; do [ -f $f ] && git add $f; done; true
           git commit -qm "Uyarı kuyruğu $(date +%F_%H%M)" || echo "kuyruk değişmedi"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Bilgi videosu zamanı mı? (Çarşamba 12:00 sonrası, haftada bir)

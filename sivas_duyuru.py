@@ -143,9 +143,18 @@ def okul_ogeleri(simdi):
         sade = [re.sub(r"\s*\(.*?\)", "", i) for i in ilc]
         gun_soz = on.capitalize() if on else g
         if k.get("tasimali"):
-            buyuk, kb = "TAŞIMALI EĞİTİM YOK", "KAPSAM: İL GENELİ"
-            mad = ["Yalnızca taşımalı eğitime ara verildi", "Diğer okullarda eğitim normal devam ediyor"]
-            ses = f"{gun_soz} Sivas'ta il genelinde taşımalı eğitime ara verildi. Diğer okullarda eğitim normal."
+            tey = k.get("teyit") or {}
+            iz = (str(tey.get("not", "")) + " " + str(tey.get("kaynak", "")) + " " + " ".join(k.get("linkler", []))).lower()
+            merkez = "merkez" in iz and "il genelinde taşımalı" not in iz
+            if merkez:
+                buyuk, kb = "TAŞIMALI EĞİTİM YOK", "KAPSAM: İL MERKEZİ"
+                mad = ["Merkeze bağlı köy ve belde öğrencileri", "Taşımalı eğitime 1 gün ara verildi", "Diğer okullarda eğitim normal"]
+                ses = (f"{gun_soz} Sivas'ta merkeze bağlı köy ve beldelerden taşımalı eğitim alan öğrencilere ara verildi. "
+                       "Diğer okullarda eğitim normal.")
+            else:
+                buyuk, kb = "TAŞIMALI EĞİTİM YOK", "KAPSAM: TAŞIMALI EĞİTİM"
+                mad = ["Yalnızca taşımalı eğitime ara verildi", "Diğer okullarda eğitim normal devam ediyor"]
+                ses = f"{gun_soz} Sivas'ta taşımalı eğitime ara verildi. Diğer okullarda eğitim normal."
         elif ilc:
             if len(ilc) == 1:
                 buyuk = "MERKEZDE TATİL" if sade[0] == "Merkez" else "1 İLÇEDE TATİL"
@@ -265,12 +274,26 @@ def kontrol(out, demo=False):
     os.makedirs(out, exist_ok=True)
     for i, x in enumerate(yeni):
         print("Yeni Sivas duyurusu:", x["anahtar"], x["o"]["buyuk"])
-        uret(x, os.path.join(out, f"{i + 1:02d}_" + re.sub(r"\W+", "_", x["anahtar"])[:40]))
+        ad = x["anahtar"].translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
+        kl = os.path.join(out, f"{i + 1:02d}_" + re.sub(r"[^A-Za-z0-9]+", "_", ad)[:40])  # URL'de Türkçe harf olmasın
+        uret(x, kl)
+        open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(x["anahtar"])
     if not demo:
         durum["gorulen"] = (list(gorulen) + [x["anahtar"] for x in yeni])[-500:]
         json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Sivas sayfası: {len(yeni)} yeni duyuru")
 
+
+def geri(anahtar):
+    """Paylaşılamayan duyuruyu 'görüldü' listesinden çıkar; sonraki kontrolde yeniden denensin."""
+    d = json.load(open(DURUM, encoding="utf-8")) if os.path.exists(DURUM) else {}
+    d["gorulen"] = [x for x in d.get("gorulen", []) if x != anahtar]
+    json.dump(d, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
+    print("Yeniden denenecek:", anahtar)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "geri":
+    geri(sys.argv[2])
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "kontrol":
     kontrol(sys.argv[2], demo="--demo" in sys.argv)
