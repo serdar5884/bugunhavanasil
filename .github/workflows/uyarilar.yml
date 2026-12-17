@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Font ve kütüphaneler
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg
           pip install -r requirements.txt
       - name: Yeni uyarıları kontrol et
         env:
@@ -37,6 +37,8 @@ jobs:
           python -u haber_bot.py --cikti yayin/uyari || echo "::warning::Haber kontrolü hata verdi"
           python -u ozel_bot.py --cikti yayin/ozel || echo "Özel kart üretilemedi"
           python -u okul_tatil.py --cikti yayin/okul || echo "::warning::Okul tatili kontrol edilemedi"
+      - name: Sivas sayfası duyuruları (Sivas okul tatili, Sivas'ı içeren turuncu/kırmızı MGM uyarısı)
+        run: TZ=Europe/Istanbul python -u sivas_duyuru.py kontrol yayin/sivas_duyuru || echo "::warning::Sivas duyuru kontrolü hata verdi"
       - name: Sonuçları kaydet
         run: |
           git config user.name "hava-bot"
@@ -44,6 +46,7 @@ jobs:
           git add durum.json yayin/uyari
           git add -A yayin/ozel ozel_durum.json 2>/dev/null || true
           git add -A yayin/okul okul_durum.json valilik_hesaplar.json 2>/dev/null || true
+          git add sivas_duyuru_durum.json 2>/dev/null || true
           git commit -m "Uyarı kontrolü $(date +%F_%H%M)" || echo "yeni uyarı yok"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Instagram'a paylaş
@@ -55,6 +58,17 @@ jobs:
           python -u instagram_paylas.py uyari yayin/uyari || echo "Uyarılar paylaşılamadı"
           python -u instagram_paylas.py uyari yayin/ozel || echo "Özel kart paylaşılamadı"
           python -u instagram_paylas.py uyari yayin/okul || echo "Okul tatili paylaşılamadı"
+      - name: Sivas sayfasında paylaş (@sivasta.hava.nasil)
+        env:
+          IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
+        run: |
+          if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, Sivas paylaşımı atlandı"; exit 0; fi
+          for d in yayin/sivas_duyuru/*/; do
+            [ -f "$d/reels.mp4" ] || continue
+            python -u instagram_paylas.py reels "$d" || echo "Sivas Reels paylaşılamadı: $d"
+            python -u instagram_paylas.py hikaye "$d/hikaye.jpg" || echo "Sivas hikâye paylaşılamadı: $d"
+          done
       - name: Kuyruğu kaydet (bekleyen / tekrar denenecek kartlar)
         if: always()
         run: |
