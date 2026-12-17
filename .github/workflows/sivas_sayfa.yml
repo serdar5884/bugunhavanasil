@@ -9,7 +9,7 @@ permissions:
 
 env:
   IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
-  IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID }}
+  IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
   GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
 
 jobs:
