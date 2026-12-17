@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-17T07:01:23.478972+03:00",
+ "_son_tarama": "2026-12-17T07:31:23.290022+03:00",
  "2026-12-14": {
   "iller": {
    "Sinop": "Google Haberler: Sinop’ta bazı bölgelerde taşımalı eğitime 1 gün ara verildi İhlas Haber Ajansı",
@@ -318,7 +318,8 @@
   "iller": {
    "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi",
    "Sivas": "Elle doğrulandı",
-   "Elazığ": "Google Haberler: Elazığ’da okullar tatil edildi"
+   "Elazığ": "Google Haberler: Elazığ’da okullar tatil edildi",
+   "Iğdır": "Google Haberler: 17 Aralık'ta okullar tatil edildi! Kar yağışı nedeniyle 6 ilde eğitime ara verildi"
   },
   "paylasilan": [
    "Elazığ (Merkez)",
@@ -343,7 +344,7 @@
      "Türkiye Gazetesi",
      "Mynet"
     ],
-    "kaynak_say": 145,
+    "kaynak_say": 166,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali"
@@ -390,9 +391,10 @@
      "İhlas Haber Ajansı",
      "DHA | Demirören Haber Ajansı",
      "Mynet",
-     "Yeni Akit Gazetesi"
+     "Yeni Akit Gazetesi",
+     "BirGün Gazetesi"
     ],
-    "kaynak_say": 43,
+    "kaynak_say": 55,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -416,6 +418,22 @@
      "kaynak": "cnnturk.com",
      "link": "https://www.cnnturk.com/turkiye/elazigda-okullar-tatil-edildi-3508149"
     }
+   },
+   "Iğdır": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Milli Gazete"
+    ],
+    "kaynak_say": 4,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 3
