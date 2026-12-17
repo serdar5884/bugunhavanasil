@@ -122,6 +122,13 @@ def kapak(k, tarih, yol):
     return yol
 
 
+def satir_kutulari(n):
+    """Liste satırlarının kutuları [x0, y0, x1, y1] (liste() ve satır animasyonu aynı yerleri kullanır)."""
+    top, alt = 340, H - 330
+    sh = min(110, (alt - top) / n)
+    return [[60, top + i * sh + 6, W - 60, top + i * sh + sh - 6] for i in range(n)]
+
+
 def liste(k, tarih, yol):
     img = zemin(k["tur"]).convert("RGB")  # RGB üzerine RGBA çizim -> saydamlık karışır
     d = ImageDraw.Draw(img, "RGBA")
@@ -129,12 +136,8 @@ def liste(k, tarih, yol):
     d.text((70, 150), gun, font=font("Bold", 44), fill=SARI)
     fb = metni_sigdir(d, k["baslik"], "ExtraBold", 74, W - 140)
     d.text((70, 215), k["baslik"], font=fb, fill="white")
-    n = len(k["satirlar"])
-    top, alt = 340, H - 330
-    sh = min(110, (alt - top) / n)
-    for i, v in enumerate(k["satirlar"]):
-        y0 = top + i * sh
-        box = [60, y0 + 6, W - 60, y0 + sh - 6]
+    alt = H - 330
+    for i, (v, box) in enumerate(zip(k["satirlar"], satir_kutulari(len(k["satirlar"])))):
         d.rounded_rectangle(box, radius=22, fill=(255, 255, 255, 38), outline=(255, 255, 255, 60), width=2)
         orta = (box[1] + box[3]) / 2
         h = box[3] - box[1]
@@ -166,13 +169,65 @@ def liste(k, tarih, yol):
     return yol
 
 
-def video(kapak_jpg, liste_jpg, hareket, out, sure=9):
+def satir_animasyonu(liste_jpg, n, hareket, mp4, sure=9, fps=30, buyume=0.10, darbe=1.1, bas=0.3, adim=0.85):
+    """Liste satırları sırayla kısa süre büyüyüp geri küçülür (1., 2., 3. ...); üstte kar/yağmur akar.
+    Satırlar aynı karedeki görüntüden kesilip yuvarlak köşeli maskeyle büyütülür, yazılar birebir aynı kalır."""
+    import math, shutil, tempfile
+    from hareket import _kar, _yagmur
+    taban = Image.open(liste_jpg).convert("RGB")
+    kutular = satir_kutulari(n)
+    parcalar = []
+    for x0, y0, x1, y1 in kutular:
+        b = tuple(int(round(v)) for v in (x0, y0, x1, y1))
+        parca = taban.crop(b)
+        maske = Image.new("L", parca.size, 0)
+        ImageDraw.Draw(maske).rounded_rectangle([0, 0, parca.width - 1, parca.height - 1], radius=22, fill=255)
+        parcalar.append((b, parca, maske))
+    tmp = tempfile.mkdtemp()
+    try:
+        for f in range(int(sure * fps)):
+            t = f / fps
+            kare = taban.copy()
+            aktif = []
+            for i, (b, parca, maske) in enumerate(parcalar):
+                u = (t - bas - i * adim) / darbe
+                if 0 < u < 1:
+                    aktif.append((math.sin(math.pi * u), b, parca, maske))
+            for e, b, parca, maske in sorted(aktif, key=lambda a: a[0]):  # en büyüğü en üstte
+                o = 1 + buyume * e
+                w, h = int(parca.width * o), int(parca.height * o)
+                x, y = (b[0] + b[2] - w) // 2, (b[1] + b[3] - h) // 2
+                golge = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0))
+                ImageDraw.Draw(golge).rounded_rectangle([20, 26, w + 20, h + 26], radius=26, fill=(0, 0, 0, int(90 * e)))
+                kare.paste(golge.filter(ImageFilter.GaussianBlur(10)), (x - 20, y - 20), golge.filter(ImageFilter.GaussianBlur(10)))
+                kare.paste(parca.resize((w, h), Image.LANCZOS), (x, y), maske.resize((w, h), Image.LANCZOS))
+                ImageDraw.Draw(kare, "RGBA").rounded_rectangle([x, y, x + w - 1, y + h - 1], radius=int(22 * o),
+                                                              outline=SARI + (int(255 * e),), width=3)
+            if hareket in ("kar", "yagmur"):
+                kat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                d = ImageDraw.Draw(kat)
+                per = sure / max(1, round(sure / 3))  # ~3 sn'lik döngü, video sonunda kesintisiz başa döner
+                faz, rnd = (t % per) / per, random.Random(7)
+                (_kar if hareket == "kar" else _yagmur)(d, W, H, faz, rnd)
+                kare = kare.convert("RGBA")
+                kare.alpha_composite(kat)
+            kare.convert("RGB").save(os.path.join(tmp, f"k{f:04d}.jpg"), quality=90)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "k%04d.jpg"),
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", mp4], check=True)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return mp4
+
+
+def video(kapak_jpg, liste_jpg, hareket, out, sure=9, n=10):
     """Döngü için kısa Reels (Kabul Kapısı ile aynı): doğrudan listeyle açılır, solma yok; kapak sadece
     profil/Reels kapağı olarak gider. Liste 9 sn'de okunamaz -> durdurma ve başa dönme = tekrar izlenme."""
-    from hareket import hareketlendir
-    hare = hareketlendir(liste_jpg, hareket, liste_jpg[:-4] + "_hareketli.mp4", sure=3)  # 3 sn kesintisiz döngü
+    import math
+    sure = max(sure, math.ceil(0.3 + (n - 1) * 0.85 + 1.1 + 0.6))  # satırlar ağır ağır büyüsün: 14 il ~13 sn
+    hare = satir_animasyonu(liste_jpg, n, hareket, liste_jpg[:-4] + "_hareketli.mp4", sure=sure)
     parcalar = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "muzik", "*.mp3")))
-    girdi = ["-stream_loop", "-1", "-t", str(sure), "-i", hare]
+    girdi = ["-t", str(sure), "-i", hare]
     sanatci = None
     if parcalar:
         parca = parcalar[(datetime.date.today().toordinal() + 3) % len(parcalar)]
@@ -220,7 +275,7 @@ def main():
     konu.kaydet(k["tur"])
     kap = kapak(k, tarih, os.path.join(a.cikti, "reels_kapak.jpg"))
     lst = liste(k, tarih, os.path.join(a.cikti, "liste.jpg"))
-    mp4, sanatci = video(kap, lst, k["hareket"], os.path.join(a.cikti, "reels.mp4"))
+    mp4, sanatci = video(kap, lst, k["hareket"], os.path.join(a.cikti, "reels.mp4"), n=len(k["satirlar"]))
     cap = caption(k) + (f"\n\n🎵 Müzik: {sanatci} (Pixabay)" if sanatci else "")
     open(os.path.join(a.cikti, "caption.txt"), "w", encoding="utf-8").write(cap)
     if not a.demo:
