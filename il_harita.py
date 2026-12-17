@@ -19,7 +19,7 @@ SOZ = {"yk": "yoğun kar", "k": "kar", "kk": "karla karışık yağmur", "y": "y
 GECE = False          # --tema gece: koyu lacivert "Kış gecesi" görünümü (il sayfaları), sarı yok
 HESAP_ETIKET = None   # üstteki marka etiketi (ör. "@sivasta.hava.nasil")
 BUZ = (140, 210, 255)
-ACIK_GECE = ((255, 190, 158), (214, 96, 52))  # gece teması "açık" rengi (şeftali)
+ACIK_GECE = ((178, 216, 248), (30, 110, 190))  # il sayfası "açık" rengi (açık mavi, sarı yok)
 
 
 def zemin_gece():
@@ -412,12 +412,12 @@ def main():
     ap.add_argument("--veri", help="kaydedilmiş veri (json)"); ap.add_argument("--sessiz", action="store_true")
     ap.add_argument("--kare", help="yalnız bu kareleri jpg kaydet (virgülle)")
     ap.add_argument("--tema", default="", help="gece: koyu Kış gecesi görünümü"); ap.add_argument("--hesap", default="")
-    ap.add_argument("--sarisiz", action="store_true", help="açık temada da sarı yerine şeftali")
+    ap.add_argument("--sarisiz", action="store_true", help="açık temada da sarı yerine açık mavi")
     ap.add_argument("--yayin", action="store_true", help="bot: caption.txt, reels_kapak.jpg, hikaye.jpg da yaz")
     a = ap.parse_args()
     global GECE, HESAP_ETIKET
     GECE = a.tema == "gece"; HESAP_ETIKET = a.hesap or None
-    if GECE or a.sarisiz:  # il sayfası: sarı yok, açık hava şeftali tonuyla
+    if GECE or a.sarisiz:  # il sayfası: sarı yok, açık hava açık maviyle
         KAT2["a"] = ("AÇIK", ACIK_GECE[0], ACIK_GECE[1])
     os.makedirs(a.cikti, exist_ok=True)
     simdi = datetime.datetime.now(TR)
