@@ -313,6 +313,8 @@ def main(klasor):
                                 "-movflags", "+faststart", yeni], check=True)
                 os.replace(yeni, cikti)
                 print(f"Açılış sesli okundu ({d:.1f} sn)")
+                from ses import kapanis_ekle
+                kapanis_ekle(cikti)  # sonda takip çağrısı
         except Exception as e:
             print("Açılış seslendirilemedi, müzikli devam:", e)
     Image.open(kareler[0]).save(os.path.join(klasor, "reels_kapak.jpg"), quality=90)

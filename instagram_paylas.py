@@ -438,7 +438,7 @@ def uyari(klasor):
                     print("İl listesi sayfası eklenemedi:", e)
             if mp4 and p.get("anons"):  # kısa sesli anons (ilk kartın üstünde); olmazsa sessiz devam
                 try:
-                    from ses import oku, okunur, seslendir
+                    from ses import oku, okunur, seslendir, kapanis_ekle
                     sy, dd = oku(okunur(p["anons"]), mp4[:-4] + "_anons.mp3")  # hızlandırılmaz: süre konuşmaya göre uzar
                     try:  # Reels'in sonunda kapanış: takip et + paylaş (ortak il gönderilerinde yok; onlar bu yoldan geçmez)
                         ky, kd = oku(OKUL_KAPANIS, mp4[:-4] + "_kapanis.mp3")
@@ -454,6 +454,7 @@ def uyari(klasor):
                     except Exception as e:
                         print("Kapanış seslendirmesi eklenemedi:", e)
                     mp4 = seslendir(mp4, sy, dd, mp4[:-4] + "_sesli.mp4")
+                    kapanis_ekle(mp4)  # sonda takip çağrısı
                 except Exception as e:
                     print("Sesli anons eklenemedi:", e)
             caption = p["caption"][:2190]  # Instagram açıklama sınırı 2200

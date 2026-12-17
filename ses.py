@@ -152,3 +152,51 @@ def sesli_ekle(mp4, metin, sure=12, hazir=None):
     except Exception as e:
         print("Yorum seslendirilemedi:", e)
         return False
+
+
+KAPANIS = "Bugün Hava Nasıl sayfasını takip etmeyi ve paylaşmayı unutmayın!"
+
+
+def _son_kare_karanlik(mp4):
+    """Videonun son karesi kararmış mı (sonda solma varsa kapanış sesi siyah ekranda okunmasın)."""
+    from PIL import Image, ImageStat
+    jpg = mp4[:-4] + "_sonkare.jpg"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.1", "-i", mp4, "-frames:v", "1", jpg], check=True)
+        return sum(ImageStat.Stat(Image.open(jpg).convert("RGB")).mean) / 3 < 25
+    except Exception:
+        return False
+    finally:
+        if os.path.exists(jpg):
+            os.remove(jpg)
+
+
+def kapanis_ekle(mp4, metin=KAPANIS):
+    """Videonun sonuna sayfanın sesiyle (WaveNet E) kısa takip çağrısı ekler: son kare konuşma boyunca durur.
+    Sonda kararma varsa kararmadan önceki kare durdurulur, kararma yeni sona taşınır. Videodaki ses (konuşma/müzik)
+    korunur. Hata olursa videoya dokunmaz. Döner: True/False. İl ortak Reels'inde kullanılmaz."""
+    try:
+        sy, d = oku(metin, mp4[:-4] + "_kapanis.mp3")
+        v = sure(mp4)
+        karanlik = _son_kare_karanlik(mp4)
+        kes = max(1.0, v - 1.0) if karanlik else v  # kararan son saniye atılır
+        ek = d + 1.0
+        toplam = kes + ek
+        vf = f"[0:v]trim=0:{kes:.2f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={ek:.2f}"
+        vf += f",fade=t=out:st={toplam - 0.6:.2f}:d=0.6[v]" if karanlik else "[v]"
+        var = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                                   "-of", "csv=p=0", mp4], capture_output=True, text=True).stdout.strip())
+        gec = int(kes * 1000) + 150
+        af = (f"[0:a]atrim=0:{kes:.2f},apad[o];[1:a]adelay={gec}|{gec},apad[s];[o][s]amix=inputs=2:duration=first:normalize=0[a]"
+              if var else f"[1:a]adelay={gec}|{gec},apad[a]")
+        yeni = mp4[:-4] + "_kp.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", sy, "-filter_complex", f"{vf};{af}",
+                        "-map", "[v]", "-map", "[a]", "-t", f"{toplam:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", yeni], check=True)
+        os.replace(yeni, mp4)
+        os.remove(sy)
+        print(f"Kapanış sesi eklendi ({d:.1f} sn)")
+        return True
+    except Exception as e:
+        print("Kapanış sesi eklenemedi:", e)
+        return False

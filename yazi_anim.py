@@ -224,17 +224,21 @@ def genel_video(klasor, mp4, sesli=None):
         sesli = os.environ.get("SESLI_OKUMA", "1") == "1"
     if sesli:
         try:
-            from ses import konus, kucuk
+            from ses import oku, okunur, kucuk
             anons = (f"{sayi} " + kucuk(" ".join(b2)) if sayi is not None else kucuk(baslik))
             parcalar = [anons] + metin[:3]
             yollar, sureler = [], []
-            for i, p in enumerate(parcalar):
-                y_, d_ = konus(p, mp4[:-4] + f"_ses{i}.mp3"); yollar.append(y_); sureler.append(d_)
+            for i, p in enumerate(parcalar):  # sayfanın sesi (WaveNet E, olmazsa Edge)
+                y_, d_ = oku(okunur(p), mp4[:-4] + f"_ses{i}.mp3"); yollar.append(y_); sureler.append(d_)
             ses = {"yollar": yollar + [None] * (4 - len(yollar)), "sure": sureler}
         except Exception as e:
             print("Sesli okuma yapılamadı, sessiz devam:", e, flush=True)
-    return uret(sayi, b2, f"{tarih.day} {AYLAR[tarih.month]}", sahne, metin, vurgu, mp4,
-                kar=(sahne == "karli"), yagmur=(sahne in ("yagmurlu", "firtinali")), ses=ses)
+    yol = uret(sayi, b2, f"{tarih.day} {AYLAR[tarih.month]}", sahne, metin, vurgu, mp4,
+               kar=(sahne == "karli"), yagmur=(sahne in ("yagmurlu", "firtinali")), ses=ses)
+    if ses:  # sonda takip çağrısı
+        from ses import kapanis_ekle
+        kapanis_ekle(yol)
+    return yol
 
 
 def _satirla(baslik):
