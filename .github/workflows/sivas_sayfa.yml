@@ -1,0 +1,33 @@
+name: Sivas sayfası (@sivasta.hava.nasil) sabah paylaşımı
+
+on:
+  # Zamanlama cron-job.org'dan yapılıyor (her gün 06:50)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
+  IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID }}
+  GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+
+jobs:
+  sivas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Font ve kütüphaneler
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg
+          pip install -r requirements.txt
+      - name: Sivas videosunu üret
+        run: TZ=Europe/Istanbul python -u sivas_sayfa_gok.py canli yayin/sivas_sayfa
+      - name: Instagram'a paylaş (Reels + hikâye)
+        run: |
+          if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, paylaşım atlandı"; exit 0; fi
+          python -u instagram_paylas.py reels yayin/sivas_sayfa
+          python -u instagram_paylas.py hikaye yayin/sivas_sayfa/hikaye.jpg || echo "Hikâye paylaşılamadı"

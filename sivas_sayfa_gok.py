@@ -1,0 +1,335 @@
+"""@sivasta.hava.nasil için gökyüzü tasarımı (eski Sivas hazır şablonundan esinli), 1080x1920 Reels.
+Üstte SİVAS başlığı, merkez bugün/yarın kartları, ortada sesli okunan kısa hava yorumu, 4x4 ilçe kartları
+(sırayla büyüyüp küçülür), altta Sivas binaları + paylaş bandı. Arka plan merkezdeki havaya göre hareketli.
+Kullanım: sivas_sayfa_gok.py veri.json klasor [video] [ses] [hava=kar|yagmur|gunes|bulut|sis|firtina]"""
+import sys, os, json, datetime, math, random, subprocess
+REPO = os.environ.get("REPO") or os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, REPO); os.chdir(REPO)
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from hava_bot import font, ikon, HADISE, metni_sigdir
+
+W, H = 1080, 1920
+AY = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+GUN = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+GK = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+LACI = (15, 28, 55); MAVI = (26, 86, 200); SARI = (255, 205, 40)
+HESAP = "@sivasta.hava.nasil"
+
+# yerleşim
+Y_TARIH, Y_MK, H_MK = 322, 372, 196
+Y_YORUM, H_YORUM = 586, 176
+Y_ILCE_ET, Y_ILCE, ADIM_Y, IW, IH = 782, 828, 130, 233, 118
+Y_BINA, Y_PIL, Y_BANT, H_BANT = 1320, 1486, 1560, 118
+
+GOK = {  # üst renk, alt renk, bulut sayısı, bulut tonu
+    "gunes": ((25, 135, 240), (150, 210, 250), 5, 255),
+    "bulut": ((90, 135, 190), (190, 212, 236), 9, 240),
+    "kar": ((112, 142, 184), (214, 226, 241), 8, 236),
+    "yagmur": ((62, 86, 122), (150, 170, 196), 9, 205),
+    "firtina": ((40, 52, 80), (110, 125, 150), 10, 170),
+    "sis": ((160, 175, 192), (222, 228, 234), 4, 245),
+}
+
+
+def hava_turu(tip):
+    return {"gunes": "gunes", "az_bulut": "gunes", "bulut": "bulut", "yagmur": "yagmur", "karla_yagmur": "kar",
+            "kar": "kar", "firtina": "firtina", "sis": "sis"}.get(tip, "bulut")
+
+
+def drc(v): return "–" if v is None else f"{v}°"
+
+
+# ---------- arka plan ----------
+def gradyan(ust, alt):
+    k = np.linspace(0, 1, H)[:, None]
+    a = (np.array(ust)[None, :] * (1 - k) + np.array(alt)[None, :] * k).astype(np.uint8)
+    return Image.fromarray(np.repeat(a[:, None, :], W, axis=1), "RGB").convert("RGBA")
+
+
+def bulut_sprite(w, h, ton, tohum):
+    r = random.Random(tohum); s = Image.new("L", (w, h), 0); d = ImageDraw.Draw(s)
+    for _ in range(9):
+        cw = r.uniform(.25, .45) * w; cx = r.uniform(cw / 2, w - cw / 2); cy = r.uniform(.45, .7) * h
+        d.ellipse([cx - cw / 2, cy - cw * .42, cx + cw / 2, cy + cw * .42], fill=255)
+    d.rectangle([w * .12, h * .62, w * .88, h * .78], fill=255)
+    s = s.filter(ImageFilter.GaussianBlur(14))
+    out = Image.new("RGBA", (w, h), (ton, ton, min(255, ton + 8), 0)); out.putalpha(s.point(lambda a: a * 215 // 255)); return out
+
+
+class Gokyuzu:
+    def __init__(self, tur):
+        self.tur = tur; ust, alt, n, ton = GOK[tur]
+        self.zemin = gradyan(ust, alt); r = random.Random(3)
+        self.bulut = [(bulut_sprite(int(r.uniform(320, 560)), 210, ton, i), r.uniform(-300, W), r.uniform(-40, 1250 if tur != "gunes" else 700),
+                       r.uniform(12, 34)) for i in range(n)]
+        self.kar = [dict(x=r.uniform(0, W), y=r.uniform(0, H), r=r.choice([3, 4, 5, 6, 8, 10]), v=0, ph=r.uniform(0, 6.3)) for _ in range(170)]
+        for p in self.kar: p["v"] = 40 + p["r"] * 12
+        self.yag = [dict(x=r.uniform(0, W + 300), y=r.uniform(0, H), L=r.uniform(30, 60), v=r.uniform(1200, 1600)) for _ in range(200)]
+        if tur == "gunes":
+            g = Image.new("RGBA", (700, 700), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+            for rr, a in [(330, 30), (250, 55), (170, 90), (110, 160)]:
+                gd.ellipse([350 - rr, 350 - rr, 350 + rr, 350 + rr], fill=(255, 250, 220, a))
+            self.hale = g.filter(ImageFilter.GaussianBlur(40))
+
+    def kare(self, t):
+        img = self.zemin.copy()
+        if self.tur == "gunes":
+            cx, cy = 900, 150; nab = 1 + .04 * math.sin(t * 2)
+            h = self.hale.resize((int(700 * nab), int(700 * nab))); img.alpha_composite(h, (int(cx - h.width / 2), int(cy - h.height / 2)))
+            d = ImageDraw.Draw(img, "RGBA")
+            for k in range(14):
+                a = t * .25 + k * math.pi / 7
+                d.polygon([(cx + 95 * math.cos(a - .05), cy + 95 * math.sin(a - .05)), (cx + 260 * math.cos(a), cy + 260 * math.sin(a)),
+                           (cx + 95 * math.cos(a + .05), cy + 95 * math.sin(a + .05))], fill=(255, 250, 215, 70))
+            d.ellipse([cx - 80, cy - 80, cx + 80, cy + 80], fill=(255, 252, 235, 255))
+        if self.tur == "sis":
+            d = ImageDraw.Draw(img, "RGBA")
+        for sp, x0, y, v in self.bulut:
+            x = (x0 + v * t + 400) % (W + 700) - 400
+            img.alpha_composite(sp, (int(x), int(y)))
+        d = ImageDraw.Draw(img, "RGBA")
+        if self.tur == "kar":
+            for p in self.kar:
+                y = (p["y"] + p["v"] * t) % (H + 40) - 20; x = p["x"] + 18 * math.sin(t * 1.3 + p["ph"]); r = p["r"]
+                d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 215))
+        elif self.tur in ("yagmur", "firtina"):
+            for p in self.yag:
+                y = (p["y"] + p["v"] * t) % (H + 80) - 40; x = (p["x"] - .3 * p["v"] * t) % (W + 300) - 150
+                d.line([(x, y), (x + p["L"] * .3, y - p["L"])], fill=(225, 235, 250, 150), width=3)
+            if self.tur == "firtina" and (t % 5.3) < .12:
+                d.rectangle([0, 0, W, H], fill=(255, 255, 255, 90))
+        elif self.tur == "sis":
+            for k in range(5):
+                y = 250 + k * 330; x = 120 * math.sin(t * .3 + k)
+                d.rounded_rectangle([x - 200, y, x + W + 200, y + 120], radius=60, fill=(255, 255, 255, 60))
+        return img
+
+
+# ---------- ön yüz ----------
+def cam_kart(img, kutu, r=30, alfa=222):
+    x0, y0, x1, y1 = [int(v) for v in kutu]
+    g = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+    gd.rounded_rectangle([x0, y0 + 8, x1, y1 + 8], radius=r, fill=(20, 50, 110, 60))
+    img.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
+    k = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0)); kd = ImageDraw.Draw(k)
+    hh = y1 - y0
+    for y in range(hh):
+        c = int(255 - 18 * y / hh); kd.line([(0, y), (x1 - x0, y)], fill=(c - 6, c, 255, alfa))
+    m = Image.new("L", k.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=r, fill=255)
+    k.putalpha(Image.fromarray(np.minimum(np.array(k.split()[3]), np.array(m))))
+    img.alpha_composite(k, (x0, y0))
+    ImageDraw.Draw(img, "RGBA").rounded_rectangle([x0, y0, x1, y1], radius=r, outline=(255, 255, 255, 235), width=3)
+
+
+def baslik(img, tarih):
+    d = ImageDraw.Draw(img, "RGBA")
+    f1 = font("Black", 52); d.text((58, 46), "BUGÜN HAVA NASIL?", font=f1, fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 200))
+    # SİVAS: beyaz kontur, mavi geçişli yazı, altında sarı kavis
+    fs = font("Black", 172); txt = "SİVAS"; x, y = 48, 112
+    kav = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(kav)
+    bb = kd.textbbox((x, y), txt, font=fs); yb = bb[3] + 10; x0_, x1_ = bb[0] - 6, bb[2] + 24
+    kd.polygon([(x0_, yb + 6), (x0_ + (x1_ - x0_) * .45, yb - 14), (x1_, yb - 8), (x0_ + (x1_ - x0_) * .5, yb + 2)], fill=(255, 196, 30, 255))
+    img.alpha_composite(kav)
+    gl = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(gl).text((x + 4, y + 10), txt, font=fs, fill=(10, 30, 80, 120))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(8)))
+    d = ImageDraw.Draw(img, "RGBA"); d.text((x, y), txt, font=fs, fill=(255, 255, 255), stroke_width=12, stroke_fill=(255, 255, 255))
+    m = Image.new("L", img.size, 0); ImageDraw.Draw(m).text((x, y), txt, font=fs, fill=255)
+    gr = gradyan((60, 120, 235), (10, 45, 150)); img.paste(gr, (0, 0), m)
+    d = ImageDraw.Draw(img, "RGBA")
+    # tarih + takvim simgesi
+    cx, cy = 74, Y_TARIH + 2
+    d.rounded_rectangle([cx - 20, cy - 18, cx + 20, cy + 20], radius=6, outline=LACI, width=4)
+    d.rectangle([cx - 20, cy - 18, cx + 20, cy - 8], fill=LACI)
+    for i in range(3):
+        for j in range(2): d.rectangle([cx - 13 + i * 10, cy - 2 + j * 9, cx - 8 + i * 10, cy + 3 + j * 9], fill=LACI)
+    ft = font("Bold", 40); d.text((110, cy - ft.size * .66), f"{tarih.day} {AY[tarih.month]} {tarih.year}, {GUN[tarih.weekday()]}",
+                                  font=ft, fill=LACI, stroke_width=2, stroke_fill=(255, 255, 255, 160))
+
+
+def merkez_kart(img, kutu, etiket, v):
+    cam_kart(img, kutu); d = ImageDraw.Draw(img, "RGBA"); x0, y0, x1, y1 = kutu
+    ad, tip = HADISE.get((v or {}).get("hadise") or "", ("Değişken", "bulut"))
+    ikon(d, tip, x0 + 105, (y0 + y1) / 2, 150); d = ImageDraw.Draw(img, "RGBA")
+    tx = x0 + 200
+    d.text((tx, y0 + 22), etiket, font=font("Black", 34), fill=LACI)
+    f = font("Black", 96); mx = drc((v or {}).get("max")); d.text((tx, y0 + 52), mx, font=f, fill=LACI)
+    d.text((tx + d.textlength(mx, font=f) + 8, y0 + 98), f"/ {drc((v or {}).get('min'))}", font=font("Bold", 42), fill=LACI)
+    fa = metni_sigdir(d, ad, "ExtraBold", 34, x1 - tx - 20); d.text((tx, y0 + 150), ad, font=fa, fill=LACI)
+
+
+def sar(d, metin, f, gen):
+    sat, cur = [], ""
+    for k in metin.split():
+        dn = (cur + " " + k).strip()
+        if d.textlength(dn, font=f) <= gen: cur = dn
+        else: sat.append(cur); cur = k
+    if cur: sat.append(cur)
+    return sat
+
+
+def yorum_kutusu(img, metin):
+    kutu = (52, Y_YORUM, W - 52, Y_YORUM + H_YORUM); cam_kart(img, kutu, r=30, alfa=232)
+    d = ImageDraw.Draw(img, "RGBA")
+    for bo in (36, 33, 30, 28, 26):
+        f = font("Bold", bo); sat = sar(d, metin, f, W - 190); lh = int(bo * 1.3)
+        if len(sat) * lh + 26 <= H_YORUM: break
+    # sol kenarda konuşma balonu simgesi
+    d.rounded_rectangle([74, Y_YORUM + H_YORUM / 2 - 26, 122, Y_YORUM + H_YORUM / 2 + 14], radius=10, fill=MAVI)
+    d.polygon([(84, Y_YORUM + H_YORUM / 2 + 12), (84, Y_YORUM + H_YORUM / 2 + 28), (100, Y_YORUM + H_YORUM / 2 + 12)], fill=MAVI)
+    for i in range(3): d.ellipse([84 + i * 12, Y_YORUM + H_YORUM / 2 - 10, 92 + i * 12, Y_YORUM + H_YORUM / 2 - 2], fill=(255, 255, 255))
+    y0 = Y_YORUM + H_YORUM / 2 - len(sat) * lh / 2
+    for j, s in enumerate(sat):
+        d.text((144, y0 + j * lh + lh * .08), s, font=f, fill=LACI)
+
+
+def ilce_tile(ad, v, soguk=False):
+    tl = Image.new("RGBA", (IW + 24, IH + 24), (0, 0, 0, 0)); cam_kart(tl, (8, 6, IW + 8, IH + 6), r=24, alfa=228)
+    d = ImageDraw.Draw(tl, "RGBA")
+    if soguk: d.rounded_rectangle([8, 6, IW + 8, IH + 6], radius=24, outline=(40, 120, 230, 255), width=5)
+    tip = HADISE.get((v or {}).get("hadise") or "", ("", "bulut"))[1]
+    ikon(d, tip, 56, 6 + IH / 2 + 4, 76); d = ImageDraw.Draw(tl, "RGBA")
+    fa = metni_sigdir(d, ad, "ExtraBold", 31, IW - 100); d.text((98, 22), ad, font=fa, fill=LACI)
+    f = font("Black", 44); mx = drc((v or {}).get("max")); d.text((98, 58), mx, font=f, fill=LACI)
+    d.text((98 + d.textlength(mx, font=f) + 4, 74), f"/ {drc((v or {}).get('min'))}", font=font("Bold", 26), fill=LACI)
+    return tl
+
+
+def bina_seridi():
+    a = np.array(Image.open(os.path.join("tasarimlar", "Sivas", "0.png")).convert("RGB")).astype(int)[1100:1226]
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    gok = ((b - r > 40) & (b > 140)) | ((np.minimum(np.minimum(r, g), b) > 222) & ((np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)) < 22))
+    al = np.where(gok, 0, 255).astype(np.uint8)
+    im = Image.fromarray(np.dstack([a.astype(np.uint8), al]), "RGBA")
+    m = im.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1)); im.putalpha(m)
+    return im.resize((W, int(im.height * W / im.width * 1.32)), Image.LANCZOS)
+
+
+def alt_bant(img):
+    d = ImageDraw.Draw(img, "RGBA")
+    # yorum çağrısı
+    k = (96, Y_PIL, W - 96, Y_PIL + 62); cam_kart(img, k, r=31, alfa=238); d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([118, Y_PIL + 13, 160, Y_PIL + 45], radius=8, fill=MAVI)
+    for i in range(3): d.ellipse([126 + i * 10, Y_PIL + 25, 132 + i * 10, Y_PIL + 31], fill=(255, 255, 255))
+    fp = font("ExtraBold", 34); t = "Hangi ilçedesin? Yorumlara yaz!"; d.text((178, Y_PIL + 31 - fp.size * .64), t, font=fp, fill=MAVI)
+    # paylaş bandı
+    x0, y0, x1, y1 = 52, Y_BANT, W - 52, Y_BANT + H_BANT
+    g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle([x0, y0 + 8, x1, y1 + 8], radius=30, fill=(80, 60, 0, 90))
+    img.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
+    bt = gradyan((255, 222, 90), (255, 190, 20)).crop((0, 0, x1 - x0, y1 - y0))
+    m = Image.new("L", bt.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, bt.width - 1, bt.height - 1], radius=30, fill=255)
+    img.paste(bt, (x0, y0), m); d = ImageDraw.Draw(img, "RGBA")
+    d.rounded_rectangle([x0, y0, x1, y1], radius=30, outline=(255, 255, 255, 220), width=3)
+    bx, by = 112, (y0 + y1) / 2  # zil
+    d.pieslice([bx - 32, by - 40, bx + 32, by + 30], 180, 360, fill=(20, 60, 140)); d.rectangle([bx - 32, by - 6, bx + 32, by + 18], fill=(20, 60, 140))
+    d.polygon([(bx - 40, by + 18), (bx + 40, by + 18), (bx + 32, by + 6), (bx - 32, by + 6)], fill=(20, 60, 140))
+    d.ellipse([bx - 9, by + 18, bx + 9, by + 34], fill=(20, 60, 140)); d.ellipse([bx - 6, by - 50, bx + 6, by - 38], fill=(20, 60, 140))
+    d.text((176, y0 + 16), "Takip edip bildirimleri açarak destek ol!", font=metni_sigdir(d, "Takip edip bildirimleri açarak destek ol!", "Black", 40, x1 - 200), fill=LACI)
+    d.text((176, y0 + 66), f"Sevdiklerinle paylaş • {HESAP}", font=font("Bold", 34), fill=LACI)
+    fk = font("Bold", 26); kt = "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) - İlçe tahminleri"
+    d.text((W / 2 - d.textlength(kt, font=fk) / 2, y1 + 14), kt, font=fk, fill=LACI, stroke_width=2, stroke_fill=(255, 255, 255, 150))
+
+
+def ilce_listesi(veri, ts):
+    def an(s): return s.replace("Ş", "Sz").replace("İ", "Iz").replace("Ç", "Cz").replace("Ö", "Oz").replace("Ü", "Uz").replace("Ğ", "Gz")
+    il = sorted(veri["ilceler"].items(), key=lambda x: an(x[0]))
+    return [(a, v.get(ts)) for a, v in il][:16]
+
+
+def ilce_konum(i):
+    c, r = i % 4, i // 4
+    return 52 + c * 248 - 8, Y_ILCE + r * ADIM_Y - 6
+
+
+def on_yuz(veri, tarih, yorum, haric=-1):
+    """Saydam ön katman (arka plan hariç her şey); haric: o ilçe kartı çizilmez (büyüyen kart ayrıca konur)."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ts = tarih.isoformat(); yt = (tarih + datetime.timedelta(days=1)).isoformat()
+    baslik(img, tarih)
+    merkez_kart(img, (52, Y_MK, 530, Y_MK + H_MK), f"BUGÜN • {GK[tarih.weekday()]}", veri["merkez"].get(ts))
+    merkez_kart(img, (550, Y_MK, 1028, Y_MK + H_MK), f"YARIN • {GK[(tarih.weekday() + 1) % 7]}", veri["merkez"].get(yt))
+    if yorum: yorum_kutusu(img, yorum)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.text((56, Y_ILCE_ET - 2), "İlçeler • Bugün", font=font("Black", 40), fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 170))
+    b = bina_seridi(); img.alpha_composite(b, (0, Y_BINA + 150 - b.height + 40))
+    il = ilce_listesi(veri, ts)
+    mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
+    for i, (a, v) in enumerate(il):
+        if i != haric: img.alpha_composite(ilce_tile(a, v, a == en), ilce_konum(i))
+    alt_bant(img)
+    return img
+
+
+def kare(veri, tarih, yorum, tur=None):
+    tip = HADISE.get(veri["merkez"].get(tarih.isoformat(), {}).get("hadise") or "", ("", "bulut"))[1]
+    g = Gokyuzu(tur or hava_turu(tip)).kare(1.0); g.alpha_composite(on_yuz(veri, tarih, yorum)); return g.convert("RGB")
+
+
+def video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
+    ts = tarih.isoformat(); tip = HADISE.get(veri["merkez"].get(ts, {}).get("hadise") or "", ("", "bulut"))[1]
+    gok = Gokyuzu(tur or hava_turu(tip)); il = ilce_listesi(veri, ts)
+    mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
+    katman = {-1: on_yuz(veri, tarih, yorum)}; tiles = [ilce_tile(a, v, a == en) for a, v in il]
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
+                          "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-preset", "veryfast", yol], stdin=subprocess.PIPE)
+    BAS, ADIM = 1.0, .8; tur_s = BAS + ADIM * len(il) + .6
+    for k in range(int(fps * sure)):
+        t = k / fps; tt = (t - BAS) % tur_s if t >= BAS else -1
+        i = int(tt // ADIM) if 0 <= tt < ADIM * len(il) else -1
+        u = (tt % ADIM) / ADIM if i >= 0 else 0; b = 1 + .17 * math.sin(math.pi * u)
+        if i not in katman: katman[i] = on_yuz(veri, tarih, yorum, haric=i)
+        img = gok.kare(t); img.alpha_composite(katman[i])
+        if i >= 0:
+            tl = tiles[i]; tw, th = int(tl.width * b), int(tl.height * b); x, y = ilce_konum(i)
+            img.alpha_composite(tl.resize((tw, th), Image.LANCZOS), (int(x + tl.width / 2 - tw / 2), int(y + tl.height / 2 - th / 2)))
+        p.stdin.write(img.convert("RGB").tobytes())
+    p.stdin.close(); p.wait()
+
+
+def yorum_metni(veri, tarih):
+    from il_ozel import hava_yorumu, emojisiz
+    ts = tarih.isoformat()
+    return emojisiz(hava_yorumu("Sivas", veri["merkez"], [{"il": a, **v[ts]} for a, v in veri["ilceler"].items() if ts in v], tarih)).strip()
+
+
+def canli(klasor):
+    """Bot: MGM'den bugünün Sivas verisini çeker; klasöre reels.mp4, reels_kapak.jpg, hikaye.jpg, caption.txt yazar."""
+    from il_ozel import veri_cek
+    from ses import ses_hazirla, gerekli_sure, sesli_ekle
+    TR = datetime.timezone(datetime.timedelta(hours=3)); tarih = datetime.datetime.now(TR).date()
+    m, ilc = veri_cek("Sivas"); veri = {"merkez": m, "ilceler": ilc, "tarih": tarih.isoformat()}
+    if tarih.isoformat() not in m: sys.exit("MGM'de bugünün Sivas tahmini yok, paylaşım yapılmadı")
+    os.makedirs(klasor, exist_ok=True)
+    json.dump(veri, open(os.path.join(klasor, "veri.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    yorum = yorum_metni(veri, tarih); print("Yorum:", yorum)
+    k = kare(veri, tarih, yorum); k.save(os.path.join(klasor, "reels_kapak.jpg"), quality=92); k.save(os.path.join(klasor, "hikaye.jpg"), quality=92)
+    okunacak = yorum + " Takip etmeyi ve paylaşmayı unutmayın."
+    hazir = ses_hazirla(okunacak, os.path.join(klasor, "yorum.mp3")); sure = max(16, gerekli_sure(hazir[1])) if hazir else 16
+    mp4 = os.path.join(klasor, "reels.mp4"); video(veri, tarih, mp4, yorum, sure=sure)
+    if hazir: print("Ses:", sesli_ekle(mp4, okunacak, sure=sure, hazir=hazir))
+    v = m[tarih.isoformat()]; ad = HADISE.get(v.get("hadise") or "", ("Değişken", ""))[0]
+    cap = (f"📍 Sivas'ta bugün hava nasıl? {tarih.day} {AY[tarih.month]} {GUN[tarih.weekday()]}\n\n"
+           f"Merkez: {ad}, {drc(v.get('max'))} / {drc(v.get('min'))}\n\n🗣️ {yorum}\n\n"
+           "Hangi ilçedesin? Yorumlara yaz 👇 Takip et, sevdiklerinle paylaş!\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
+           "#Sivas #sivashava #sivashavadurumu #havadurumu #Sivasta")
+    open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(cap)
+    print("Hazır:", klasor)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "canli":
+    canli(os.path.abspath(sys.argv[2])); sys.exit(0)
+
+if __name__ == "__main__":
+    veri = json.load(open(sys.argv[1], encoding="utf-8")); out = os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True)
+    tarih = datetime.date.fromisoformat(veri["tarih"]); arg = sys.argv[3:]
+    tur = next((a.split("=")[1] for a in arg if a.startswith("hava=")), None)
+    yorum = yorum_metni(veri, tarih); print("Yorum:", yorum)
+    kare(veri, tarih, yorum, tur).save(f"{out}/sivas_gok.jpg", quality=90)
+    if "video" in arg:
+        sure, hazir = 16, None; okunacak = yorum + " Takip etmeyi ve paylaşmayı unutmayın."
+        if "ses" in arg:
+            from ses import ses_hazirla, gerekli_sure, sesli_ekle
+            hazir = ses_hazirla(okunacak, f"{out}/sivas_gok_yorum.mp3")
+            if hazir: sure = max(16, gerekli_sure(hazir[1]))
+        mp4 = f"{out}/sivas_gok.mp4"; video(veri, tarih, mp4, yorum, sure=sure, tur=tur)
+        if hazir: print("Ses:", sesli_ekle(mp4, okunacak, sure=sure, hazir=hazir))
+    print("ok")
