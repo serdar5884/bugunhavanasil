@@ -440,12 +440,16 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     yaz((M2, y0 - 52), f"İlçeler · {etk}", font("ExtraBold", 36), bas_vurgu, o=2)
     n = min(len(ilce_v), 24)
     bina = il_binalari(il, W2)  # ile özgü yapılar (varsa) alttaki bantların arkasında görünür
-    sut = 4 if n > 18 or (bina and n > 8) else 3 if n > 4 else 2
+    sut = 4 if n > 18 or (bina and n > 6) else 3 if n > 4 else 2
     gap = 14
     satir = max(1, (n + sut - 1) // sut)
-    alt_s = ALT2 - 190 - (BINA_PAY if bina else 0)
+    alt_s = ALT2 - 190 - ((BINA_PAY if il == "Sivas" else int(bina.height * .5)) if bina else 0)
     ch = min(150, (alt_s - y0) / satir - gap)
     cw = (W2 - 2 * M2 - gap * (sut - 1)) / sut
+    if bina:  # yapılar ilçe kartlarının arkasında, alttaki bantların üstünde
+        by_ = ALT2 - 150 - bina.height
+        img.alpha_composite(bina, (0, by_)) if img.mode == "RGBA" else img.paste(bina, (0, by_), bina)
+        d = ImageDraw.Draw(img, "RGBA")
     for i, v in enumerate(ilce_v[:n]):
         x, y = M2 + (i % sut) * (cw + gap), y0 + (i // sut) * (ch + gap)
         cam([x, y, x + cw, y + ch], r=18)
@@ -456,10 +460,6 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         d.text((x + 98, y + ch * .68), f"{v['max']}°", font=fb, fill=yazi, anchor="lm")
         d.text((x + 104 + d.textlength(f"{v['max']}°", font=fb), y + ch * .72), f"/{v['min']}°", font=font("Bold", 28),
                fill=yazi2, anchor="lm")
-    if bina:
-        by_ = ALT2 - 150 - bina.height
-        img.alpha_composite(bina, (0, by_)) if img.mode == "RGBA" else img.paste(bina, (0, by_), bina)
-        d = ImageDraw.Draw(img, "RGBA")
     yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
     d.text((M2, ALT2 + 2), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24),
@@ -477,6 +477,12 @@ _BINA = {}
 
 def il_binalari(il, genislik):
     """İlin hazır tasarımındaki (tasarimlar/<İl>/0.png) alt yapı şeridi, gökyüzü saydam. Şimdilik Sivas."""
+    hazir = os.path.join("yapilar", il.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")) + ".png")
+    if os.path.exists(hazir):  # kullanıcının verdiği il resminden kesilmiş yapı şeridi (gökyüzü saydam)
+        if (il, genislik) not in _BINA:
+            im = Image.open(hazir).convert("RGBA")
+            _BINA[(il, genislik)] = im.resize((genislik, int(im.height * genislik / im.width)), Image.LANCZOS)
+        return _BINA[(il, genislik)]
     if il != "Sivas":
         return None
     if (il, genislik) not in _BINA:
