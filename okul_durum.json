@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-18T06:01:19.449766+03:00",
+ "_son_tarama": "2026-12-18T06:31:28.809313+03:00",
  "2026-12-16": {
   "iller": {
    "Konya": "Google Haberler: Konya’da 4 ilçede okullar tatil edildi İhlas Haber Ajansı",
@@ -249,7 +249,7 @@
      "TRT Haber",
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 46,
+    "kaynak_say": 55,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -279,7 +279,7 @@
      "Habertürk",
      "Cumhuriyet"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 14,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -327,7 +327,7 @@
     "siteler": [
      "Hürriyet"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali"
