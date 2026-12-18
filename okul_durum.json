@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-18T09:01:22.630632+03:00",
+ "_son_tarama": "2026-12-18T19:01:25.824464+03:00",
  "2026-12-16": {
   "iller": {
    "Konya": "Google Haberler: Konya’da 4 ilçede okullar tatil edildi İhlas Haber Ajansı",
@@ -327,7 +327,7 @@
     "siteler": [
      "Hürriyet"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali"
@@ -340,9 +340,9 @@
      "dogru": false,
      "kapsam": "yok",
      "ilceler": [],
-     "kaynak": "https://www.sondakika.com/guncel/haber-sivas-valiligi-merkezde-tasimali-egitime-18-aralik-20536621/",
-     "not": "Sivas Valiliği'nin duyurusu 19 Aralık Cumartesi için değil, 18 Aralık Cuma içindir. Karar yalnızca merkez ilçeye bağlı köy ve beldelerden taşımalı eğitimle gelen öğrencileri (ve köy okullarını) kapsıyor, il geneli değil. 19 Aralık 2026 için il geneli ya da ilçe bazında bir tatil açıklaması bulamadım.",
-     "zaman": "2026-12-18T08:31:06.999696+03:00"
+     "kaynak": "https://www.trthaber.com/haber/turkiye/sivasta-tasimali-egitime-ara-verildi-966993.html",
+     "not": "Sivas Valiliği'nin duyurusu 19 Aralık Cumartesi için değil, 18 Aralık Cuma içindir. Karar yalnızca merkez ilçeye bağlı köy ve beldelerden taşımalı eğitimle gelen öğrencileri kapsıyor. 19 Aralık 2026 için il geneli ya da ilçe bazlı bir tatil açıklaması bulunamadı.",
+     "zaman": "2026-12-18T19:01:25.824464+03:00"
     }
    }
   }
