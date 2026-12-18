@@ -1,8 +1,8 @@
-"""@sivasta.hava.nasil için Sivas'a özel duyuru Reels'i (okul tatili / hava uyarısı), sabah gökyüzü tasarımıyla.
+"""@sivasta.hava.nasil için Sivas'a özel duyuru Reels'i (okul tatili / MGM hava uyarısı / kapalı yollar), sabah gökyüzü tasarımıyla.
 Üstte SON DAKİKA + SİVAS, ortada büyük duyuru kartı, altında kapsam (il geneli / ilçeler) ve kısa açıklama,
 altta Sivas binaları + paylaş bandı. Arka plan duyurunun havasına göre hareketli.
 Kullanım: sivas_duyuru.py ornek klasor   (önizleme: okul tatili + uyarı örnekleri)
-          sivas_duyuru.py kontrol klasor [--demo]  (bot: Sivas okul tatili / turuncu-kırmızı MGM uyarısı varsa
+          sivas_duyuru.py kontrol klasor [--demo]  (bot: Sivas okul tatili / MGM uyarısı (sarı, turuncu, kırmızı) / hava kaynaklı kapalı yol varsa
           klasor/<anahtar>/ altına reels.mp4, reels_kapak.jpg, hikaye.jpg, caption.txt üretir)"""
 import sys, os, math, datetime, subprocess
 import sivas_sayfa_gok as sg
@@ -10,7 +10,7 @@ from sivas_sayfa_gok import W, H, LACI, MAVI, cam_kart, sar, gradyan, bina_serid
 from PIL import Image, ImageDraw, ImageFilter
 from hava_bot import font, ikon, metni_sigdir
 
-YESIL = (18, 128, 96); KIRMIZI = (214, 36, 52); TURUNCU = (240, 120, 20); SARI_K = (250, 196, 20)
+YESIL = (18, 128, 96); KIRMIZI = (214, 36, 52); TURUNCU = (240, 120, 20); SARI_K = (226, 160, 0); YOL_R = (190, 60, 40)
 
 
 def ust(img, etiket, renk):
@@ -205,12 +205,12 @@ def uyari_ogeleri(simdi, demo=False):
         ul = uyari_bot.mgm_uyarilar()
     cikti = []
     for u in ul:
-        if IL not in u.get("iller", []) or u["seviye"] not in ("orange", "red"):
+        if IL not in u.get("iller", []) or u["seviye"] not in ("yellow", "orange", "red"):
             continue
         b, bs = saat_yazi(u.get("baslangic")); e, es = saat_yazi(u.get("bitis"))
         if e and e < simdi:
             continue
-        ad = "KIRMIZI" if u["seviye"] == "red" else "TURUNCU"
+        ad = {"red": "KIRMIZI", "orange": "TURUNCU"}.get(u["seviye"], "SARI")
         hadise = u.get("hadise") or ["Olumsuz Hava"]
         gok, simge = "kar", "kar"
         for k, g, s in HADISE_GOK:
@@ -223,17 +223,99 @@ def uyari_ogeleri(simdi, demo=False):
         mad = [c.rstrip(".") for c in cumle[:2]] + (["Ayrıca: " + ", ".join(hadise[1:])] if len(hadise) > 1 else [])
         if not mad: mad = ["Tedbirli olun, gelişmeleri takip edin"]
         mad = [m if len(m) <= 110 else m[:107].rsplit(" ", 1)[0] + "…" for m in mad][:3]
-        o = dict(etiket="MGM UYARISI", renk=KIRMIZI if u["seviye"] == "red" else TURUNCU, gok=gok, simge=simge, ust=ust,
+        o = dict(etiket="MGM UYARISI", renk={"red": KIRMIZI, "orange": TURUNCU}.get(u["seviye"], SARI_K), gok=gok, simge=simge, ust=ust,
                  buyuk=buyuk, alt=alt, kapsam_baslik="DİKKAT", kapsam=mad)
-        ses = (f"Meteoroloji Genel Müdürlüğü Sivas için {ad.lower()} kodlu uyarı yaptı: {', '.join(hadise).lower()}. "
+        ses = (f"Meteoroloji Genel Müdürlüğü Sivas için {ad.replace('I', 'ı').lower()} kodlu uyarı yaptı: {', '.join(hadise).lower()}. "
                + (f"Uyarı {bs} ile {es} arasında geçerli. " if bs and es else "") + " ".join(cumle[:2]))
         cap = (f"⚠️ {ad} KODLU UYARI: {', '.join(hadise)}\n\n📍 Sivas" + (f"\n🕒 {bs} - {es}" if bs and es else "") +
                (f"\n\n{' '.join(cumle[:2])}" if cumle else "") +
                "\n\nTedbirli ol, gelişmeleri takip et.\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
                "📤 Uyarıdan haberi olmayan yakınlarınla paylaş. Takip et: @sivasta.hava.nasil\n\n"
-               f"#Sivas #sivashava #sivashavadurumu #meteorolojikuyarı #{ad.lower()}kod")
+               f"#Sivas #sivashava #sivashavadurumu #meteorolojikuyarı #{ad.replace('I', 'ı').lower()}kod")
         cikti.append({"anahtar": u["id"], "o": o, "ses": ses, "caption": cap})
     return cikti
+
+
+# ---------------------------------------------------------------- KAPALI YOLLAR (Karayolları Genel Müdürlüğü)
+_SINIR = None
+
+
+def _ilce_bul(lon, lat):
+    """Nokta Sivas'ın hangi ilçesinde? (veri/ilce_sinirlari/Sivas.json) Değilse None."""
+    global _SINIR
+    if _SINIR is None:
+        _SINIR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri", "ilce_sinirlari", "Sivas.json"), encoding="utf-8"))
+    for ad, halkalar in _SINIR.items():
+        for h in halkalar:
+            ic = False
+            for (x1, y1), (x2, y2) in zip(h, h[1:] + h[:1]):
+                if (y1 > lat) != (y2 > lat) and lon < x1 + (lat - y1) * (x2 - x1) / (y2 - y1):
+                    ic = not ic
+            if ic:
+                return ad.replace(" merkez", " Merkez")
+    return None
+
+
+def _guzel(s):
+    """KGM yol adını düzelt: 'ZARA-İMRANLI (KIZILDAĞ GEÇİDİ)' -> 'Zara-İmranlı (Kızıldağ Geçidi)'."""
+    s = re.sub(r"\s+", " ", s or "").strip(" -")
+    if s and s.upper() == s:
+        kucuk = s.replace("I", "ı").replace("İ", "i").lower()
+        s = re.sub(r"(^|[\s\-(/])([^\s\-(/])", lambda m: m.group(1) + m.group(2).replace("i", "İ").replace("ı", "I").upper(), kucuk)
+    return s
+
+
+def kapali_yollar(demo=False):
+    """Sivas sınırları içinde, hava kaynaklı (kar, tipi, çığ, heyelan, sel...) trafiğe kapalı yollar."""
+    import uyari_bot
+    if demo:
+        veri = [{"id": 1, "reason": "Kar ve Tipi", "roadNo": "880-02", "shortDescription": "Zara-İmranlı (Kızıldağ Geçidi)", "startKm": 12, "endKm": 31, "extent": [38.05, 39.95, 38.2, 40.0]},
+                {"id": 2, "reason": "Kar ve Tipi", "roadNo": "58-11", "shortDescription": "Suşehri-Polatderesi-İmranlı", "startKm": 0, "endKm": 24, "extent": [38.3, 40.05, 38.45, 40.12]},
+                {"id": 3, "reason": "Çığ Tehlikesi", "roadNo": "58-02", "shortDescription": "Koyulhisar-Gölova", "startKm": 5, "endKm": 14, "extent": [37.9, 40.25, 38.0, 40.33]}]
+    else:
+        try:
+            veri = json.loads(uyari_bot.http_get(uyari_bot.KGM_URL)).get("data") or []
+        except Exception as e:
+            print("KGM alınamadı:", e)
+            return None
+    yollar = []
+    for k in veri:
+        sebep = (k.get("reason") or "").strip()
+        if not any(w in sebep.lower() for w in uyari_bot.HAVA_KELIME):
+            continue  # yapım/bakım kaynaklı kapanmalar paylaşılmaz
+        ilce = None
+        e = k.get("extent") or []
+        if len(e) == 4:
+            ilce = _ilce_bul((e[0] + e[2]) / 2, (e[1] + e[3]) / 2) or _ilce_bul(e[0], e[1]) or _ilce_bul(e[2], e[3])
+        if not ilce and str(k.get("roadNo") or "").split("-")[0] != "58":
+            continue
+        ad = _guzel(k.get("shortDescription")) or _guzel(k.get("explanation"))
+        km = f" ({k['startKm']}-{k['endKm']}. km)" if k.get("endKm") else ""
+        yollar.append({"id": str(k.get("id")), "ad": ad, "km": km, "sebep": sebep, "ilce": ilce or ""})
+    return yollar
+
+
+def yol_ogeleri(simdi, demo=False):
+    yollar = kapali_yollar(demo)
+    if not yollar:
+        return []
+    n = len(yollar)
+    sebepler = sorted({y["sebep"] for y in yollar})
+    sebep = sebepler[0] if len(sebepler) == 1 else "Kötü hava"
+    gun = f"{simdi.day} {AY[simdi.month]} {GUN[simdi.weekday()]}"
+    mad = [y["ad"] for y in yollar[:4]] + ([f"ve {n - 4} yol daha (açıklamada)"] if n > 4 else [])
+    o = dict(etiket="YOL DURUMU", renk=YOL_R, gok="kar", simge="kar", ust=f"ŞU AN • {gun.upper()} {simdi.strftime('%H:%M')}",
+             buyuk=f"{n} YOL KAPALI", alt=f"{sebep} nedeniyle trafiğe kapalı", kapsam_baslik="KAPALI YOLLAR", kapsam=mad)
+    ses = (f"Sivas'ta {sebep.lower()} nedeniyle {n} yol ulaşıma kapalı. "
+           + " ".join(f"{y['ad'].split('(')[0].strip()} yolu kapalı." for y in yollar[:3])
+           + " Yola çıkmadan önce güzergahınızı kontrol edin. Bilgiler Karayolları Genel Müdürlüğü'nden alındı.")
+    cap = (f"🚧 SİVAS'TA {n} YOL ULAŞIMA KAPALI\n\n📍 {gun} {simdi.strftime('%H:%M')} itibarıyla\n\n"
+           + "\n".join(f"⛔ {y['ad']}{y['km']} – {y['sebep']}" for y in yollar[:15])
+           + "\n\nYola çıkmadan önce güzergahını kontrol et, zincir bulundur.\nKaynak: Karayolları Genel Müdürlüğü\n\n"
+           "📤 Yola çıkacak yakınlarınla paylaş. Takip et: @sivasta.hava.nasil\n\n#Sivas #sivashava #kapalıyollar #yoldurumu #sivaskar")
+    # Yalnızca daha önce paylaşılmamış bir kapalı yol varsa paylaşılır (yol açılınca tekrar paylaşılmaz)
+    return [{"anahtar": "yol-" + str(max(int(y["id"]) if y["id"].isdigit() else 0 for y in yollar)), "o": o, "ses": ses, "caption": cap,
+             "ek_anahtar": ["yolid-" + y["id"] for y in yollar]}]
 
 
 def uret(oge, klasor):
@@ -264,12 +346,12 @@ def kontrol(out, demo=False):
         durum = json.load(open(DURUM, encoding="utf-8"))
     gorulen = set(durum["gorulen"])
     ogeler = []
-    for f in (okul_ogeleri, uyari_ogeleri):
+    for f in (okul_ogeleri, uyari_ogeleri, yol_ogeleri):
         try:
-            ogeler += f(simdi, demo) if f is uyari_ogeleri else f(simdi)
+            ogeler += f(simdi, demo) if f is not okul_ogeleri else f(simdi)
         except Exception as e:
             print("Kontrol hatası:", f.__name__, e)
-    yeni = [x for x in ogeler if x["anahtar"] not in gorulen]
+    yeni = [x for x in ogeler if (any(k not in gorulen for k in x["ek_anahtar"]) if x.get("ek_anahtar") else x["anahtar"] not in gorulen)]
     if os.path.isdir(out): shutil.rmtree(out)
     os.makedirs(out, exist_ok=True)
     for i, x in enumerate(yeni):
@@ -277,9 +359,9 @@ def kontrol(out, demo=False):
         ad = x["anahtar"].translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
         kl = os.path.join(out, f"{i + 1:02d}_" + re.sub(r"[^A-Za-z0-9]+", "_", ad)[:40])  # URL'de Türkçe harf olmasın
         uret(x, kl)
-        open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(x["anahtar"])
+        open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(" ".join([x["anahtar"]] + x.get("ek_anahtar", [])))
     if not demo:
-        durum["gorulen"] = (list(gorulen) + [x["anahtar"] for x in yeni])[-500:]
+        durum["gorulen"] = (list(gorulen) + [k for x in yeni for k in [x["anahtar"]] + x.get("ek_anahtar", [])])[-800:]
         json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Sivas sayfası: {len(yeni)} yeni duyuru")
 
@@ -287,7 +369,8 @@ def kontrol(out, demo=False):
 def geri(anahtar):
     """Paylaşılamayan duyuruyu 'görüldü' listesinden çıkar; sonraki kontrolde yeniden denensin."""
     d = json.load(open(DURUM, encoding="utf-8")) if os.path.exists(DURUM) else {}
-    d["gorulen"] = [x for x in d.get("gorulen", []) if x != anahtar]
+    sil = set(anahtar.split())
+    d["gorulen"] = [x for x in d.get("gorulen", []) if x not in sil]
     json.dump(d, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print("Yeniden denenecek:", anahtar)
 
