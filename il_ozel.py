@@ -439,10 +439,11 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     etk = {"BUGÜN": "Bugün", "YARIN": "Yarın", "ÖBÜR GÜN": "Öbür gün"}.get(gunler2[0][1], gunler2[0][1].title())
     yaz((M2, y0 - 52), f"İlçeler · {etk}", font("ExtraBold", 36), bas_vurgu, o=2)
     n = min(len(ilce_v), 24)
-    sut = 4 if n > 18 else 3 if n > 4 else 2
+    bina = il_binalari(il, W2)  # ile özgü yapılar (varsa) alttaki bantların arkasında görünür
+    sut = 4 if n > 18 or (bina and n > 8) else 3 if n > 4 else 2
     gap = 14
     satir = max(1, (n + sut - 1) // sut)
-    alt_s = ALT2 - 190
+    alt_s = ALT2 - 190 - (BINA_PAY if bina else 0)
     ch = min(150, (alt_s - y0) / satir - gap)
     cw = (W2 - 2 * M2 - gap * (sut - 1)) / sut
     for i, v in enumerate(ilce_v[:n]):
@@ -455,6 +456,10 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         d.text((x + 98, y + ch * .68), f"{v['max']}°", font=fb, fill=yazi, anchor="lm")
         d.text((x + 104 + d.textlength(f"{v['max']}°", font=fb), y + ch * .72), f"/{v['min']}°", font=font("Bold", 28),
                fill=yazi2, anchor="lm")
+    if bina:
+        by_ = ALT2 - 150 - bina.height
+        img.alpha_composite(bina, (0, by_)) if img.mode == "RGBA" else img.paste(bina, (0, by_), bina)
+        d = ImageDraw.Draw(img, "RGBA")
     yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
     d.text((M2, ALT2 + 2), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24),
@@ -466,6 +471,31 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
 
 
 _ACIK = {}
+BINA_PAY = 130  # yapılar için ilçe alanından ayrılan yükseklik (px)
+_BINA = {}
+
+
+def il_binalari(il, genislik):
+    """İlin hazır tasarımındaki (tasarimlar/<İl>/0.png) alt yapı şeridi, gökyüzü saydam. Şimdilik Sivas."""
+    if il != "Sivas":
+        return None
+    if (il, genislik) not in _BINA:
+        import numpy as np
+        from PIL import ImageFilter
+        yol = os.path.join("tasarimlar", il, "0.png")
+        if not os.path.exists(yol):
+            _BINA[(il, genislik)] = None
+        else:
+            a = np.array(Image.open(yol).convert("RGB")).astype(int)[1100:1226]
+            r, g, b = a[..., 0], a[..., 1], a[..., 2]
+            gok = ((b - r > 40) & (b > 140)) | ((np.minimum(np.minimum(r, g), b) > 222) &
+                                                 ((np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)) < 22))
+            im = Image.fromarray(np.dstack([a.astype(np.uint8), np.where(gok, 0, 255).astype(np.uint8)]), "RGBA")
+            im.putalpha(im.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1)))
+            _BINA[(il, genislik)] = im.resize((genislik, int(im.height * genislik / im.width * 1.32)), Image.LANCZOS)
+    return _BINA[(il, genislik)]
+
+
 OLCEK, UST_KAY = 0.88, 20  # A tasarımının küçültme oranı ve üstten kayması (px)
 
 
