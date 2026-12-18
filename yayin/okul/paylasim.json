@@ -1,1 +1,34 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261218_2_hikaye.jpg",
+  "ek": [],
+  "gonderi_gorsel": "yayin/okul/okul_20261218_2.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 18 ARALIK CUMA (BUGÜN): 1 İLDE TAŞIMALI EĞİTİME ARA!\n\nValilik açıklamalarına göre bugün (18 Aralık Cuma) 1 ilde yalnızca taşımalı eğitime ara verildi; okullar açık. \n\n📍 Elazığ (yalnızca taşımalı eğitim)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Elazığokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261218_2_iller_hikaye.jpg": 5
+  },
+  "ilk_sure": 3,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "18 Aralık Cuma, okullar tatil! Elazığ okullar açık, yalnızca taşımalı eğitime ara verildi.",
+  "okul_anim": {
+   "iller": [
+    "Elazığ (yalnızca taşımalı eğitim)"
+   ],
+   "gun": "2026-12-18",
+   "simdi": "2026-12-18T05:31:16.896377+03:00"
+  },
+  "liste_ek": [
+   "yayin/okul/okul_20261218_2_iller_hikaye.jpg"
+  ]
+ }
+]
