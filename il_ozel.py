@@ -443,7 +443,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     sut = 4 if n > 18 or (bina and n > 6) else 3 if n > 4 else 2
     gap = 14
     satir = max(1, (n + sut - 1) // sut)
-    alt_s = ALT2 - 190 - ((BINA_PAY if il == "Sivas" else int(bina.height * .5)) if bina else 0)
+    alt_s = ALT2 - 190 - ((int(bina.height * .5) if bina.height > 200 else BINA_PAY) if bina else 0)
     ch = min(150, (alt_s - y0) / satir - gap)
     cw = (W2 - 2 * M2 - gap * (sut - 1)) / sut
     if bina:  # yapılar ilçe kartlarının arkasında, alttaki bantların üstünde
