@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-18T05:31:16.896377+03:00",
+ "_son_tarama": "2026-12-18T06:01:19.449766+03:00",
  "2026-12-16": {
   "iller": {
    "Konya": "Google Haberler: Konya’da 4 ilçede okullar tatil edildi İhlas Haber Ajansı",
@@ -249,7 +249,7 @@
      "TRT Haber",
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 37,
+    "kaynak_say": 46,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali"
@@ -279,7 +279,7 @@
      "Habertürk",
      "Cumhuriyet"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 11,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -327,7 +327,7 @@
     "siteler": [
      "Hürriyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali"
@@ -335,7 +335,15 @@
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true,
+    "teyit": {
+     "dogru": false,
+     "kapsam": "yok",
+     "ilceler": [],
+     "kaynak": "https://www.haberler.com/haber/sivas-okullar-tatil-mi-18-aralik-cuma-yarin-20536759-haberi/",
+     "not": "Sivas Valiliği, merkez ilçede taşımalı eğitime ve köy okullarına 18 Aralık 2026 Cuma günü için ara verdi. Bu karar 19 Aralık Cumartesi'yi kapsamıyor. 19 Aralık için il geneli, ilçe veya taşımalı eğitim kararı bulamadım. Kaynak haber (taşımalı eğitime 'yarın' ara) 18 Aralık'a ait. İddia doğrulanmadı.",
+     "zaman": "2026-12-18T06:01:19.449766+03:00"
+    }
    }
   }
  }
