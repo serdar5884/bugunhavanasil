@@ -41,6 +41,16 @@ HARIC = (r"hava durumu|bugün hava|yarın hava|hafta sonu hava|hava nasıl olaca
          r"yol\w* (ulaşıma |trafiğe )?kapa|ulaşıma kapa|trafiğe kapa|kapalı yol|yollar kapalı|köy yol")  # kapalı yol haberleri paylaşılmaz
 # Olay henüz olmamışsa (bekleniyor, uyarı, risk, -acak/-ecek) "HAVA UYARISI" olarak paylaşılır
 TAHMIN = r"bekleniyor|beklenen|uyarı|alarm|risk|tehlike|geliyor|kapıda|\b\w+(acak|ecek|acağı|eceği)\b"
+# Soru ya da yorum başlıkları ("... kar yağacak mı?", "ne zaman?") kesin haber değildir, paylaşılmaz
+SORU = r"\?|\bm[ıiuü](\b|sın|yız|dır)|\bne zaman\b|\bolur mu\b"
+# "Bekleniyor" türü haberler MGM tahmininde (bugün + 2 gün) aynı hadise yoksa paylaşılmaz
+MGM_TEYIT = {
+    "KAR": {"HKY", "K", "YKY", "KKY"},
+    "YAĞIŞ": {"Y", "KY", "SY", "KSY", "GSY", "KGY", "HHY"},
+    "SİS": {"SIS"},
+    "DOLU": {"DY"},
+    "YILDIRIM": {"GSY", "KGY"},
+}
 GUNLUK_SINIR = 8
 # Can kaybı varsa hikâyeye ek olarak gönderi de paylaşılır (sadece bu olaylarda)
 CAN_KAYBI_OLAYLAR = {"SEL", "ÇIĞ"}
@@ -62,7 +72,7 @@ CUMLE = {
 }
 CUMLE_TAHMIN = {
     "ÇIĞ": "çığ tehlikesi var", "HEYELAN": "heyelan riski var", "SEL": "sel ve su baskını riski var",
-    "HORTUM": "hortum riski var", "FIRTINA": "fırtına bekleniyor", "KAR": "yoğun kar yağışı bekleniyor", "SİS": "yoğun sis bekleniyor",
+    "HORTUM": "hortum riski var", "FIRTINA": "fırtına bekleniyor", "KAR": "kar yağışı bekleniyor", "SİS": "yoğun sis bekleniyor",
     "DOLU": "dolu yağışı bekleniyor", "YILDIRIM": "gök gürültülü sağanak bekleniyor", "YAĞIŞ": "kuvvetli yağış bekleniyor",
 }
 
@@ -138,9 +148,28 @@ def hava_haberi_mi(h):
     il = next((p for p in PLAKA[1:] if re.search(rf"\b{p}\b", h["baslik"])), None)
     if not il:
         return None
+    if re.search(SORU, metin):
+        return None  # soru başlığı: olay kesin değil
     tahmin = bool(re.search(TAHMIN, metin))
     can = not tahmin and olay[0] in CAN_KAYBI_OLAYLAR and bool(re.search(CAN_KAYBI, metin))
     return {"olay": olay[0], "renk": olay[1], "il": il, "can_kaybi": can, "tahmin": tahmin}
+
+
+def mgm_teyit(x):
+    """Tahmin haberi MGM'de var mı? Bugün ve sonraki 2 gün için il merkezi hadise kodlarına bakar.
+    Döner: (uygun_mu, yogun_mu). MGM'ye ulaşılamazsa paylaşılmaz."""
+    kodlar = MGM_TEYIT.get(x["olay"])
+    if not kodlar:
+        return True, False  # fırtına, sel vb. hadise koduyla doğrulanamıyor
+    from hava_bot import il_tahmin
+    gorulen = []
+    for gun in (1, 2, 3):
+        try:
+            gorulen.append(il_tahmin(x["il"], gun).get("hadise"))
+        except Exception as e:
+            print(f"MGM {x['il']} gün {gun} alınamadı: {e}")
+    print(f"MGM teyit {x['il']} {x['olay']}: {gorulen}")
+    return any(k in kodlar for k in gorulen), "YKY" in gorulen
 
 
 def foto_zemin(olay, anahtar):
@@ -160,11 +189,18 @@ def foto_zemin(olay, anahtar):
     return ImageEnhance.Brightness(src.crop((x0, y0, x0 + W, y0 + H))).enhance(0.45)
 
 
+def tahmin_ifadesi(x):
+    """'Yoğun' sadece MGM yoğun kar dediğinde yazılır."""
+    if x["olay"] == "KAR" and x.get("yogun"):
+        return "yoğun kar yağışı bekleniyor"
+    return CUMLE_TAHMIN[x["olay"]]
+
+
 def haber_cumlesi(x):
     if x.get("can_kaybi"):
         return f"{bulunma(x['il'])} {'sel' if x['olay'] == 'SEL' else 'çığ'} felaketi: can kaybı yaşandı."
     if x.get("tahmin"):
-        return f"{bulunma(x['il'])} {CUMLE_TAHMIN[x['olay']]}."
+        return f"{bulunma(x['il'])} {tahmin_ifadesi(x)}."
     return f"{bulunma(x['il'])} {CUMLE[x['olay']]}."
 
 
@@ -242,6 +278,17 @@ def main():
             print(f"[{x['olay']}] {x['il']} | {x['kaynak']} | {x.get('tarih')} | {x['baslik']}")
         print(len(adaylar), "hava haberi bulundu")
         return
+    if not a.demo:
+        teyitli = []
+        for x in adaylar:
+            if x.get("tahmin"):
+                uygun, yogun = mgm_teyit(x)
+                if not uygun:
+                    print("MGM tahmininde yok, paylaşılmadı:", x["il"], x["olay"], "|", x["baslik"])
+                    continue
+                x["yogun"] = yogun
+            teyitli.append(x)
+        adaylar = teyitli
 
     durum = json.load(open(DURUM_DOSYA, encoding="utf-8")) if os.path.exists(DURUM_DOSYA) and not a.demo else {}
     gorulen = set(durum.get("haber_gorulen", []))
@@ -270,7 +317,7 @@ def main():
                  "hareket": {"ÇIĞ": "kar", "KAR": "kar", "SEL": "yagmur", "YAĞIŞ": "yagmur", "HEYELAN": "yagmur",
                              "HORTUM": "firtina", "FIRTINA": "firtina", "DOLU": "firtina", "YILDIRIM": "firtina",
                              "SİS": "sis"}.get(x["olay"]),
-                 "caption": (f"⚠️ HAVA UYARISI | {bulunma(x['il'])} {CUMLE_TAHMIN[x['olay']]}.\nHaber kaynağı: {x['kaynak']}"
+                 "caption": (f"⚠️ HAVA UYARISI | {bulunma(x['il'])} {tahmin_ifadesi(x)}.\nHaber kaynağı: {x['kaynak']}"
                              if x.get("tahmin") else
                              f"🔴 SON DAKİKA | {x['il']}: {x['olay'].capitalize()}\nHaber kaynağı: {x['kaynak']}")}
         if x.get("can_kaybi"):
