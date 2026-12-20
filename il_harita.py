@@ -220,8 +220,18 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
         return tuple(o + (q - o) * a for o, q in zip(hedefler[-1], tum)), len(sahne), tt
 
     YAZI, YAZI2 = ((255, 255, 255), (190, 210, 235)) if GECE else (LACI, GRI)
+    KYAZI, KYAZI2 = YAZI, YAZI2                     # kart içi yazı (açık temada kart beyaz)
+    KOYU = GECE or bb.KOYU_TEMA                      # zemin koyu: zemin üstü yazılar beyaz
+    if KOYU and not GECE: YAZI, YAZI2 = (255, 255, 255), (196, 210, 240)
+    say = {k: sum(1 for v in durum.values() if (v or {}).get("kat") == k) for k in SIRA}
+    n_kar, n_kk, n_yag = say["yk"] + say["k"], say["kk"], say["y"]
+    parca = [f"{n} İLÇEDE {ad}" for n, ad in ((n_kar, "KAR"), (n_yag + (n_kk if not n_kar else 0), "YAĞMUR")) if n]
+    if n_kar and n_kk and len(parca) < 2: parca.append(f"{n_kk} İLÇEDE KARLA KARIŞIK")
+    giris_bas = (buyuk(ekle_eki(il)) + " " + ", ".join(parca) + "!") if parca else buyuk(ekle_eki(il)) + " HAVA NASIL?"
     VURGU = BUZ if GECE else SARI
     zem = zemin_gece() if GECE else zemin()
+    GUV = bool(HESAP_ETIKET)  # ayrı il sayfası (ör. @sivasta.hava.nasil)
+    if GUV: from sivas_sayfa_gok import guvenli
     mini_w = 200; mini = hr.resize((mini_w, int(mini_w * h.MH / h.MW)), Image.LANCZOS)
     if not sadece_kare:
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -240,7 +250,7 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
         if sadece_kare: kar_i, yag_i = hk, hy
         kar_i += (hk - kar_i) * .07; yag_i += (hy - yag_i) * .07
         T_B = TB[si] if aktif else 4
-        img = zem.copy()
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0)) if GUV else zem.copy()
         kart_(img, KART)
         kutu = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
         m0 = hr.crop(kutu).resize((VW, VH), Image.BILINEAR)
@@ -290,7 +300,7 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
                     ed.text((sx, ty), sic, font=ft_, fill=koyu + (int(255 * al),))
                     if dus:
                         ed.text((sx + ed.textlength(sic, font=ft_), ty), dus, font=ft_, fill=(120, 132, 150, int(255 * al)))
-        yagis_ciz(img, t, kar_i, yag_i)
+        if not GUV: yagis_ciz(img, t, kar_i, yag_i)
         if et: img.alpha_composite(et)
         d = ImageDraw.Draw(img, "RGBA")
         # üst: marka + tarih
@@ -304,9 +314,9 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
         # başlık
         if aktif and aktif[0] == "merkez": bas = buyuk(il) + " MERKEZ"
         elif aktif: bas = buyuk(aktif[0])
-        elif si < 0: bas = buyuk(ekle_eki(il)) + " HAVA NASIL?"
+        elif si < 0: bas = giris_bas
         else: bas = "İLÇENDE HAVA NASIL?"
-        if bas != bas_onceki: bas_onceki, bas_t = bas, t
+        if bas != bas_onceki: bas_onceki, bas_t = bas, (t - 1 if sadece_kare else t)  # tek karede başlık tam görünsün
         a = ease((t - bas_t) / .35)
         yazi(img, bas, metni_sigdir(d, bas, "Black", 84, W - 140), YAZI, 368, alfa=a, dy=(1 - a) * 26)
         alt = (f"{si + 1}/{len(sahne)} · {gun_ad} · en yüksek / en düşük" if aktif else f"Merkez ve {len(ilceler)} ilçe · {gun_ad} tahmini")
@@ -376,8 +386,8 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
                 else: d.ellipse([x + 18, y - 16, x + 50, y + 16], fill=(255, 255, 255))
                 fk = font("Black", 33); d.text((x + 88, y - fk.size * .62), ad_, font=fk, fill=(dolgu if GECE else koyu))
         else:
-            yazi(img, "Senin ilçende hava nasıl?", font("Black", 46), YAZI, BILGI[1] + 82)
-            yazi(img, "Yorumlara yaz, yakınlarına gönder!", font("Bold", 34), YAZI2, BILGI[1] + 146)
+            yazi(img, "Senin ilçende hava nasıl?", font("Black", 46), KYAZI, BILGI[1] + 82)
+            yazi(img, "Yorumlara yaz, yakınlarına gönder!", font("Bold", 34), KYAZI2, BILGI[1] + 146)
             d = ImageDraw.Draw(img, "RGBA")
             fp = font("Black", 32); pt = "TAKİP ET · BİLDİRİMLERİ AÇ"; pw = d.textlength(pt, font=fp)
             d.rounded_rectangle([W / 2 - pw / 2 - 34, BILGI[1] + 192, W / 2 + pw / 2 + 34, BILGI[1] + 254], radius=31, fill=VURGU)
@@ -385,8 +395,10 @@ def video(il, tarih, geo, durum, merkez_ad, yol, sureler=None, yarin=False, sade
         n_s = len(sahne)
         for j in range(n_s):
             x = W / 2 + (j - (n_s - 1) / 2) * 46; akt = j == si; r = 11 if akt else 7
-            d.ellipse([x - r, 1532 - r, x + r, 1532 + r], fill=VURGU if akt else (((255, 255, 255, 80) if GECE else (255, 255, 255, 230)) if j > si else YAZI))
+            d.ellipse([x - r, 1532 - r, x + r, 1532 + r], fill=VURGU if akt else (((255, 255, 255, 80) if GECE else (255, 255, 255, 110 if KOYU else 230)) if j > si else YAZI))
         yazi(img, "Kaynak: MGM · Harita © OpenStreetMap katkıda bulunanlar", font("Bold", 24), YAZI2, 1580)
+        if GUV:  # il sayfası: Instagram tam ekranda kenarları kırpar; içerik güvenli alana küçülür, zemin ve kar tam ekran
+            out = zem.copy(); out.alpha_composite(guvenli(img)); yagis_ciz(out, t, kar_i, yag_i); img = out
         if sadece_kare: img.convert("RGB").save(f"{yol}_{n}.jpg", quality=88)
         else: p.stdin.write(img.convert("RGB").tobytes())
     if not sadece_kare:
