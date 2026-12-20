@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-20T19:01:14.566804+03:00",
+ "_son_tarama": "2026-12-20T19:31:31.721855+03:00",
  "2026-12-17": {
   "iller": {
    "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi",
@@ -243,5 +243,57 @@
     }
    }
   }
+ },
+ "2026-12-21": {
+  "iller": {
+   "Van": "Google Haberler: Van'ın Muradiye ilçesinde okullar 2 gün tatil edildi"
+  },
+  "paylasilan": [
+   "Van (Muradiye)"
+  ],
+  "son": "2026-12-20T19:31:31.721855+03:00",
+  "kapsam": {
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Muradiye"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Sözcü Gazetesi",
+     "Ekonomim",
+     "Habertürk",
+     "Milliyet"
+    ],
+    "kaynak_say": 8,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:2"
+    ],
+    "linkler": [
+     "https://www.sozcu.com.tr/van-muradiye-egitime-2-gun-ara-p392258"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Muradiye"
+     ],
+     "kaynak": "https://www.sozcu.com.tr/van-muradiye-egitime-2-gun-ara-p392258",
+     "not": "Muradiye Kaymakamlığı, 5,7'lik depremin ardından ilçedeki tüm okullarda 21-22 Aralık'ta eğitime ara verildiğini duyurdu. Sözcü ve Takvim de bunu aktardı. Karar il geneli için geçerli değil. Gün içinde çıkan 'resmi karar yok' haberleri, Sözcü'nün 19:24'te yayımladığı kaymakamlık duyurusundan önce yazılmıştı.",
+     "zaman": "2026-12-20T19:31:31.721855+03:00"
+    },
+    "tam_metin": {
+     "metin": "İlçemizde meydana gelen deprem nedeniyle vatandaşlarımızın can güvenliği göz önünde bulundurularak ilçe genelindeki tüm okullarımızda 2 gün süreyle (21-22 Aralık) eğitime ara verilmiştir.\nÖğrencilerimize, velilerimize ve tüm vatandaşlarımıza geçmiş olsun dileklerimizi iletiyoruz.",
+     "kaynak": "sozcu.com.tr",
+     "link": "https://www.sozcu.com.tr/van-muradiye-egitime-2-gun-ara-p392258"
+    }
+   }
+  },
+  "sayi": 1
  }
 }
