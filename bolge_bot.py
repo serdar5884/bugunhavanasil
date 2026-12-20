@@ -23,6 +23,10 @@ KAT = {  # kategori: (ad, dolgu rengi, koyu yazı rengi)
     "y": ("YAĞMUR", (148, 218, 152), (36, 138, 60)),
 }
 SIRA = ["yk", "k", "kk", "y"]
+GOK_KAT = {"g": ("GÜNEŞLİ", (255, 208, 92), (196, 120, 0)), "b": ("BULUTLU", (184, 198, 222), (84, 102, 136))}
+GOK = []  # gün başına {il: "g"|"b"} (yağışsız iller); tahminler()/demo() doldurur
+KOYU_TEMA = True   # koyu, doygun zemin (ilk bakışta dikkat çeksin)
+EKSTRA = False     # açılışta öne çıkanlar kartı + haritanın boyanarak dolması
 # MGM hadise kodu -> kategori
 HADISE = {"YKY": "yk", "K": "k", "HKY": "k", "KKY": "kk",
           "HY": "y", "Y": "y", "KY": "y", "HSY": "y", "SY": "y", "KSY": "y", "MSY": "y", "HHY": "y",
@@ -75,7 +79,7 @@ def tahminler(gunler, simdi):
                 if i == 2:
                     print("MGM verisi alınamadı:", il, no, e)
                 time.sleep(5 * (i + 1))
-    out, SICAK[:] = [], []
+    out, SICAK[:], GOK[:] = [], [], []
     for g in gunler:
         no = (g - simdi.date()).days + 1
         v = list(ThreadPoolExecutor(10).map(al, [(il, no) for il in PLAKA[1:]]))
@@ -84,6 +88,8 @@ def tahminler(gunler, simdi):
             sys.exit(f"HATA: {g} için {len(eksik)} ilin MGM verisi yok, paylaşılmadı")
         out.append({il: (HADISE.get(x.get("hadise") or "") if x else None) for il, x in zip(PLAKA[1:], v)})
         SICAK.append({il: (x.get("max"), x.get("min")) for il, x in zip(PLAKA[1:], v) if x})
+        GOK.append({il: ("g" if (x.get("hadise") or "") in ("A", "AB") else "b") for il, x in zip(PLAKA[1:], v)
+                    if x and not HADISE.get(x.get("hadise") or "")})
     return out
 
 
@@ -104,7 +110,9 @@ def demo():
     for il in "Balıkesir Çanakkale Yalova İzmir Manisa Uşak Aydın Denizli Muğla Antalya Burdur Mersin Adana Osmaniye Hatay Gaziantep Kilis Şanlıurfa Karaman".split():
         d1[il] = d1[il] or "y"; d2[il] = d2[il] or "y"
     r = random.Random(4)
-    SICAK[:] = []
+    SICAK[:] = []; GOK[:] = []
+    for dd in (d1, d2):
+        GOK.append({il: ("g" if MERKEZ[il][1] > MH * .55 or r.random() < .3 else "b") for il in PLAKA[1:] if not dd[il]})
     for _ in range(2):
         g = {}
         for il in PLAKA[1:]:
@@ -145,7 +153,7 @@ def simge(d, k, x, y, r, renk):
 
 
 # ---------- harita (açık renk, düz dolgu, beyaz sınırlar) ----------
-def harita(gun):
+def harita(gun, gok=None, bos=False):
     out = Image.new("RGBA", (MW, MH), (0, 0, 0, 0))
     maske = Image.new("L", (MW, MH), 0); md = ImageDraw.Draw(maske)
     for ps in POLI.values():
@@ -155,12 +163,13 @@ def harita(gun):
     out.alpha_composite(golge, (0, 0)); out = out.transform(out.size, Image.AFFINE, (1, 0, 0, 0, 1, -24))
     d = ImageDraw.Draw(out)
     for ad, ps in POLI.items():
-        k = gun.get(ad)
-        for p in ps: d.polygon(p, fill=(KAT[k][1] if k else (226, 233, 243)) + (255,))
+        k = None if bos else gun.get(ad)
+        g = None if bos or k else (gok or {}).get(ad)
+        for p in ps: d.polygon(p, fill=(KAT[k][1] if k else GOK_KAT[g][1] if g else (226, 233, 243)) + (255,))
     for ps in POLI.values():
         for p in ps: d.line(p + [p[0]], fill=(255, 255, 255, 255), width=7)
     for ad, (x, y) in MERKEZ.items():
-        if gun.get(ad): simge(d, gun[ad], x, y, 30, (255, 255, 255, 240))
+        if gun.get(ad) and not bos: simge(d, gun[ad], x, y, 30, (255, 255, 255, 240))
     return out
 
 
@@ -206,7 +215,7 @@ def yagis_ciz(img, t, kar_i, yag_i):
             if v <= 0: continue
             y = (p["y"] + p["v"] * t) % (H + 100) - 50
             x = (p["x"] - y * .22) % (W + 300) - 150
-            d.line([x, y, x - p["L"] * .22, y + p["L"]], fill=(96, 146, 215, int(135 * v)), width=3)
+            d.line([x, y, x - p["L"] * .22, y + p["L"]], fill=((170, 205, 255) if KOYU_TEMA else (96, 146, 215)) + (int(135 * v),), width=3)
 
 
 def yogunluk(iller, gun):
@@ -222,10 +231,13 @@ def zemin():
     d = ImageDraw.Draw(im)
     for y in range(H):
         a = y / H
-        d.line([0, y, W, y], fill=(int(150 + 88 * a), int(198 + 46 * a), int(244 + 11 * a), 255))
+        if KOYU_TEMA:  # gece laciverdinden mora
+            d.line([0, y, W, y], fill=(int(14 + 52 * a), int(30 + 6 * a), int(78 + 42 * a), 255))
+        else:
+            d.line([0, y, W, y], fill=(int(150 + 88 * a), int(198 + 46 * a), int(244 + 11 * a), 255))
     bulut = Image.new("RGBA", (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(bulut)
     for x, y, r in ((120, 150, 180), (330, 110, 150), (820, 170, 200), (1040, 120, 140), (-40, 1650, 260), (980, 1760, 280)):
-        bd.ellipse([x - r * 1.6, y - r * .7, x + r * 1.6, y + r * .7], fill=(255, 255, 255, 150))
+        bd.ellipse([x - r * 1.6, y - r * .7, x + r * 1.6, y + r * .7], fill=(255, 255, 255, 38 if KOYU_TEMA else 150))
     im.alpha_composite(bulut.filter(ImageFilter.GaussianBlur(60)))
     return im
 
@@ -269,8 +281,18 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karuse
     gtar = f"{g1.day} {AYLAR[g1.month]}"
     tarih_rozet = gtar
     kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
-    ana_baslik = "KAR NEREYE YAĞACAK?" if kar_var else "YAĞMUR NEREYE YAĞACAK?"
-    hr = [harita(veri[0])]
+    say = {k: sum(1 for v in veri[0].values() if v == k) for k in SIRA}
+    n_kar, n_kk, n_yag = say["yk"] + say["k"], say["kk"], say["y"]
+    def ana_baslik_f(o=1.0):  # sayılı başlık: "12 İLDE KAR, 9 İLDE YAĞMUR!" (o<1: sayılar sayarak artar)
+        p = [f"{round(n * o)} İLDE {ad}" for n, ad in ((n_kar, "KAR"), (n_yag + (n_kk if not n_kar else 0), "YAĞMUR")) if n]
+        if n_kar and n_kk and len(p) < 2: p.append(f"{round(n_kk * o)} İLDE KARLA KARIŞIK")
+        return (", ".join(p) + "!") if p else "YAĞIŞ BEKLENMİYOR"
+    ana_baslik = ana_baslik_f()
+    YAZI = (255, 255, 255) if KOYU_TEMA else LACI          # zemin üstü başlık
+    YAZI2 = (196, 210, 240) if KOYU_TEMA else GRI          # zemin üstü alt yazı
+    gok0 = GOK[0] if GOK else {}
+    hr = [harita(veri[0], gok0)]
+    hr_gri = harita(veri[0], bos=True) if EKSTRA else None
     tum = kamera(MW / 2, MH / 2, MW * 1.05, MH * 1.08)
     bol = list(BOLGELER)
     tum_iller = list(MERKEZ)
@@ -316,6 +338,15 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karuse
         kart(img, KART)
         kutu = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
         m0 = hr[0].crop(kutu).resize((VW, VH), Image.BILINEAR)
+        if EKSTRA and bi < 0 and t < 2.4:  # açılış: harita batıdan doğuya boyanarak dolar
+            pr = ease((t - .35) / 1.7) if not sadece_kare else 1
+            if pr < 1:
+                gri = hr_gri.crop(kutu).resize((VW, VH), Image.BILINEAR)
+                sinir = -160 + (VW + 320) * pr
+                mk = Image.linear_gradient("L").rotate(90).resize((320, VH)).transpose(Image.FLIP_LEFT_RIGHT)
+                maske = Image.new("L", (VW, VH), 0); maske.paste(255, (0, 0, max(0, int(sinir - 160)), VH))
+                maske.paste(mk, (int(sinir - 160), 0))
+                m0 = Image.composite(m0, gri, maske)
         zemin_pen = Image.new("RGBA", (VW, VH), (244, 248, 253, 255)); zemin_pen.alpha_composite(m0)
         img.paste(zemin_pen, (VX0, VY0), PEN_MASKE)
         s = VW / cw
@@ -378,14 +409,16 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karuse
 
         # --- başlık ---
         if b: bas = buyuk(b) + (" BÖLGESİ" if "Anadolu" not in b else "")
-        elif bi < 0: bas = ana_baslik
+        elif bi < 0: bas = ana_baslik_f(ease((t - .35) / 1.7)) if (EKSTRA and not sadece_kare and t < 2.1) else ana_baslik
         else: bas = "İLİN HANGİ RENKTE?"
-        if bas != bas_onceki: bas_onceki, bas_t = bas, (t - 1 if sadece_kare else t)  # tek karede başlık tam görünsün
+        if bas != bas_onceki and not (bi < 0 and bas_onceki is not None and bas_onceki[:1].isdigit() and bas[:1].isdigit()):
+            bas_t = t - 1 if sadece_kare else t  # tek karede başlık tam görünsün (sayaç artarken yeniden belirmez)
+        bas_onceki = bas
         a = ease((t - bas_t) / .35)
         fb = metni_sigdir(d, bas, "Black", 84, W - 140)
-        yazi(img, bas, fb, LACI, 368, alfa=a, dy=(1 - a) * 26)
+        yazi(img, bas, fb, YAZI, 368, alfa=a, dy=(1 - a) * 26)
         alt = ((f"{bi + 1}/7 bölge · en yüksek / en düşük °C" if SICAK else f"{bi + 1}/7 bölge · {GUN_ADI[g1.weekday()]} tahmini") if b else f"7 bölge · {GUN_ADI[g1.weekday()]} kar ve yağmur tahmini")
-        yazi(img, alt, font("Bold", 32), GRI, 440, alfa=a)
+        yazi(img, alt, font("Bold", 32), YAZI2, 440, alfa=a)
         d = ImageDraw.Draw(img, "RGBA")
 
         # --- gün rozeti (tek gün: ertesi gün) ---
@@ -417,16 +450,48 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karuse
                 lx = 174 + d.textlength(ad, font=fk) + 22
                 d.text((lx, yy - fi.size * .6), il_listesi(d, il, fi, BILGI[2] - 40 - lx), font=fi, fill=LACI)
                 yy += 84
-        elif bi < 0:  # lejant: yalnızca videoda geçen kategoriler (2x2 ya da tek sıra)
-            var = [k for k in SIRA if any(gun.get(i) == k for gun in veri for i in gun)]
-            for j, k in enumerate(var):
-                ad, dolgu, koyu = KAT[k]
+        elif bi < 0 and EKSTRA:  # öne çıkanlar: en çok yağış alan kategori + en soğuk + en sıcak il
+            sat = []
+            for k in SIRA:
+                il = [i for i in MERKEZ if veri[0].get(i) == k]
+                if il: sat.append((KAT[k][1], KAT[k][2], KAT[k][0], il, k)); break
+            sic = SICAK[0] if SICAK else {}
+            mn = [(v[1], i) for i, v in sic.items() if v[1] is not None]; mx = [(v[0], i) for i, v in sic.items() if v[0] is not None]
+            if mn: sat.append(((126, 192, 252), (26, 108, 200), "EN SOĞUK", f"{min(mn)[1]} {min(mn)[0]}°", "soguk"))
+            if mx: sat.append(((255, 190, 80), (200, 100, 0), "EN SICAK", f"{max(mx)[1]} {max(mx)[0]}°", "sicak"))
+            yy = (BILGI[1] + BILGI[3]) / 2 - len(sat) * 84 / 2 + 42
+            for j, (dolgu, koyu, ad, il, k) in enumerate(sat):
+                a2 = 1 if sadece_kare else ease((t - 1.9 - j * .25) / .35)
+                if a2 <= 0: yy += 84; continue
+                ks = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(ks)
+                kd.ellipse([92, yy - 30, 152, yy + 30], fill=dolgu)
+                if k in KAT: simge(kd, k, 122, yy, 17, (255, 255, 255))
+                elif k == "sicak":
+                    kd.ellipse([110, yy - 12, 134, yy + 12], fill=(255, 255, 255))
+                    for q in range(8):
+                        aa = q * math.pi / 4; kd.line([122 + 16 * math.cos(aa), yy + 16 * math.sin(aa), 122 + 22 * math.cos(aa), yy + 22 * math.sin(aa)], fill=(255, 255, 255), width=4)
+                else: kar_tanesi(kd, 122, yy, 17, (255, 255, 255), 4)
+                fk = font("Black", 30); kd.text((174, yy - fk.size * .62), ad, font=fk, fill=koyu)
+                fi = font("Bold", 30); lx = 174 + kd.textlength(ad, font=fk) + 22
+                ys = il_listesi(kd, il, fi, BILGI[2] - 40 - lx) if isinstance(il, list) else il
+                kd.text((lx, yy - fi.size * .6), ys, font=fi, fill=LACI)
+                ks.putalpha(ks.getchannel("A").point(lambda v, a2=a2: int(v * a2))); img.alpha_composite(ks)
+                yy += 84
+        elif bi < 0:  # lejant: videoda geçen yağış kategorileri + güneşli/bulutlu (2 sütun)
+            var = [(k, KAT[k]) for k in SIRA if any(gun.get(i) == k for gun in veri for i in gun)]
+            var += [(k, GOK_KAT[k]) for k in ("g", "b") if k in gok0.values()]
+            sira_n = (len(var) + 1) // 2
+            for j, (k, (ad, dolgu, koyu)) in enumerate(var):
                 x = 110 + (j % 2) * 470 if len(var) > 1 else W / 2 - 160
-                y = (BILGI[1] + BILGI[3]) / 2 + ((j // 2) * 104 - 52 if len(var) > 2 else 0)
-                d.ellipse([x, y - 34, x + 68, y + 34], fill=dolgu)
-                simge(d, k, x + 34, y, 19, (255, 255, 255))
-                fk = font("Black", 33)
-                d.text((x + 88, y - fk.size * .62), ad, font=fk, fill=koyu)
+                y = (BILGI[1] + BILGI[3]) / 2 + ((j // 2) - (sira_n - 1) / 2) * 84
+                d.ellipse([x, y - 30, x + 60, y + 30], fill=dolgu)
+                if k in KAT: simge(d, k, x + 30, y, 17, (255, 255, 255))
+                elif k == "g":
+                    d.ellipse([x + 19, y - 11, x + 41, y + 11], fill=(255, 255, 255))
+                else:
+                    d.ellipse([x + 12, y - 4, x + 34, y + 14], fill=(255, 255, 255)); d.ellipse([x + 24, y - 12, x + 48, y + 12], fill=(255, 255, 255))
+                fk = font("Black", 31)
+                d.text((x + 80, y - fk.size * .62), ad, font=fk, fill=koyu)
         else:  # kapanış
             yazi(img, "Senin ilinde ne yağacak?", font("Black", 46), LACI, BILGI[1] + 82)
             yazi(img, "İlini yorumlara yaz, birlikte bakalım!", font("Bold", 34), GRI, BILGI[1] + 146)
@@ -440,8 +505,8 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karuse
             x = W / 2 + (j - 3) * 46
             akt = j == bi
             r = 11 if akt else 7
-            d.ellipse([x - r, 1532 - r, x + r, 1532 + r], fill=SARI if akt else ((255, 255, 255, 230) if j > bi else LACI))
-        yazi(img, "Kaynak: MGM", font("Bold", 26), GRI, 1580)
+            d.ellipse([x - r, 1532 - r, x + r, 1532 + r], fill=SARI if akt else ((255, 255, 255, 110 if KOYU_TEMA else 230) if j > bi else (YAZI if KOYU_TEMA else LACI)))
+        yazi(img, "Kaynak: MGM", font("Bold", 26), YAZI2, 1580)
         if b or (karusel and bi < 0):  # ipucu: videoda basılı tut, kaydırmalı gönderide kaydır
             d = ImageDraw.Draw(img, "RGBA")
             fh = font("ExtraBold", 30)
