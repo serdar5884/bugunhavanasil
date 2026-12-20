@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-20T22:31:22.023465+03:00",
+ "_son_tarama": "2026-12-20T23:01:33.602538+03:00",
  "2026-12-17": {
   "iller": {
    "Hakkari": "Google Haberler: Hakkari'de okullar tatil edildi",
@@ -274,9 +274,11 @@
      "Takvim",
      "CNN Türk",
      "İhlas Haber Ajansı",
-     "Yeni Akit Gazetesi"
+     "Yeni Akit Gazetesi",
+     "İnternet Haber",
+     "TGRT Haber"
     ],
-    "kaynak_say": 131,
+    "kaynak_say": 154,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:2"
