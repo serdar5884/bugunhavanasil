@@ -1,0 +1,39 @@
+name: Tek seferlik Sivas 3D video (Reels + hikâye, @sivasta.hava.nasil)
+on:
+  push:
+    branches: [tek-3d-sivas]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    env:
+      IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Paylaş
+        run: |
+          python -u - <<'PY'
+          import subprocess, time, sys
+          import instagram_paylas as ip
+          ip.caption_duzenle = lambda c, reels=False: c  # onaylanan metin aynen
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          video = f"https://raw.githubusercontent.com/{ip.REPO}/{sha}/yayin/tek_3d_sivas/reels.mp4"
+          caption = open("yayin/tek_3d_sivas/caption.txt", encoding="utf-8").read().strip()
+          print("Hesap:", ip.istek(ip.USER, {"fields": "id,username"}, "GET") if ip.API.startswith("https://graph.facebook") else ip.istek("me", {"fields": "username"}, "GET"))
+          def dene(ad, veri):
+              for i in range(2):
+                  try:
+                      cid = ip.istek(f"{ip.USER}/media", dict(veri))["id"]
+                      print(ad, "paylaşıldı:", ip.yayinla(cid), flush=True)
+                      return True
+                  except Exception as e:
+                      print(ad, "deneme", i + 1, "başarısız:", e, flush=True)
+                      time.sleep(60)
+              return False
+          r = dene("Reels", {"media_type": "REELS", "video_url": video, "caption": caption, "share_to_feed": "true"})
+          h = dene("Hikâye", {"media_type": "STORIES", "video_url": video})
+          print("SONUC reels=%s hikaye=%s" % (r, h))
+          sys.exit(0 if r and h else 1)
+          PY
