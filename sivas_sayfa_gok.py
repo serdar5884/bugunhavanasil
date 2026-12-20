@@ -259,9 +259,19 @@ def on_yuz(veri, tarih, yorum, haric=-1):
     return img
 
 
+GUVENLI, UST_BOSLUK = 0.82, 40  # Instagram tam ekranda iki yanı kırpar, altı yazılarla örter: ön katman güvenli alana küçültülür
+
+
+def guvenli(fg):
+    """Ön katmanı (yazı, kartlar) ortalayıp küçültür; gökyüzü arka planı tam ekran kalır."""
+    w, h = int(W * GUVENLI), int(H * GUVENLI)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.alpha_composite(fg.resize((w, h), Image.BICUBIC), ((W - w) // 2, UST_BOSLUK))
+    return out
+
+
 def kare(veri, tarih, yorum, tur=None):
     tip = HADISE.get(veri["merkez"].get(tarih.isoformat(), {}).get("hadise") or "", ("", "bulut"))[1]
-    g = Gokyuzu(tur or hava_turu(tip)).kare(1.0); g.alpha_composite(on_yuz(veri, tarih, yorum)); return g.convert("RGB")
+    g = Gokyuzu(tur or hava_turu(tip)).kare(1.0); g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
 
 
 def video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
@@ -277,10 +287,11 @@ def video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
         i = int(tt // ADIM) if 0 <= tt < ADIM * len(il) else -1
         u = (tt % ADIM) / ADIM if i >= 0 else 0; b = 1 + .17 * math.sin(math.pi * u)
         if i not in katman: katman[i] = on_yuz(veri, tarih, yorum, haric=i)
-        img = gok.kare(t); img.alpha_composite(katman[i])
+        fg = katman[i].copy()
         if i >= 0:
             tl = tiles[i]; tw, th = int(tl.width * b), int(tl.height * b); x, y = ilce_konum(i)
-            img.alpha_composite(tl.resize((tw, th), Image.LANCZOS), (int(x + tl.width / 2 - tw / 2), int(y + tl.height / 2 - th / 2)))
+            fg.alpha_composite(tl.resize((tw, th), Image.LANCZOS), (int(x + tl.width / 2 - tw / 2), int(y + tl.height / 2 - th / 2)))
+        img = gok.kare(t); img.alpha_composite(guvenli(fg))
         p.stdin.write(img.convert("RGB").tobytes())
     p.stdin.close(); p.wait()
 

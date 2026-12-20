@@ -6,7 +6,7 @@ Kullanım: sivas_duyuru.py ornek klasor   (önizleme: okul tatili + uyarı örne
           klasor/<anahtar>/ altına reels.mp4, reels_kapak.jpg, hikaye.jpg, caption.txt üretir)"""
 import sys, os, math, datetime, subprocess
 import sivas_sayfa_gok as sg
-from sivas_sayfa_gok import W, H, LACI, MAVI, cam_kart, sar, gradyan, bina_seridi, alt_bant, Gokyuzu, AY, GUN
+from sivas_sayfa_gok import guvenli, W, H, LACI, MAVI, cam_kart, sar, gradyan, bina_seridi, alt_bant, Gokyuzu, AY, GUN
 from PIL import Image, ImageDraw, ImageFilter
 from hava_bot import font, ikon, metni_sigdir
 
@@ -80,7 +80,7 @@ def video(o, yol, sure=12, fps=24):
     on = {}
     for k in range(int(fps * sure)):
         t = k / fps; n = round(1 + .04 * math.sin(t * 2 * math.pi / 1.6), 2)
-        if n not in on: on[n] = kare(o, n)
+        if n not in on: on[n] = guvenli(kare(o, n))
         img = gok.kare(t); img.alpha_composite(on[n])
         if t < .6:  # açılışta beyaz flaş
             ImageDraw.Draw(img, "RGBA").rectangle([0, 0, W, H], fill=(255, 255, 255, int(200 * (1 - t / .6))))
@@ -331,7 +331,7 @@ def uret(oge, klasor):
         print("Ses hazırlanamadı:", e)
     video(oge["o"], mp4, sure=sure)
     if hazir: print("Ses:", sesli_ekle(mp4, okunacak, sure=sure, hazir=hazir))
-    g = Gokyuzu(oge["o"]["gok"]).kare(1.5); g.alpha_composite(kare(oge["o"]))
+    g = Gokyuzu(oge["o"]["gok"]).kare(1.5); g.alpha_composite(guvenli(kare(oge["o"])))
     g.convert("RGB").save(os.path.join(klasor, "reels_kapak.jpg"), quality=92)
     shutil.copy(os.path.join(klasor, "reels_kapak.jpg"), os.path.join(klasor, "hikaye.jpg"))
     open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(oge["caption"])
