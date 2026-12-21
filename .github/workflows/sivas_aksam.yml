@@ -37,3 +37,4 @@ jobs:
           if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, paylaşım atlandı"; exit 0; fi
           ORTAK_HESAP=bugun.hava.nasil python -u instagram_paylas.py reels yayin/sivas_aksam  # ortak gönderi: @bugun.hava.nasil kabul edince orada da görünür
           python -u instagram_paylas.py hikaye yayin/sivas_aksam/hikaye.jpg || echo "Hikâye paylaşılamadı"
+          FB_INSTAGRAM=sivasta.hava.nasil python -u instagram_paylas.py fb yayin/sivas_aksam || echo "Facebook sayfasına paylaşılamadı"

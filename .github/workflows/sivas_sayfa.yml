@@ -37,3 +37,4 @@ jobs:
           if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, paylaşım atlandı"; exit 0; fi
           python -u instagram_paylas.py reels yayin/sivas_sayfa
           python -u instagram_paylas.py hikaye yayin/sivas_sayfa/hikaye.jpg || echo "Hikâye paylaşılamadı"
+          FB_INSTAGRAM=sivasta.hava.nasil python -u instagram_paylas.py fb yayin/sivas_sayfa || echo "Facebook sayfasına paylaşılamadı"

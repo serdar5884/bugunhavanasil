@@ -72,6 +72,7 @@ jobs:
             [ -f "$d/reels.mp4" ] || continue
             if python -u instagram_paylas.py reels "$d"; then
               python -u instagram_paylas.py hikaye "$d/hikaye.jpg" || echo "Sivas hikâye paylaşılamadı: $d"
+              FB_INSTAGRAM=sivasta.hava.nasil python -u instagram_paylas.py fb "$d" || echo "Sivas Facebook paylaşılamadı: $d"
               # ana sayfa (@bugun.hava.nasil) hikâyesinde Sivas sayfasının tanıtımı
               if [ -f "$d/hikaye_ana.jpg" ] && [ -n "$ANA_TOKEN" ]; then
                 IG_TOKEN="$ANA_TOKEN" IG_USER_ID="$ANA_USER_ID" python -u instagram_paylas.py hikaye "$d/hikaye_ana.jpg" || echo "Ana sayfa tanıtım hikâyesi paylaşılamadı: $d"

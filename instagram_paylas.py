@@ -252,6 +252,40 @@ def reels(klasor, yayinlama=True):
     return mid
 
 
+FB_INSTAGRAM = os.environ.get("FB_INSTAGRAM", "").strip().lstrip("@")
+
+
+def fb_metni(klasor):
+    """Facebook sayfası açıklaması: Instagram açıklamasının aynısı + Instagram hesabına yönlendirme."""
+    c = open(os.path.join(klasor, "caption.txt"), encoding="utf-8").read().strip()
+    kc = os.path.join(klasor, "kanca.txt")
+    if os.path.exists(kc) and open(kc, encoding="utf-8").read().strip():
+        c = open(kc, encoding="utf-8").read().strip() + "\n\n" + c
+    mz = os.path.join(klasor, "muzik.txt")
+    if os.path.exists(mz):
+        c += f"\n\n🎵 Müzik: {open(mz, encoding='utf-8').read().strip()} (Pixabay)"
+    if FB_INSTAGRAM:
+        c += f"\n\n📲 Instagram'da da takip et: instagram.com/{FB_INSTAGRAM}"
+    return c
+
+
+def fb_paylas(klasor):
+    """Aynı paylaşımı Instagram hesabına bağlı Facebook Sayfasına da gönderir (Sayfa anahtarı, pages_manage_posts).
+    Video varsa sayfa videosu, yoksa hikâye görseli fotoğraf olarak paylaşılır."""
+    if not TOKEN.startswith("EAA"):
+        sys.exit("Facebook paylaşımı için Sayfa anahtarı (EAA…) gerekli")
+    metin = fb_metni(klasor)
+    mp4 = os.path.join(klasor, "reels.mp4")
+    if os.path.exists(mp4):
+        r = istek("me/videos", {"file_url": url(mp4), "description": metin})
+    else:
+        g = next((os.path.join(klasor, f) for f in ("reels_kapak.jpg", "hikaye.jpg") if os.path.exists(os.path.join(klasor, f))), None)
+        if not g:
+            sys.exit("Facebook için video ya da görsel yok")
+        r = istek("me/photos", {"url": url(g), "message": metin})
+    print("Facebook sayfasında paylaşıldı:", r.get("id") or r.get("post_id"))
+
+
 def video_paylas(klasor):
     """Hazır dikey videoyu (klasor/reels.mp4 + caption.txt) müzikle hikâye ve Reels olarak paylaşır (ör. pazartesi_bot)."""
     mp4 = os.path.join(klasor, "reels.mp4")
@@ -602,6 +636,10 @@ if __name__ == "__main__":
         reels(sys.argv[2])
     elif komut == "genel":
         genel(sys.argv[2])
+    elif komut == "fb":
+        fb_paylas(sys.argv[2])
+    elif komut == "fb-metin":
+        print(fb_metni(sys.argv[2]))
     elif komut == "reels-test":
         reels(sys.argv[2], yayinlama=False)
     elif komut == "hikaye":
