@@ -26,6 +26,7 @@ SIRA = ["yk", "k", "kk", "y"]
 GOK_KAT = {"g": ("GÜNEŞLİ", (255, 208, 92), (196, 120, 0)), "b": ("BULUTLU", (184, 198, 222), (84, 102, 136))}
 GOK = []  # gün başına {il: "g"|"b"} (yağışsız iller); tahminler()/demo() doldurur
 KOYU_TEMA = True   # koyu, doygun zemin (ilk bakışta dikkat çeksin)
+KOYU = True        # koyu tasarım (bolge_koyu.py, 21 Ara): üstte Türkiye geneli kartı, bölge bölge il kartları
 EKSTRA = False     # açılışta öne çıkanlar kartı + haritanın boyanarak dolması
 # MGM hadise kodu -> kategori
 HADISE = {"YKY": "yk", "K": "k", "HKY": "k", "KKY": "kk",
@@ -79,7 +80,7 @@ def tahminler(gunler, simdi):
                 if i == 2:
                     print("MGM verisi alınamadı:", il, no, e)
                 time.sleep(5 * (i + 1))
-    out, SICAK[:], GOK[:] = [], [], []
+    out, SICAK[:], GOK[:], HAM[:] = [], [], [], []
     for g in gunler:
         no = (g - simdi.date()).days + 1
         v = list(ThreadPoolExecutor(10).map(al, [(il, no) for il in PLAKA[1:]]))
@@ -88,11 +89,13 @@ def tahminler(gunler, simdi):
             sys.exit(f"HATA: {g} için {len(eksik)} ilin MGM verisi yok, paylaşılmadı")
         out.append({il: (HADISE.get(x.get("hadise") or "") if x else None) for il, x in zip(PLAKA[1:], v)})
         SICAK.append({il: (x.get("max"), x.get("min")) for il, x in zip(PLAKA[1:], v) if x})
+        HAM.append({il: x for il, x in zip(PLAKA[1:], v) if x})
         GOK.append({il: ("g" if (x.get("hadise") or "") in ("A", "AB") else "b") for il, x in zip(PLAKA[1:], v)
                     if x and not HADISE.get(x.get("hadise") or "")})
     return out
 
 
+HAM = []    # gün başına {il: MGM tahmini (hadise, max, min)}; koyu tasarım ikonları için
 SICAK = []  # gün başına {il: (en yüksek, en düşük)}; tahminler()/demo() doldurur
 
 
@@ -641,7 +644,19 @@ def main():
     mp4 = os.path.join(a.cikti, "reels.mp4")
     yarin = g1 == simdi.date() + datetime.timedelta(days=1)
     sureler, sesler = (None, []) if a.sessiz else seslendir_ve_sureler(seslendirme_metinleri(veri, g1, yarin), a.cikti)
-    sure = video(veri, gunler, mp4, sureler=sureler, yarin=yarin)
+    koyu = None
+    if KOYU:
+        try:
+            from bolge_koyu import KoyuBolgeVideo, ham_veri
+            ham = HAM[0] if HAM else ham_veri(veri[0], SICAK[0], GOK[0] if GOK else {})
+            koyu = KoyuBolgeVideo(ham, g1, yarin=yarin)
+            if sureler:  # çok illi bölgelerde kartlar iki sayfa: en az 6 sn
+                sureler = (sureler[0], [max(x, 6.0) if len(BOLGELER[b]) > 12 else x for x, b in zip(sureler[1], BOLGELER)], sureler[2])
+            sure = koyu.video(mp4, [sureler[0]] + sureler[1] + [sureler[2]] if sureler else None)
+        except Exception as e:
+            print("Koyu tasarım üretilemedi, eski tasarım:", e); koyu = None
+    if not koyu:
+        sure = video(veri, gunler, mp4, sureler=sureler, yarin=yarin)
     if sureler:
         try:
             sesi_ekle(mp4, sureler, sesler)
@@ -654,7 +669,15 @@ def main():
     open(os.path.join(a.cikti, "caption.txt"), "w", encoding="utf-8").write(aciklama(veri, gunler))
     print(f"Bölge videosu hazır ({sure:.1f} sn)")
     try:
-        karusel_kareleri(veri, gunler, os.path.join(a.cikti, "karusel"), sureler, yarin)
+        if koyu:
+            import shutil
+            kl = os.path.join(a.cikti, "karusel"); shutil.rmtree(kl, ignore_errors=True); os.makedirs(kl)
+            koyu.karusel(kl, [sureler[0]] + sureler[1] + [sureler[2]] if sureler else None)
+            open(os.path.join(kl, "caption.txt"), "w", encoding="utf-8").write(
+                "👉 Kendi bölgeni bulmak için kaydır, ilini incele.\n\n" + aciklama(veri, gunler))
+            print("Kaydırmalı gönderi görselleri hazır (koyu)")
+        else:
+            karusel_kareleri(veri, gunler, os.path.join(a.cikti, "karusel"), sureler, yarin)
     except Exception as e:
         print("Kaydırmalı gönderi görselleri üretilemedi:", e)
 

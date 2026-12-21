@@ -40,9 +40,9 @@ def bolge_adi(b):
 
 
 class KoyuBolgeVideo:
-    def __init__(self, veri, tarih):
+    def __init__(self, veri, tarih, yarin=True):
         self.v, self.tarih = veri, tarih
-        self.bol = list(BOLGELER)
+        self.bol = list(BOLGELER); self.yarin = yarin
         tum = [i for b in self.bol for i in BOLGELER[b]]
         say = lambda tips: sum(1 for i in tum if tip(veri.get(i)) in tips)
         n_kar, n_yag = say(KAR_TIP), say(YAG_TIP)
@@ -67,7 +67,7 @@ class KoyuBolgeVideo:
         fb = metni_sigdir(d, BASLIK, "Black", 92, W - 120)
         d.text((W // 2 + 3, 240), BASLIK, font=fb, fill=(0, 0, 30), anchor="mm")
         d.text((W // 2, 235), BASLIK, font=fb, fill="white", anchor="mm")
-        altin_rozet(img, W // 2, 288, f"YARIN • {tarih.day} {AY[tarih.month].upper()} {GUN[tarih.weekday()].upper()}",
+        altin_rozet(img, W // 2, 288, f"{'YARIN' if yarin else 'BUGÜN'} • {tarih.day} {AY[tarih.month].upper()} {GUN[tarih.weekday()].upper()}",
                     font("Black", 50), pad=44, h=88)
         # Türkiye geneli kartı
         cam_panel(img, OZET, r=36, alfa=56); d = ImageDraw.Draw(img)
@@ -141,7 +141,7 @@ class KoyuBolgeVideo:
             out.append((t, t + s, b)); t += s
         return out
 
-    def kare(self, t, plan):
+    def kare(self, t, plan, tek_sayfa=False):
         i = max(j for j, p in enumerate(plan) if p[0] <= t); bas, son, b = plan[i]
         hedef = self.kamera(b); once = self.kamera(plan[i - 1][2]) if i else hedef
         a = ease(min(1, (t - bas) / .8)); cx, cy, cw, ch = (o + (q - o) * a for o, q in zip(once, hedef))
@@ -179,7 +179,8 @@ class KoyuBolgeVideo:
                     d.text((x, ay), il, font=fa, fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
         if b:  # bölge rozeti + il kartları (en fazla 12 kart aynı anda; çok ilde iki sayfa)
             altin_rozet(img, W // 2, y0 - 34, bolge_adi(b) + f"  {self.bol.index(b) + 1}/7", font("Black", 32), pad=30, h=60)
-            n = len(iller); sayfa = 1 if n <= 12 else 2; per = math.ceil(n / sayfa)
+            n = len(iller); sayfa = 1 if (n <= 12 or tek_sayfa) else 2; per = math.ceil(n / sayfa)
+            kol, kw, kh, ara, olc = (KOL, KW, KH, ARA, 1.0) if n <= 12 else (5, (W - 100 - 4 * 8) // 5, 72, 8, .8) if tek_sayfa else (KOL, KW, KH, ARA, 1.0)
             tt = t - bas; yarim = (son - bas) / sayfa
             sy = min(sayfa - 1, int(tt // yarim)) if sayfa > 1 else 0
             parca = iller[sy * per:(sy + 1) * per]; t0 = sy * yarim
@@ -189,13 +190,14 @@ class KoyuBolgeVideo:
                 if gec <= 0: continue
                 v = self.v.get(il)
                 if not v: continue
-                cx_ = 50 + (k % KOL) * (KW + ARA); cy_ = KART_Y + (k // KOL) * (KH + ARA) + int(18 * (1 - gec))
-                cam_panel(img, (cx_, cy_, cx_ + KW, cy_ + KH), r=24, alfa=int(60 * gec)); d = ImageDraw.Draw(img)
-                ikon(d, tip(v), cx_ + 40, cy_ + KH // 2 + 4, 62); d = ImageDraw.Draw(img)
-                d.text((cx_ + 78, cy_ + 10), il, font=metni_sigdir(d, il, "Black", 25, KW - 86), fill="white")
-                fu = font("Black", 42); u = f"{v['max']}°"
-                d.text((cx_ + 78, cy_ + 40), u, font=fu, fill="white")
-                d.text((cx_ + 80 + d.textlength(u, font=fu), cy_ + 54), f"/ {v['min']}°", font=font("Black", 26), fill=(190, 210, 255))
+                cx_ = 50 + (k % kol) * (kw + ara); cy_ = KART_Y + (k // kol) * (kh + ara) + int(18 * (1 - gec))
+                cam_panel(img, (cx_, cy_, cx_ + kw, cy_ + kh), r=int(24 * olc), alfa=int(60 * gec)); d = ImageDraw.Draw(img)
+                ix = int(78 * olc)
+                ikon(d, tip(v), cx_ + int(40 * olc), cy_ + kh // 2 + 4, int(62 * olc)); d = ImageDraw.Draw(img)
+                d.text((cx_ + ix, cy_ + int(10 * olc)), il, font=metni_sigdir(d, il, "Black", int(25 * olc), kw - ix - 6), fill="white")
+                fu = font("Black", int(42 * olc)); u = f"{v['max']}°"
+                d.text((cx_ + ix, cy_ + int(40 * olc)), u, font=fu, fill="white")
+                d.text((cx_ + ix + 2 + d.textlength(u, font=fu), cy_ + int(54 * olc)), f"/ {v['min']}°", font=font("Black", int(26 * olc)), fill=(190, 210, 255))
             if sayfa > 1:  # sayfa noktaları
                 for j in range(sayfa):
                     xx = W // 2 + (j - .5) * 30
@@ -204,7 +206,7 @@ class KoyuBolgeVideo:
             kat = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
             al = ease(min(1, (t - bas - .3) / .5))
             if i == 0:
-                l1, l2 = "Yarın bölge bölge hava", "Her ilin en yüksek / en düşük sıcaklığı"
+                l1, l2 = ("Yarın" if self.yarin else "Bugün") + " bölge bölge hava", "Her ilin en yüksek / en düşük sıcaklığı"
             else:
                 l1, l2 = "Senin ilinde hava nasıl?", "İlini yorumlara yaz, birlikte bakalım!"
             kd.text((W // 2, 1240), l1, font=font("Black", 58), fill=(255, 255, 255, int(255 * al)), anchor="mm")
@@ -225,14 +227,55 @@ class KoyuBolgeVideo:
     def sureler(self, giris=2.5, bolge=4.0, kapanis=2.5):
         return [giris] + [bolge + (2.0 if len(BOLGELER[b]) > 12 else 0) for b in self.bol] + [kapanis]
 
-    def video(self, yol, sureler=None, fps=24, aralik=None):
+    def video(self, yol, sureler=None, fps=24, aralik=None, isci=None):
         sureler = sureler or self.sureler(); pl = self.plan(sureler); sure = sum(sureler)
+        isci = isci or min(4, os.cpu_count() or 1)
+        if aralik is None and isci > 1:  # kareleri çekirdeklere böl, parçaları birleştir
+            import multiprocessing as mp, tempfile
+            global _VID
+            _VID = self; N = int(sure * fps); adim = math.ceil(N / isci); tmp = tempfile.mkdtemp()
+            is_ = [(os.path.join(tmp, f"p{j}.mp4"), list(sureler), fps, (j * adim, min(N, (j + 1) * adim))) for j in range(isci)]
+            with mp.get_context("fork").Pool(isci) as havuz:
+                havuz.map(_parca, is_)
+            liste = os.path.join(tmp, "l.txt")
+            open(liste, "w").write("".join(f"file '{x[0]}'\n" for x in is_))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", liste, "-c", "copy",
+                            "-movflags", "+faststart", yol], check=True)
+            return sure
         n0, n1 = aralik or (0, int(sure * fps))
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
                               "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", "-preset", "veryfast", yol], stdin=subprocess.PIPE)
         for k in range(n0, n1):
             p.stdin.write(self.kare(k / fps, pl).tobytes())
         p.stdin.close(); p.wait()
+        return sure
+
+    def karusel(self, klasor, sureler=None):
+        """Kaydırmalı gönderi (4:5): giriş + 7 bölge; çok ilde bütün kartlar tek karede (küçük)."""
+        sureler = sureler or self.sureler(); pl = self.plan(sureler)
+        anlar = [pl[0][1] - .3] + [pl[j][1] - .4 for j in range(1, len(pl) - 1)]
+        out = []
+        for j, t in enumerate(anlar):
+            k = self.kare(t, pl, tek_sayfa=True)
+            ic = k.crop((0, 80, W, 1700)); ic = ic.resize((int(W * 1350 / ic.height), 1350), Image.LANCZOS)
+            z = k.resize((1080, 1920)).crop((0, 285, 1080, 1635)).filter(ImageFilter.GaussianBlur(18))
+            z.paste(ic, ((1080 - ic.width) // 2, 0)); f = os.path.join(klasor, f"{j + 1:02d}.jpg"); z.save(f, quality=90); out.append(f)
+        return out
+
+
+_VID = None
+
+
+def _parca(a):
+    yol, sureler, fps, aralik = a
+    _VID.video(yol, sureler, fps, aralik=aralik)
+
+
+def ham_veri(kat_gun, sicak, gok):
+    """bolge_bot'un kategori/sıcaklık verisinden hadise sözlüğü (demo için)."""
+    kod = {"yk": "YKY", "k": "K", "kk": "KKY", "y": "Y"}
+    return {il: {"hadise": kod.get(k) or ("A" if gok.get(il) == "g" else "PB"), "max": sicak.get(il, (0, 0))[0],
+                 "min": sicak.get(il, (0, 0))[1]} for il, k in kat_gun.items()}
 
 
 def veri_oku(yol):
