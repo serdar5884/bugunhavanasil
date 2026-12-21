@@ -1,89 +1,5 @@
 {
- "_son_tarama": "2026-12-21T23:31:21.931664+03:00",
- "2026-12-18": {
-  "iller": {
-   "Sivas": "Google Haberler: Sivas'ta eğitime ara! Valilik açıkladı: Cuma günü taşımalı eğitim veren okullar tatil edil",
-   "Elazığ": "Google Haberler: Elazığ’da okullar tatil edildi İhlas Haber Ajansı"
-  },
-  "paylasilan": [
-   "Elazığ (yalnızca taşımalı eğitim)",
-   "Sivas (yalnızca taşımalı eğitim)"
-  ],
-  "son": "2026-12-18T05:31:16.896377+03:00",
-  "kapsam": {
-   "Sivas": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "TGRT Haber",
-     "TRT Haber",
-     "Sözcü Gazetesi"
-    ],
-    "kaynak_say": 100,
-    "tasimali_kaynak": true,
-    "notlar": [
-     "tasimali"
-    ],
-    "linkler": [
-     "https://www.ensondakika.com.tr/sivas-il-merkezinde-tasimali-egitime-yarin-ara-verildi/764743/"
-    ],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true,
-    "teyit": {
-     "dogru": true,
-     "kapsam": "tasimali",
-     "ilceler": [],
-     "kaynak": "https://www.ensondakika.com.tr/sivas-il-merkezinde-tasimali-egitime-yarin-ara-verildi/764743/",
-     "not": "Sivas Valiliği, AA'nın aktardığı açıklamada 18 Aralık 2026 Cuma günü için yalnızca merkez ilçeye bağlı köy ve beldelerden taşımalı eğitim alan öğrenciler için 1 gün ara verildiğini duyurdu. Okullar il genelinde tatil değil. Taşımalı eğitim kapsamında olmayan öğrenciler için eğitim normal sürecek. Diğer ilçelerle ilgili kararları kaymakamlıklar ayrıca duyuracak.",
-     "zaman": "2026-12-17T22:31:01.067216+03:00"
-    }
-   },
-   "Elazığ": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "İhlas Haber Ajansı",
-     "Habertürk",
-     "Cumhuriyet"
-    ],
-    "kaynak_say": 31,
-    "tasimali_kaynak": true,
-    "notlar": [
-     "tasimali",
-     "gun:1"
-    ],
-    "linkler": [
-     "https://www.sondakika.com/cevre/haber-elazig-valiligi-don-nedeniyle-merkez-ve-2-ilcede-20536883/"
-    ],
-    "tam_kaynak": false,
-    "tasimali": true,
-    "kesin": true,
-    "teyit": {
-     "dogru": true,
-     "kapsam": "tasimali",
-     "ilceler": [
-      "Merkez",
-      "Sivrice",
-      "Baskil"
-     ],
-     "kaynak": "https://www.sondakika.com/cevre/haber-elazig-valiligi-don-nedeniyle-merkez-ve-2-ilcede-20536883/",
-     "not": "Elazığ Valiliği, 18 Aralık 2026 Cuma günü için yalnızca il merkezi, Sivrice ve Baskil'de taşımalı eğitim kapsamındaki öğrencilere eğitime 1 gün ara verdiğini açıkladı. Okullar il genelinde tatil değil. Diğer öğrenciler için açık.",
-     "zaman": "2026-12-18T05:31:16.896377+03:00"
-    },
-    "tam_metin": {
-     "metin": "İl genelinde etkili olan yoğun buzlanma ve don olayları nedeniyle, 18 Aralık 2026 Cuma günü Ilimiz merkezinde, Sivrice ve Baskil Ilçemizde ilkokul, ortaokul ve liselerde taşımalı eğitim kapsamındaki öğrencilerimiz için eğitime 1 gün süreyle ara verilmiştir",
-     "kaynak": "sondakika.com",
-     "link": "https://www.sondakika.com/cevre/haber-elazig-valiligi-don-nedeniyle-merkez-ve-2-ilcede-20536883/"
-    }
-   }
-  },
-  "sayi": 2
- },
+ "_son_tarama": "2026-12-22T00:01:38.238944+03:00",
  "2026-12-19": {
   "iller": {
    "Sivas": "Google Haberler: Sivas Haberleri - Sivas il merkezinde taşımalı eğitime yarın ara verildi - Yerel Haberler"
@@ -208,7 +124,7 @@
      "Türkiye Gazetesi",
      "Habertürk"
     ],
-    "kaynak_say": 73,
+    "kaynak_say": 79,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:4",
