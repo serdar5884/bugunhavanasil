@@ -36,6 +36,10 @@ def hava_turu(tip):
             "kar": "kar", "firtina": "firtina", "sis": "sis"}.get(tip, "bulut")
 
 
+def ruzgarli(veri, tarih):
+    return (veri["merkez"].get(tarih.isoformat(), {}).get("ruzgar") or 0) >= RUZGAR_ESIK
+
+
 def drc(v): return "–" if v is None else f"{v}°"
 
 
@@ -56,23 +60,74 @@ def bulut_sprite(w, h, ton, tohum):
     out = Image.new("RGBA", (w, h), (ton, ton, min(255, ton + 8), 0)); out.putalpha(s.point(lambda a: a * 215 // 255)); return out
 
 
+DUZ_ZEMIN = (248, 240, 224)  # Sivas sabah kartı: düz krem zemin, üstünde havaya göre kar/yağmur/rüzgar (Serdar'ın isteği, 21 Ara)
+FOTO_ZEMIN = True  # Serdar: arka plan gerçekçi olsun, zemin rengi olmasın -> havaya göre gerçek fotoğraf (arka_plan/)
+RUZGAR_ESIK = 25  # km/sa; merkezde bu ve üstü rüzgarda rüzgar çizgileri
+
+
+def foto_sec(tur, tarih=None):
+    """Havaya göre arka_plan/ fotoğrafı; kışın güneşli/bulutlu günlerde kırağılı kış fotoğrafı. Hafif bulanık + beyaz tül (yazılar okunsun)."""
+    import glob
+    from PIL import ImageEnhance
+    tarih = tarih or datetime.date.today(); kis = tarih.month in (11, 12, 1, 2, 3)
+    klasor = {"kar": "karli", "yagmur": "yagmurlu", "firtina": "firtinali", "sis": "sisli",
+              "gunes": "soguk" if kis else "gunesli", "bulut": "soguk" if kis else "ruzgarli"}.get(tur, "sisli")
+    kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arka_plan")
+    fotolar = sorted(glob.glob(os.path.join(kok, klasor, "*.jp*g"))) or sorted(glob.glob(os.path.join(kok, "sisli", "*.jp*g")))
+    if not fotolar: return None
+    src = Image.open(fotolar[tarih.toordinal() % len(fotolar)]).convert("RGB")
+    o = max(W / src.width, H / src.height); src = src.resize((int(src.width * o + 1), int(src.height * o + 1)), Image.LANCZOS)
+    x0, y0 = (src.width - W) // 2, (src.height - H) // 2
+    im = src.crop((x0, y0, x0 + W, y0 + H)).filter(ImageFilter.GaussianBlur(2.5))
+    im = ImageEnhance.Brightness(im).enhance(1.05).convert("RGBA")
+    im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 70)))
+    return im
+
+
 class Gokyuzu:
-    def __init__(self, tur):
-        self.tur = tur; ust, alt, n, ton = GOK[tur]
-        self.zemin = gradyan(ust, alt); r = random.Random(3)
+    def __init__(self, tur, duz=None, ruzgar=False, foto=None, tarih=None):
+        self.tur = tur; ust, alt, n, ton = GOK[tur]; self.duz = duz; self.ruzgar = ruzgar or tur == "firtina"
+        self.foto = foto_sec(tur, tarih) if foto else None
+        if self.foto: duz = duz or (0, 0, 0); self.duz = duz
+        self.zemin = Image.new("RGBA", (W, H), duz + (255,)) if duz else gradyan(ust, alt); r = random.Random(3)
+        if duz: n = 0
         self.bulut = [(bulut_sprite(int(r.uniform(320, 560)), 210, ton, i), r.uniform(-300, W), r.uniform(-40, 1250 if tur != "gunes" else 700),
                        r.uniform(12, 34)) for i in range(n)]
         self.kar = [dict(x=r.uniform(0, W), y=r.uniform(0, H), r=r.choice([3, 4, 5, 6, 8, 10]), v=0, ph=r.uniform(0, 6.3)) for _ in range(170)]
         for p in self.kar: p["v"] = 40 + p["r"] * 12
         self.yag = [dict(x=r.uniform(0, W + 300), y=r.uniform(0, H), L=r.uniform(30, 60), v=r.uniform(1200, 1600)) for _ in range(200)]
-        if tur == "gunes":
+        if tur == "gunes" and not duz:
             g = Image.new("RGBA", (700, 700), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
             for rr, a in [(330, 30), (250, 55), (170, 90), (110, 160)]:
                 gd.ellipse([350 - rr, 350 - rr, 350 + rr, 350 + rr], fill=(255, 250, 220, a))
             self.hale = g.filter(ImageFilter.GaussianBlur(40))
 
+    def foto_kare(self, t, sure=20.0):
+        """Fotoğrafa yavaş yakınlaşma (Ken Burns) uygular."""
+        z = 1 + .08 * min(t / sure, 1); w, h = int(W / z), int(H / z)
+        x0, y0 = (W - w) // 2, int((H - h) * .4)
+        return self.foto.crop((x0, y0, x0 + w, y0 + h)).resize((W, H), Image.BILINEAR)
+
     def kare(self, t):
-        img = self.zemin.copy()
+        img = self.foto_kare(t) if self.foto else self.zemin.copy()
+        if self.duz:  # düz zemin: bulut, güneş, sis bandı yok; havaya göre kar / yağmur / rüzgar hareket eder
+            d = ImageDraw.Draw(img, "RGBA")
+            if self.ruzgar:
+                for k, p in enumerate(self.yag[:14]):
+                    y0 = (p["y"] * .9 + 60) % (H - 100); L = 260 + p["L"] * 4; x = (p["x"] * 2 + (700 + p["v"] * .3) * t) % (W + L + 200) - L - 100
+                    pts = [(x + L * u, y0 + 22 * math.sin(u * math.pi * 1.6 + k + t * 2)) for u in [i / 16 for i in range(17)]]
+                    d.line(pts, fill=(255, 255, 255, 120) if self.foto else (150, 170, 200, 150), width=5, joint="curve")
+            if self.tur == "kar":
+                for p in self.kar:
+                    y = (p["y"] + p["v"] * t) % (H + 40) - 20; x = p["x"] + (60 if self.ruzgar else 18) * math.sin(t * 1.3 + p["ph"]); r = p["r"]
+                    d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 225) if self.foto else (150, 178, 214, 210))
+            elif self.tur in ("yagmur", "firtina"):
+                for p in self.yag:
+                    y = (p["y"] + p["v"] * t) % (H + 80) - 40; x = (p["x"] - .3 * p["v"] * t) % (W + 300) - 150
+                    d.line([(x, y), (x + p["L"] * .3, y - p["L"])], fill=(235, 242, 252, 160) if self.foto else (110, 145, 195, 175), width=3)
+                if self.tur == "firtina" and (t % 5.3) < .12:
+                    d.rectangle([0, 0, W, H], fill=(255, 255, 255, 110))
+            return img
         if self.tur == "gunes":
             cx, cy = 900, 150; nab = 1 + .04 * math.sin(t * 2)
             h = self.hale.resize((int(700 * nab), int(700 * nab))); img.alpha_composite(h, (int(cx - h.width / 2), int(cy - h.height / 2)))
@@ -271,12 +326,12 @@ def guvenli(fg):
 
 def kare(veri, tarih, yorum, tur=None):
     tip = HADISE.get(veri["merkez"].get(tarih.isoformat(), {}).get("hadise") or "", ("", "bulut"))[1]
-    g = Gokyuzu(tur or hava_turu(tip)).kare(1.0); g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
+    g = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih), FOTO_ZEMIN, tarih).kare(1.0); g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
 
 
 def video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
     ts = tarih.isoformat(); tip = HADISE.get(veri["merkez"].get(ts, {}).get("hadise") or "", ("", "bulut"))[1]
-    gok = Gokyuzu(tur or hava_turu(tip)); il = ilce_listesi(veri, ts)
+    gok = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih), FOTO_ZEMIN, tarih); il = ilce_listesi(veri, ts)
     mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
     katman = {-1: on_yuz(veri, tarih, yorum)}; tiles = [ilce_tile(a, v, a == en) for a, v in il]
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
