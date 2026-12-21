@@ -63,6 +63,8 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
           IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
+          ANA_TOKEN: ${{ secrets.IG_TOKEN }}
+          ANA_USER_ID: ${{ secrets.IG_USER_ID }}
         run: |
           if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, Sivas paylaşımı atlandı"; exit 0; fi
           for d in yayin/sivas_duyuru/*/; do
@@ -70,6 +72,10 @@ jobs:
             [ -f "$d/reels.mp4" ] || continue
             if python -u instagram_paylas.py reels "$d"; then
               python -u instagram_paylas.py hikaye "$d/hikaye.jpg" || echo "Sivas hikâye paylaşılamadı: $d"
+              # ana sayfa (@bugun.hava.nasil) hikâyesinde Sivas sayfasının tanıtımı
+              if [ -f "$d/hikaye_ana.jpg" ] && [ -n "$ANA_TOKEN" ]; then
+                IG_TOKEN="$ANA_TOKEN" IG_USER_ID="$ANA_USER_ID" python -u instagram_paylas.py hikaye "$d/hikaye_ana.jpg" || echo "Ana sayfa tanıtım hikâyesi paylaşılamadı: $d"
+              fi
             else
               echo "Sivas Reels paylaşılamadı: $d (sonraki kontrolde yeniden denenecek)"
               [ -f "$d/anahtar.txt" ] && python -u sivas_duyuru.py geri "$(cat "$d/anahtar.txt")"

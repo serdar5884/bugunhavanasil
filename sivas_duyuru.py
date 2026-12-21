@@ -359,11 +359,36 @@ def kontrol(out, demo=False):
         ad = x["anahtar"].translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
         kl = os.path.join(out, f"{i + 1:02d}_" + re.sub(r"[^A-Za-z0-9]+", "_", ad)[:40])  # URL'de Türkçe harf olmasın
         uret(x, kl)
+        try:
+            ana_sayfa_hikayesi(kl)
+        except Exception as e:
+            print("Ana sayfa tanıtım hikâyesi üretilemedi:", e)
         open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(" ".join([x["anahtar"]] + x.get("ek_anahtar", [])))
     if not demo:
         durum["gorulen"] = (list(gorulen) + [k for x in yeni for k in [x["anahtar"]] + x.get("ek_anahtar", [])])[-800:]
         json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Sivas sayfası: {len(yeni)} yeni duyuru")
+
+
+def ana_sayfa_hikayesi(klasor):
+    """@bugun.hava.nasil hikâyesi için Sivas duyurusunun tanıtımı: kart ortada, üstte başlık, altta büyük @sivasta.hava.nasil.
+    (Instagram API hikâyeye etiket/bahsetme çıkartması eklemiyor; hesap adı görselin üstüne yazılır.)"""
+    kart = Image.open(os.path.join(klasor, "hikaye.jpg")).convert("RGB")
+    img = gradyan((14, 40, 110), (40, 110, 220)).convert("RGBA")
+    k = kart.resize((int(W * .72), int(H * .72)), Image.LANCZOS)
+    m = Image.new("L", k.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=36, fill=255)
+    gol = Image.new("RGBA", img.size, (0, 0, 0, 0)); x0, y0 = (W - k.width) // 2, 250
+    ImageDraw.Draw(gol).rounded_rectangle([x0 - 6, y0 + 14, x0 + k.width + 6, y0 + k.height + 20], radius=40, fill=(0, 0, 20, 140))
+    img.alpha_composite(gol.filter(ImageFilter.GaussianBlur(16))); img.paste(k, (x0, y0), m)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.text((W // 2, 120), "SİVAS'TAN SON DAKİKA", font=font("Black", 64), fill=(255, 255, 255), anchor="mm")
+    d.text((W // 2, 190), "Sivas'ın kendi hava sayfası açıldı", font=font("Bold", 38), fill=(255, 255, 255, 220), anchor="mm")
+    yb = y0 + k.height + 70
+    d.rounded_rectangle([90, yb, W - 90, yb + 170], radius=44, fill=(255, 214, 40))
+    d.text((W // 2, yb + 52), "Sivas'taysan takip et", font=font("ExtraBold", 40), fill=(20, 30, 60), anchor="mm")
+    d.text((W // 2, yb + 115), "@sivasta.hava.nasil", font=metni_sigdir(d, "@sivasta.hava.nasil", "Black", 70, W - 260),
+           fill=(20, 30, 60), anchor="mm")
+    img.convert("RGB").save(os.path.join(klasor, "hikaye_ana.jpg"), quality=92)
 
 
 def geri(anahtar):
