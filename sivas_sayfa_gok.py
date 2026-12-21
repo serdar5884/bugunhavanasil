@@ -18,7 +18,7 @@ HESAP = "@sivasta.hava.nasil"
 # yerleşim
 Y_TARIH, Y_MK, H_MK = 322, 372, 196
 Y_YORUM, H_YORUM = 586, 176
-Y_ILCE_ET, Y_ILCE, ADIM_Y, IW, IH = 782, 828, 130, 233, 118
+Y_ILCE_ET, Y_ILCE, ADIM_Y, IW, IH = 782, 824, 112, 233, 102  # ilçe kartları kısa: altta minareli Sivas resmi tam görünsün
 Y_BINA, Y_PIL, Y_BANT, H_BANT = 1320, 1486, 1560, 118
 
 GOK = {  # üst renk, alt renk, bulut sayısı, bulut tonu
@@ -249,6 +249,21 @@ def ilce_tile(ad, v, soguk=False):
     return tl
 
 
+def sivas_yapilari():
+    """Minareli Sivas yapıları (yapilar/Sivas.png): ilçe kartlarının altı ile 'Hangi ilçedesin' bandı arasına
+    minareleriyle tam sığacak kadar küçültülüp ortalanır. Resim yoksa eski şerit."""
+    try:
+        from il_ozel import il_binalari
+        b0 = il_binalari("Sivas", W)
+    except Exception:
+        b0 = None
+    if not b0:
+        return bina_seridi()
+    h = (Y_PIL + 24) - (Y_ILCE + 3 * ADIM_Y + IH - 30); w = int(b0.width * h / b0.height)
+    im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); im.alpha_composite(b0.resize((w, h), Image.LANCZOS), ((W - w) // 2, 0))
+    return im
+
+
 def bina_seridi():
     a = np.array(Image.open(os.path.join("tasarimlar", "Sivas", "0.png")).convert("RGB")).astype(int)[1100:1226]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -305,7 +320,7 @@ def on_yuz(veri, tarih, yorum, haric=-1):
     if yorum: yorum_kutusu(img, yorum)
     d = ImageDraw.Draw(img, "RGBA")
     d.text((56, Y_ILCE_ET - 2), "İlçeler • Bugün", font=font("Black", 40), fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 170))
-    b = bina_seridi(); img.alpha_composite(b, (0, Y_BINA + 150 - b.height + 40))
+    b = sivas_yapilari(); img.alpha_composite(b, (0, Y_PIL + 24 - b.height))  # minareli Sivas yapıları, kartların arkasında
     il = ilce_listesi(veri, ts)
     mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
     for i, (a, v) in enumerate(il):
