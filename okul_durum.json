@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-21T09:01:43.571072+03:00",
+ "_son_tarama": "2026-12-21T19:01:31.167801+03:00",
  "2026-12-18": {
   "iller": {
    "Sivas": "Google Haberler: Sivas'ta eğitime ara! Valilik açıkladı: Cuma günü taşımalı eğitim veren okullar tatil edil",
@@ -178,6 +178,58 @@
      "metin": "İlçemizde meydana gelen deprem nedeniyle vatandaşlarımızın can güvenliği göz önünde bulundurularak ilçe genelindeki tüm okullarımızda 2 gün süreyle (21-22 Aralık) eğitime ara verilmiştir.\nÖğrencilerimize, velilerimize ve tüm vatandaşlarımıza geçmiş olsun dileklerimizi iletiyoruz.",
      "kaynak": "sozcu.com.tr",
      "link": "https://www.sozcu.com.tr/van-muradiye-egitime-2-gun-ara-p392258"
+    }
+   }
+  },
+  "sayi": 1
+ },
+ "2026-12-22": {
+  "iller": {
+   "Van": "Google Haberler: Peş peşe depremlerin ardından: Muradiye'de okullar hafta sonuna kadar tatil edildi"
+  },
+  "paylasilan": [
+   "Van (Muradiye)"
+  ],
+  "son": "2026-12-21T19:01:31.167801+03:00",
+  "kapsam": {
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Muradiye"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Cumhuriyet",
+     "Sözcü Gazetesi",
+     "Milli Gazete",
+     "İnternet Haber"
+    ],
+    "kaynak_say": 5,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:4"
+    ],
+    "linkler": [
+     "https://www.milligazete.com.tr/vanda-pes-pese-depremler-olmustu-muradiyede-okullar-tatil-edildi"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Muradiye"
+     ],
+     "kaynak": "https://www.milligazete.com.tr/vanda-pes-pese-depremler-olmustu-muradiyede-okullar-tatil-edildi",
+     "not": "Muradiye Kaymakamlığı, ilçe genelindeki okulların 22-25 Aralık 2026 tarihlerinde (22 Aralık Salı dahil) tatil olduğunu duyurdu. Karar önce 21-22 Aralık için alınmış, sonra 25 Aralık'a uzatılmış. Milli Gazete, Karar, Takvim ve TGRT Haber bunu aktarıyor. Karar yalnızca Muradiye için geçerli. Van'ın diğer ilçeleri ve il geneli için tatil kararı yok.",
+     "zaman": "2026-12-21T19:01:31.167801+03:00"
+    },
+    "tam_metin": {
+     "metin": "Sosyal enerji tarifesi çağrısı \n 14:37 \n Futbol dünyası Gazze için buluştu!\nDört büyüklerden 1 Ocak için ortak çağrı \n 14:29 \n Yeni Şafak’tan yeni isyan: Batıyoruz!\n18:24 \n Van'da bir deprem daha oldu!\nAFAD uyardı \n 18:10 \n Van'da peş peşe depremler olmuştu!\nMuradiye'de okullar tatil edildi \n 18:04 \n Ali Koç'tan Avrupa Birliği uyarısı:",
+     "kaynak": "milligazete.com.tr",
+     "link": "https://www.milligazete.com.tr/vanda-pes-pese-depremler-olmustu-muradiyede-okullar-tatil-edildi"
     }
    }
   },
