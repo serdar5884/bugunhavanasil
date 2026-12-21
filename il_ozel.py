@@ -344,14 +344,14 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     hava_bot.H = H2
     try:
         sahne = baskin_sahne([{"hadise": m["hadise"]}] * 3 + [{"hadise": v["hadise"]} for v in ilce_v])
-        img = sahne_ciz(sahne, il)
+        img = foto_sahne(sahne, tarih, W2, H2, m.get("max")) if FOTO_ZEMIN else sahne_ciz(sahne, il)
     finally:
         hava_bot.H = eski_h
     T = TEMALAR[tema % len(TEMALAR)]
     vurgu = T.get("vurgu", (255, 205, 0))
-    if T.get("ton"):
+    if T.get("ton"):  # fotoğraflı zeminde tema rengi hafif tül olarak kalır (ortak sayfanın rengi korunsun, fotoğraf görünsün)
         ton = _dikey_degrade(W2, H2, *T["ton"]).convert(img.mode)
-        img = Image.blend(img, ton, T.get("oran", .5))
+        img = Image.blend(img, ton, T.get("oran", .5) * (FOTO_TUL if FOTO_ZEMIN else 1))
     # açık zeminli temada başlık koyu yazılır. Karar zeminin geniş bir şeridinin ortalamasıyla ve tema başına bir kez
     # verilir: tek piksele bakınca düşen kar/yağmur damlası denk geldiği karelerde renkler değişip yazı yanıp sönüyordu.
     from PIL import ImageStat
@@ -471,6 +471,45 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
 
 
 _ACIK = {}
+FOTO_ZEMIN, FOTO_TUL = True, .35  # Serdar (21 Ara): ortak Reels arka planı havaya göre gerçek fotoğraf (arka_plan/)
+_FOTO = {}
+
+
+def foto_sahne(sahne, tarih, W2, H2, en_yuksek=None):
+    """Havaya göre arka_plan/ fotoğrafı + kar/yağmur efekti. Soğuk kış günlerinde güneşli/bulutlu ise kırağılı kış fotoğrafı.
+    6 sn döngüde hafif nefes alan yakınlaşma (başı ve sonu aynı kare, video dikişsiz döner)."""
+    import glob, math, hareket
+    from PIL import ImageFilter, ImageEnhance
+    kis = tarih.month in (11, 12, 1, 2, 3) and (en_yuksek is None or en_yuksek < 14)  # ılık kış günü (Adana) yaz fotoğrafı
+    klasor = {"karli": "karli", "yagmurlu": "yagmurlu", "firtinali": "firtinali", "sisli": "sisli"}.get(
+        sahne, "soguk" if kis else ("ruzgarli" if sahne == "bulutlu" else "gunesli"))
+    a = (klasor, tarih, W2, H2)
+    if a not in _FOTO:
+        kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arka_plan")
+        fs = sorted(glob.glob(os.path.join(kok, klasor, "*.jp*g"))) or sorted(glob.glob(os.path.join(kok, "sisli", "*.jp*g")))
+        if tarih.month in (11, 12, 1, 2): fs = [f for f in fs if "bahar" not in f] or fs  # kışın çiçekli bahar fotoğrafı yok
+        src = Image.open(fs[tarih.toordinal() % len(fs)]).convert("RGB")
+        o = max(W2 / src.width, H2 / src.height) * 1.06
+        src = src.resize((int(src.width * o + 1), int(src.height * o + 1)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3.5))
+        _FOTO[a] = ImageEnhance.Brightness(src).enhance(1.04)
+    src = _FOTO[a]; faz = hava_bot_faz()
+    z = 1 + .025 * (1 - math.cos(2 * math.pi * faz)) / 2
+    w, h = int(src.width / z), int(src.height / z)
+    x0, y0 = (src.width - w) // 2, (src.height - h) // 2
+    img = src.crop((x0, y0, x0 + w, y0 + h)).resize((W2, H2), Image.BILINEAR)
+    efekt = {"karli": hareket._kar, "yagmurlu": hareket._yagmur, "firtinali": hareket._yagmur}.get(sahne)
+    if efekt:
+        kat = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+        efekt(ImageDraw.Draw(kat), W2, H2, faz, random.Random(7))
+        img = img.convert("RGBA"); img.alpha_composite(kat); img = img.convert("RGB")
+    return img
+
+
+def hava_bot_faz():
+    import hava_bot
+    return hava_bot.FAZ or 0
+
+
 BINA_PAY = 130  # yapılar için ilçe alanından ayrılan yükseklik (px)
 _BINA = {}
 
