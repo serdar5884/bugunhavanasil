@@ -179,3 +179,145 @@ if __name__ == "__main__" and len(sys.argv) > 2:
     tur = sys.argv[sys.argv.index("--tur") + 1] if "--tur" in sys.argv else None
     kare(v, tarih, tur, Efekt(tur or tur_bul(v["merkez"][v["tarih"]]["hadise"])), 1.0).save(sys.argv[2], quality=92)
     if "--video" in sys.argv: video(v, tarih, sys.argv[sys.argv.index("--video") + 1], tur)
+
+
+# ---------------------------------------------------------------- AKŞAM VİDEOSU (ilçeler bölge bölge, merkez üstte sabit)
+PANEL = (50, 600, W - 50, 1250)        # harita paneli
+KARTLAR_Y = 1280                       # bölgenin ilçe kartları
+YON_SIRA = ["Kuzey", "Doğu", "Güney", "Batı"]
+
+
+def ilce_veri(veri, ad, t):
+    from il_harita import norm
+    if norm(ad) == norm("Sivas"):
+        return veri["merkez"].get(t)
+    k = next((z for z in veri["ilceler"] if norm(z) == norm(ad)), None)
+    return veri["ilceler"].get(k, {}).get(t) if k else None
+
+
+class AksamVideo:
+    def __init__(self, veri, tarih, tur=None):
+        from il_harita import Harita, gruplar
+        self.veri, self.tarih, self.t = veri, tarih, tarih.isoformat()
+        self.m = veri["merkez"][self.t]; self.tur = tur or tur_bul(self.m.get("hadise")); T = TEMA[self.tur]
+        geo = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri", "ilce_sinirlari", "Sivas.json"), encoding="utf-8"))
+        self.h = Harita(geo, MW=2400); self.merkez_ad = next(a for a in geo if "merkez" in a.lower())
+        self.grp = gruplar(self.h, [a for a in geo if a != self.merkez_ad], self.merkez_ad)
+        self.efekt = Efekt(self.tur)
+        # sabit arka katman: zemin, rozetler, başlık, merkez kartı, boş cam panel, kaynak
+        img = degrade(T[0], T[1]); g = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        gd.ellipse([-300, -300, 700, 600], fill=T[3] + (40,)); gd.ellipse([600, 1300, 1500, 2200], fill=(150, 90, 220, 50))
+        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
+        d = ImageDraw.Draw(img); f = font("ExtraBold", 32)
+        yazi = "@sivasta.hava.nasil"; w = int(d.textlength(yazi, font=f)) + 66
+        altin_rozet(img, 70 + w // 2, 120, yazi, f, pad=33, h=64)
+        ty = f"YARIN • {tarih.day} {AY[tarih.month].upper()} {GUN[tarih.weekday()].upper()}"; tw = int(d.textlength(ty, font=f)) + 60
+        kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(kat).rounded_rectangle([W - 70 - tw, 120, W - 70, 184], radius=32, fill=(255, 255, 255, 40), outline=(255, 255, 255, 140), width=2)
+        img.alpha_composite(kat); d = ImageDraw.Draw(img)
+        d.text((W - 70 - tw // 2, 152), ty, font=f, fill="white", anchor="mm")
+        fb = metni_sigdir(d, "SİVAS'TA HAVA NASIL?", "Black", 88, W - 120)
+        d.text((W // 2 + 3, 262), "SİVAS'TA HAVA NASIL?", font=fb, fill=(0, 0, 30), anchor="mm")
+        d.text((W // 2, 257), "SİVAS'TA HAVA NASIL?", font=fb, fill="white", anchor="mm")
+        # merkez kartı (video boyunca sabit)
+        mk = (50, 330, W - 50, 570); cam_panel(img, mk, r=36, alfa=56)
+        d = ImageDraw.Draw(img); ad, tip = HADISE.get(self.m.get("hadise") or "", ("Değişken", "bulut"))
+        ikon(d, tip, 175, 450, 180); d = ImageDraw.Draw(img)
+        altin_rozet(img, 380, 352, "SİVAS MERKEZ", font("Black", 30), pad=26, h=54); d = ImageDraw.Draw(img)
+        d.text((300, 418), ad.upper(), font=metni_sigdir(d, ad.upper(), "Black", 66, W - 380), fill="white")
+        d.text((302, 498), f"En yüksek {self.m['max']}°  •  En düşük {self.m['min']}°", font=font("Bold", 38), fill=(210, 225, 255))
+        cam_panel(img, PANEL, r=40, alfa=40)
+        kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(kat).text((W // 2, 1640), "Kaynak: MGM • Harita © OpenStreetMap katkıda bulunanlar", font=font("Regular", 28),
+                                 fill=(255, 255, 255, 170), anchor="mm")
+        img.alpha_composite(kat); self.arka = img
+        # harita (yüksek çözünürlük, bir kez): tümü normal + her bölge için vurgulu hali
+        self.hr = {None: self._harita(None)}
+        for g_ad, adlar in self.grp: self.hr[g_ad] = self._harita(set(adlar))
+
+    def _harita(self, vurgu):
+        h = self.h; dol = TEMA[self.tur][2]; M = Image.new("RGBA", (h.MW, h.MH + 30), (0, 0, 0, 0))
+        g = Image.new("RGBA", M.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        for hs in h.poli.values():
+            for p in hs: gd.polygon([(x + 14, y + 26) for x, y in p], fill=(5, 10, 40, 160))
+        M.alpha_composite(g.filter(ImageFilter.GaussianBlur(16))); d = ImageDraw.Draw(M)
+        for a, hs in h.poli.items():
+            c = dol if (vurgu is None or a in vurgu) else tuple(int(v * .55) for v in dol)
+            for p in hs: d.polygon([(x, y + 12) for x, y in p], fill=tuple(int(v * .7) for v in c))
+            for p in hs: d.polygon(p, fill=c)
+        for hs in h.poli.values():
+            for p in hs: d.line(p + [p[0]], fill=(255, 255, 255), width=5)
+        return M
+
+    def kamera(self, adlar, pay=.35):
+        if adlar is None:
+            return (self.h.MW / 2, self.h.MH / 2, self.h.MW * 1.04, self.h.MH * 1.04)
+        return self.h.kutu(adlar, pay)
+
+    def plan(self, sureler):
+        """sureler: [giriş, bölge1, ..., kapanış] (sn). Döner: [(başlangıç, bitiş, grup_adı|None, adlar|None)]"""
+        out, t = [], 0.0
+        sahne = [(None, None)] + [(g, a) for g, a in self.grp] + [(None, None)]
+        for (g, a), s in zip(sahne, sureler):
+            out.append((t, t + s, g, a)); t += s
+        return out
+
+    def kare(self, t, plan):
+        from okul_anim import ease
+        i = max(j for j, p in enumerate(plan) if p[0] <= t); b, e, g, adlar = plan[i]
+        hedef = self.kamera(adlar); once = self.kamera(plan[i - 1][3]) if i else hedef
+        a = ease(min(1, (t - b) / .8)); cam = tuple(o + (q - o) * a for o, q in zip(once, hedef))
+        x0, y0, x1, y1 = PANEL; pw, ph = x1 - x0 - 24, y1 - y0 - 24
+        cx, cy, cw, ch = cam; oran = pw / ph
+        if cw / ch < oran: cw = ch * oran
+        else: ch = cw / oran
+        M = self.hr[g] if g else self.hr[None]
+        kutu = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
+        harita = M.crop(tuple(int(v) for v in kutu)).resize((pw, ph), Image.BILINEAR)
+        img = self.arka.copy()
+        mk = Image.new("L", (pw, ph), 0); ImageDraw.Draw(mk).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=30, fill=255)
+        img.paste(harita, (x0 + 12, y0 + 12), Image.composite(harita.getchannel("A"), Image.new("L", (pw, ph), 0), mk))
+        s = pw / cw; P = lambda q: (x0 + 12 + (q[0] - kutu[0]) * s, y0 + 12 + (q[1] - kutu[1]) * s)
+        d = ImageDraw.Draw(img)
+        gosterilen = adlar if adlar else [self.merkez_ad] + [z for _, zz in self.grp for z in zz]
+        buyuk = adlar is not None
+        for k, ad in enumerate(gosterilen):
+            v = ilce_veri(self.veri, "Sivas" if ad == self.merkez_ad else ad, self.t)
+            if not v: continue
+            x, y = P(self.h.merkez[ad])
+            if not (x0 + 30 < x < x1 - 30 and y0 + 30 < y < y1 - 30): continue
+            gec = max(0.0, min(1.0, (t - b - .6 - .35 * k) / .3)) if buyuk else 1.0
+            if gec <= 0: continue
+            tip = HADISE.get(v.get("hadise") or "", ("", "bulut"))[1]
+            sz = int((80 if buyuk else 54) * (0.6 + 0.4 * gec))
+            ikon(d, tip, x, y - sz * .35, sz); d = ImageDraw.Draw(img)
+            if buyuk:  # haritada yalnız ikon ve kısa ad; derece alttaki kartlarda (küçük ilçelerde yazılar sıkışmasın)
+                d.text((x, y + 26), ad, font=font("Black", 26), fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
+            elif ad == self.merkez_ad:
+                d.text((x, y + 24), "Merkez", font=font("ExtraBold", 22), fill=(20, 34, 80), anchor="mm", stroke_width=3, stroke_fill="white")
+        # bölge başlığı + ilçe kartları
+        if g:
+            altin_rozet(img, W // 2, y0 - 34, g.upper(), font("Black", 32), pad=30, h=60)
+            n = len(adlar); kol = 2; kw, kh = (W - 100 - 20) // kol, 104
+            for k, ad in enumerate(adlar):
+                gec = max(0.0, min(1.0, (t - b - .6 - .35 * k) / .3))
+                if gec <= 0: continue
+                v = ilce_veri(self.veri, ad, self.t)
+                if not v: continue
+                cx_ = 50 + (k % kol) * (kw + 20); cy_ = KARTLAR_Y + (k // kol) * (kh + 14) + int(20 * (1 - gec))
+                cam_panel(img, (cx_, cy_, cx_ + kw, cy_ + kh), r=26, alfa=int(60 * gec)); d = ImageDraw.Draw(img)
+                tip = HADISE.get(v.get("hadise") or "", ("", "bulut"))[1]
+                ikon(d, tip, cx_ + 58, cy_ + kh // 2, 78); d = ImageDraw.Draw(img)
+                d.text((cx_ + 110, cy_ + 16), ad, font=metni_sigdir(d, ad, "Black", 36, kw - 130), fill="white")
+                d.text((cx_ + 110, cy_ + 58), f"{v['max']}° / {v['min']}°", font=font("ExtraBold", 32), fill=(210, 225, 255))
+        kat = Image.new("RGBA", img.size, (0, 0, 0, 0)); self.efekt.ciz(kat, t); img.alpha_composite(kat)
+        return img.convert("RGB")
+
+    def video(self, yol, sureler=None, fps=24):
+        sureler = sureler or [2.5] + [4.0] * len(self.grp) + [2.5]
+        pl = self.plan(sureler); sure = sum(sureler)
+        p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
+                              "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", "-preset", "veryfast", yol], stdin=subprocess.PIPE)
+        for k in range(int(sure * fps)):
+            p.stdin.write(self.kare(k / fps, pl).tobytes())
+        p.stdin.close(); p.wait()
