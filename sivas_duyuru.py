@@ -59,12 +59,21 @@ def kapsam_karti(img, y0, baslik, maddeler):
     return y0 + h
 
 
+def sivas_yapilari():
+    """Minareli Sivas yapıları (yapilar/Sivas.png, ortak Reels'teki resim); yoksa eski şerit."""
+    try:
+        from il_ozel import il_binalari
+        return il_binalari("Sivas", W) or bina_seridi()
+    except Exception:
+        return bina_seridi()
+
+
 def kare(o, nabiz=1.0):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ust(img, o["etiket"], o["renk"])
+    b = sivas_yapilari(); img.alpha_composite(b, (0, sg.Y_BINA + 150 - b.height + 40))  # kartların arkasında kalır
     y = duyuru_karti(img, 384, o["renk"], o["ust"], o["buyuk"], o["alt"], o["simge"], nabiz)
     kapsam_karti(img, y + 40, o["kapsam_baslik"], o["kapsam"])
-    b = bina_seridi(); img.alpha_composite(b, (0, sg.Y_BINA + 150 - b.height + 40))
     alt_bant(img)
     # alt bant altındaki MGM kaynak satırı yerine duyurunun kaynağı
     d = ImageDraw.Draw(img, "RGBA"); y1 = sg.Y_BANT + sg.H_BANT
