@@ -36,6 +36,10 @@ def hava_turu(tip):
             "kar": "kar", "firtina": "firtina", "sis": "sis"}.get(tip, "bulut")
 
 
+def ruzgarli(veri, tarih):
+    return (veri["merkez"].get(tarih.isoformat(), {}).get("ruzgar") or 0) >= RUZGAR_ESIK
+
+
 def drc(v): return "–" if v is None else f"{v}°"
 
 
@@ -56,12 +60,13 @@ def bulut_sprite(w, h, ton, tohum):
     out = Image.new("RGBA", (w, h), (ton, ton, min(255, ton + 8), 0)); out.putalpha(s.point(lambda a: a * 215 // 255)); return out
 
 
-DUZ_ZEMIN = (206, 224, 244)  # Sivas sabah kartı: kenarlar düz açık gök mavisi (Serdar'ın isteği, 21 Ara)
+DUZ_ZEMIN = (248, 240, 224)  # Sivas sabah kartı: düz krem zemin, üstünde havaya göre kar/yağmur/rüzgar (Serdar'ın isteği, 21 Ara)
+RUZGAR_ESIK = 25  # km/sa; merkezde bu ve üstü rüzgarda rüzgar çizgileri
 
 
 class Gokyuzu:
-    def __init__(self, tur, duz=None):
-        self.tur = tur; ust, alt, n, ton = GOK[tur]; self.duz = duz
+    def __init__(self, tur, duz=None, ruzgar=False):
+        self.tur = tur; ust, alt, n, ton = GOK[tur]; self.duz = duz; self.ruzgar = ruzgar or tur == "firtina"
         self.zemin = Image.new("RGBA", (W, H), duz + (255,)) if duz else gradyan(ust, alt); r = random.Random(3)
         if duz: n = 0
         self.bulut = [(bulut_sprite(int(r.uniform(320, 560)), 210, ton, i), r.uniform(-300, W), r.uniform(-40, 1250 if tur != "gunes" else 700),
@@ -77,16 +82,23 @@ class Gokyuzu:
 
     def kare(self, t):
         img = self.zemin.copy()
-        if self.duz:  # düz zemin: bulut, güneş, sis bandı yok; yalnız kar/yağmur taneleri hareket eder
+        if self.duz:  # düz zemin: bulut, güneş, sis bandı yok; havaya göre kar / yağmur / rüzgar hareket eder
             d = ImageDraw.Draw(img, "RGBA")
+            if self.ruzgar:
+                for k, p in enumerate(self.yag[:14]):
+                    y0 = (p["y"] * .9 + 60) % (H - 100); L = 260 + p["L"] * 4; x = (p["x"] * 2 + (700 + p["v"] * .3) * t) % (W + L + 200) - L - 100
+                    pts = [(x + L * u, y0 + 22 * math.sin(u * math.pi * 1.6 + k + t * 2)) for u in [i / 16 for i in range(17)]]
+                    d.line(pts, fill=(150, 170, 200, 150), width=5, joint="curve")
             if self.tur == "kar":
                 for p in self.kar:
-                    y = (p["y"] + p["v"] * t) % (H + 40) - 20; x = p["x"] + 18 * math.sin(t * 1.3 + p["ph"]); r = p["r"]
-                    d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 230))
+                    y = (p["y"] + p["v"] * t) % (H + 40) - 20; x = p["x"] + (60 if self.ruzgar else 18) * math.sin(t * 1.3 + p["ph"]); r = p["r"]
+                    d.ellipse([x - r, y - r, x + r, y + r], fill=(150, 178, 214, 210))
             elif self.tur in ("yagmur", "firtina"):
                 for p in self.yag:
                     y = (p["y"] + p["v"] * t) % (H + 80) - 40; x = (p["x"] - .3 * p["v"] * t) % (W + 300) - 150
-                    d.line([(x, y), (x + p["L"] * .3, y - p["L"])], fill=(150, 175, 210, 170), width=3)
+                    d.line([(x, y), (x + p["L"] * .3, y - p["L"])], fill=(110, 145, 195, 175), width=3)
+                if self.tur == "firtina" and (t % 5.3) < .12:
+                    d.rectangle([0, 0, W, H], fill=(255, 255, 255, 110))
             return img
         if self.tur == "gunes":
             cx, cy = 900, 150; nab = 1 + .04 * math.sin(t * 2)
@@ -286,12 +298,12 @@ def guvenli(fg):
 
 def kare(veri, tarih, yorum, tur=None):
     tip = HADISE.get(veri["merkez"].get(tarih.isoformat(), {}).get("hadise") or "", ("", "bulut"))[1]
-    g = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN).kare(1.0); g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
+    g = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih)).kare(1.0); g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
 
 
 def video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
     ts = tarih.isoformat(); tip = HADISE.get(veri["merkez"].get(ts, {}).get("hadise") or "", ("", "bulut"))[1]
-    gok = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN); il = ilce_listesi(veri, ts)
+    gok = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih)); il = ilce_listesi(veri, ts)
     mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
     katman = {-1: on_yuz(veri, tarih, yorum)}; tiles = [ilce_tile(a, v, a == en) for a, v in il]
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
