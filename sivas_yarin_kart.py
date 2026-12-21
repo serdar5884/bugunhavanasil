@@ -25,6 +25,27 @@ def tur_bul(hadise):
             "kar": "kar", "firtina": "yagmur", "sis": "bulut"}.get(tip, "bulut")
 
 
+# Serdar'ın örnek görselinden (21 Ara) alınan zemin: üstte çok koyu lacivert, alta doğru parlak mavi
+ZEMIN = [(0.0, (6, 20, 46)), (0.23, (7, 24, 54)), (0.42, (10, 36, 85)), (0.62, (11, 52, 116)),
+         (0.83, (23, 86, 163)), (1.0, (29, 112, 206))]
+
+
+def zemin():
+    img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
+    for y in range(H):
+        k = y / (H - 1); j = max(i for i, (a, _) in enumerate(ZEMIN) if a <= k)
+        if j == len(ZEMIN) - 1: c = ZEMIN[-1][1]
+        else:
+            (a0, c0), (a1, c1) = ZEMIN[j], ZEMIN[j + 1]; u = (k - a0) / (a1 - a0)
+            c = tuple(int(c0[i] + (c1[i] - c0[i]) * u) for i in range(3))
+        d.line([(0, y), (W, y)], fill=c)
+    img = img.convert("RGBA"); g = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+    gd.ellipse([620, -380, 1500, 420], fill=(120, 150, 210, 46))  # sağ üstte hafif ışık
+    gd.ellipse([-400, 1350, 700, 2300], fill=(60, 150, 255, 40))
+    img.alpha_composite(g.filter(ImageFilter.GaussianBlur(140)))
+    return img
+
+
 def degrade(ust, alt):
     img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
     for y in range(H):
@@ -56,25 +77,55 @@ def cam_panel(img, kutu, r=40, alfa=46):
     img.alpha_composite(kat)
 
 
+def _tane_sprite(r, bulan):
+    """Yumuşak kenarlı kar tanesi: ortası parlak, kenara doğru sönen; yakındakiler bulanık (derinlik)."""
+    m = int(r * 2 + bulan * 3 + 6); sp = Image.new("RGBA", (2 * m, 2 * m), (0, 0, 0, 0)); d = ImageDraw.Draw(sp)
+    for i in range(8, 0, -1):
+        rr = r * i / 8; a = int(255 * (1 - (i / 8) ** 2) ** .6)
+        d.ellipse([m - rr, m - rr, m + rr, m + rr], fill=(255, 255, 255, a))
+    return sp.filter(ImageFilter.GaussianBlur(bulan)) if bulan else sp
+
+
 class Efekt:
-    """Havaya göre hareketli katman: kar taneleri, yağmur çizgileri, yıldız parıltısı."""
+    """Havaya göre hareketli katman: 3 katmanlı gerçekçi kar (uzak küçük/yavaş, yakın büyük/bulanık/hızlı),
+    eğik yağmur çizgileri, güneşte yıldız parıltısı."""
+    KATMAN = [  # adet, yarıçap aralığı, hız (px/sn), bulanıklık, opaklık, salınım
+        (150, (1.6, 2.8), (40, 70), 0, .65, 10),
+        (90, (3.0, 5.0), (75, 120), .7, .85, 18),
+        (22, (8.0, 13.0), (150, 220), 3.5, .6, 30),
+    ]
+
     def __init__(self, tur):
-        r = random.Random(5); self.tur = tur
-        self.p = [dict(x=r.uniform(0, W), y=r.uniform(0, H), r=r.choice([2, 3, 4, 5, 7]), v=r.uniform(50, 120),
-                       ph=r.uniform(0, 6.3), L=r.uniform(30, 60)) for _ in range(150 if tur != "gunes" else 60)]
+        r = random.Random(5); self.tur = tur; self.p = []
+        if tur == "kar":
+            for n, (r0, r1), (v0, v1), bl, op, sw in self.KATMAN:
+                for _ in range(n):
+                    rad = r.uniform(r0, r1); sp = _tane_sprite(rad, bl)
+                    sp.putalpha(sp.getchannel("A").point(lambda a, op=op * r.uniform(.75, 1): int(a * op)))
+                    self.p.append(dict(x=r.uniform(-40, W + 40), y=r.uniform(0, H), v=r.uniform(v0, v1), sw=sw * r.uniform(.6, 1.3),
+                                       f=r.uniform(.4, 1.1), ph=r.uniform(0, 6.3), dr=r.uniform(-14, 6), sp=sp))
+        else:
+            self.p = [dict(x=r.uniform(0, W), y=r.uniform(0, H), r=r.choice([2, 3, 4, 5, 7]), v=r.uniform(50, 120),
+                           ph=r.uniform(0, 6.3), L=r.uniform(30, 60), a=r.uniform(.5, 1)) for _ in range(150 if tur != "gunes" else 60)]
 
     def ciz(self, img, t):
-        d = ImageDraw.Draw(img, "RGBA")
+        if self.tur == "kar":
+            M = 60; kat = Image.new("RGBA", (W + 2 * M, H + 2 * M), (0, 0, 0, 0))
+            for p in self.p:
+                y = (p["y"] + p["v"] * t) % (H + 80) - 40
+                x = (p["x"] + p["dr"] * t + p["sw"] * math.sin(t * p["f"] + p["ph"])) % (W + 80) - 40
+                sp = p["sp"]; kat.alpha_composite(sp, (int(x + M - sp.width / 2), int(y + M - sp.height / 2)))
+            img.alpha_composite(kat.crop((M, M, M + W, M + H)))
+            return
+        hedef = img; img = Image.new("RGBA", hedef.size, (0, 0, 0, 0)); d = ImageDraw.Draw(img)
         for p in self.p:
-            if self.tur == "kar":
-                y = (p["y"] + p["v"] * t) % (H + 40) - 20; x = p["x"] + 20 * math.sin(t * 1.2 + p["ph"]); r = p["r"]
-                d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 210))
-            elif self.tur == "yagmur":
-                v = 1300; y = (p["y"] + v * t) % (H + 80) - 40; x = (p["x"] - .25 * v * t) % (W + 200) - 100
-                d.line([(x, y), (x + p["L"] * .25, y - p["L"])], fill=(190, 215, 250, 120), width=3)
+            if self.tur == "yagmur":
+                v = 1300 * (.7 + .3 * p["a"]); y = (p["y"] + v * t) % (H + 80) - 40; x = (p["x"] - .25 * v * t) % (W + 200) - 100
+                d.line([(x, y), (x + p["L"] * .25, y - p["L"])], fill=(200, 222, 255, int(130 * p["a"])), width=2 if p["a"] < .75 else 3)
             else:  # yıldız / parıltı
                 a = int(90 + 90 * math.sin(t * 2 + p["ph"])); r = p["r"] * .5
                 d.ellipse([p["x"] - r, p["y"] - r, p["x"] + r, p["y"] + r], fill=(255, 255, 255, max(0, a)))
+        hedef.alpha_composite(img)
 
 
 def harita_ciz(img, kutu, veri, tarih, tur):
@@ -206,9 +257,7 @@ class AksamVideo:
         self.grp = gruplar(self.h, [a for a in geo if a != self.merkez_ad], self.merkez_ad)
         self.efekt = Efekt(self.tur)
         # sabit arka katman: zemin, rozetler, başlık, merkez kartı, boş cam panel, kaynak
-        img = degrade(T[0], T[1]); g = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
-        gd.ellipse([-300, -300, 700, 600], fill=T[3] + (40,)); gd.ellipse([600, 1300, 1500, 2200], fill=(150, 90, 220, 50))
-        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
+        img = zemin()  # tüm havalarda örnek görseldeki lacivert-mavi zemin; hava farkı efekt ve ikonlarda
         d = ImageDraw.Draw(img); f = font("ExtraBold", 32)
         yazi = "@sivasta.hava.nasil"; w = int(d.textlength(yazi, font=f)) + 66
         altin_rozet(img, 70 + w // 2, 120, yazi, f, pad=33, h=64)
@@ -221,7 +270,7 @@ class AksamVideo:
         # merkez kartı (video boyunca sabit)
         mk = (50, 400, W - 50, 640); cam_panel(img, mk, r=36, alfa=56)
         d = ImageDraw.Draw(img); ad, tip = HADISE.get(self.m.get("hadise") or "", ("Değişken", "bulut"))
-        ikon(d, tip, 165, 520, 170); d = ImageDraw.Draw(img)
+        self.merkez_tip = tip  # ikon her karede çizilir (bulut altındaki kar/yağmur hareket etsin)
         d.text((280, 428), "SİVAS MERKEZ", font=font("Black", 34), fill=(255, 214, 90))
         d.text((280, 472), ad, font=metni_sigdir(d, ad, "ExtraBold", 44, 440), fill="white")
         fs = font("Black", 112); ust = f"{self.m['max']}°"; alt = f" / {self.m['min']}°"
@@ -298,7 +347,10 @@ class AksamVideo:
         M = self.hr[g] if g else self.hr[None]
         kutu = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
         harita = M.crop(tuple(int(v) for v in kutu)).resize((pw, ph), Image.BILINEAR)
+        import hava_bot
+        hava_bot.FAZ = (t / 3.0) % 1.0  # ikonlardaki kar/yağmur damlaları düşer, güneş ışınları döner
         img = self.arka.copy()
+        ikon(ImageDraw.Draw(img), self.merkez_tip, 165, 520, 170)
         mk = Image.new("L", (pw, ph), 0); ImageDraw.Draw(mk).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=30, fill=255)
         img.paste(harita, (x0 + 12, y0 + 12), Image.composite(harita.getchannel("A"), Image.new("L", (pw, ph), 0), mk))
         s = pw / cw; P = lambda q: (x0 + 12 + (q[0] - kutu[0]) * s, y0 + 12 + (q[1] - kutu[1]) * s)
@@ -336,7 +388,8 @@ class AksamVideo:
                 fu = font("Black", 50); u = f"{v['max']}°"
                 d.text((cx_ + 90, cy_ + 48), u, font=fu, fill="white")
                 d.text((cx_ + 92 + d.textlength(u, font=fu), cy_ + 66), f"/ {v['min']}°", font=font("Black", 32), fill=(190, 210, 255))
-        kat = Image.new("RGBA", img.size, (0, 0, 0, 0)); self.efekt.ciz(kat, t); img.alpha_composite(kat)
+        self.efekt.ciz(img, t)
+        hava_bot.FAZ = None
         return img.convert("RGB")
 
     def video(self, yol, sureler=None, fps=24):
