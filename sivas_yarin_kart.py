@@ -182,8 +182,9 @@ if __name__ == "__main__" and len(sys.argv) > 2:
 
 
 # ---------------------------------------------------------------- AKŞAM VİDEOSU (ilçeler bölge bölge, merkez üstte sabit)
-PANEL = (50, 600, W - 50, 1250)        # harita paneli
-KARTLAR_Y = 1280                       # bölgenin ilçe kartları
+PANEL = (50, 660, W - 50, 1150)        # harita paneli
+KARTLAR_Y = 1172                       # bölgenin ilçe kartları (3 sütun)
+Y_DUR, Y_BANT2 = 1438, 1500            # "durdurmak için basılı tut" ve takip/paylaş bandı
 YON_SIRA = ["Kuzey", "Doğu", "Güney", "Batı"]
 
 
@@ -211,26 +212,49 @@ class AksamVideo:
         d = ImageDraw.Draw(img); f = font("ExtraBold", 32)
         yazi = "@sivasta.hava.nasil"; w = int(d.textlength(yazi, font=f)) + 66
         altin_rozet(img, 70 + w // 2, 120, yazi, f, pad=33, h=64)
-        ty = f"YARIN • {tarih.day} {AY[tarih.month].upper()} {GUN[tarih.weekday()].upper()}"; tw = int(d.textlength(ty, font=f)) + 60
-        kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        ImageDraw.Draw(kat).rounded_rectangle([W - 70 - tw, 120, W - 70, 184], radius=32, fill=(255, 255, 255, 40), outline=(255, 255, 255, 140), width=2)
-        img.alpha_composite(kat); d = ImageDraw.Draw(img)
-        d.text((W - 70 - tw // 2, 152), ty, font=f, fill="white", anchor="mm")
         fb = metni_sigdir(d, "SİVAS'TA HAVA NASIL?", "Black", 88, W - 120)
-        d.text((W // 2 + 3, 262), "SİVAS'TA HAVA NASIL?", font=fb, fill=(0, 0, 30), anchor="mm")
-        d.text((W // 2, 257), "SİVAS'TA HAVA NASIL?", font=fb, fill="white", anchor="mm")
+        d.text((W // 2 + 3, 240), "SİVAS'TA HAVA NASIL?", font=fb, fill=(0, 0, 30), anchor="mm")
+        d.text((W // 2, 235), "SİVAS'TA HAVA NASIL?", font=fb, fill="white", anchor="mm")
+        altin_rozet(img, W // 2, 288, f"YARIN • {tarih.day} {AY[tarih.month].upper()} {GUN[tarih.weekday()].upper()}",
+                    font("Black", 50), pad=44, h=88)  # tarih büyük ve belirgin
+        d = ImageDraw.Draw(img)
         # merkez kartı (video boyunca sabit)
-        mk = (50, 330, W - 50, 570); cam_panel(img, mk, r=36, alfa=56)
+        mk = (50, 400, W - 50, 640); cam_panel(img, mk, r=36, alfa=56)
         d = ImageDraw.Draw(img); ad, tip = HADISE.get(self.m.get("hadise") or "", ("Değişken", "bulut"))
-        ikon(d, tip, 175, 450, 180); d = ImageDraw.Draw(img)
-        altin_rozet(img, 380, 352, "SİVAS MERKEZ", font("Black", 30), pad=26, h=54); d = ImageDraw.Draw(img)
-        d.text((300, 418), ad.upper(), font=metni_sigdir(d, ad.upper(), "Black", 66, W - 380), fill="white")
-        d.text((302, 498), f"En yüksek {self.m['max']}°  •  En düşük {self.m['min']}°", font=font("Bold", 38), fill=(210, 225, 255))
+        ikon(d, tip, 165, 520, 170); d = ImageDraw.Draw(img)
+        d.text((280, 428), "SİVAS MERKEZ", font=font("Black", 34), fill=(255, 214, 90))
+        d.text((280, 472), ad, font=metni_sigdir(d, ad, "ExtraBold", 44, 440), fill="white")
+        fs = font("Black", 112); ust = f"{self.m['max']}°"; alt = f" / {self.m['min']}°"
+        sx = W - 80 - d.textlength(ust, font=fs) - d.textlength(alt, font=font("Black", 64))
+        d.text((sx, 458), ust, font=fs, fill="white")
+        d.text((sx + d.textlength(ust, font=fs), 500), alt, font=font("Black", 64), fill=(190, 210, 255))
+        d.text((280, 540), "en yüksek / en düşük", font=font("Bold", 30), fill=(190, 210, 255))
         cam_panel(img, PANEL, r=40, alfa=40)
-        kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        ImageDraw.Draw(kat).text((W // 2, 1640), "Kaynak: MGM • Harita © OpenStreetMap katkıda bulunanlar", font=font("Regular", 28),
-                                 fill=(255, 255, 255, 170), anchor="mm")
-        img.alpha_composite(kat); self.arka = img
+        # durdurmak için basılı tut
+        kat = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(kat); fd = font("ExtraBold", 32)
+        dt = "Durdurmak için ekrana basılı tut"; dw = int(kd.textlength(dt, font=fd)) + 110
+        kd.rounded_rectangle([W // 2 - dw // 2, Y_DUR, W // 2 + dw // 2, Y_DUR + 50], radius=25, fill=(255, 255, 255, 36), outline=(255, 255, 255, 120), width=2)
+        bx = W // 2 - dw // 2 + 40; kd.rectangle([bx - 10, Y_DUR + 14, bx - 3, Y_DUR + 36], fill="white"); kd.rectangle([bx + 3, Y_DUR + 14, bx + 10, Y_DUR + 36], fill="white")
+        kd.text((W // 2 + 22, Y_DUR + 25), dt, font=fd, fill="white", anchor="mm")
+        kd.text((W // 2, 1650), "Kaynak: MGM • Harita © OpenStreetMap katkıda bulunanlar", font=font("Regular", 26),
+                fill=(255, 255, 255, 170), anchor="mm")
+        img.alpha_composite(kat)
+        # takip et / paylaş bandı (sayfanın diğer paylaşımlarındaki altın bant)
+        import sivas_sayfa_gok as sg
+        x0, y0, x1, y1 = 52, Y_BANT2, W - 52, Y_BANT2 + 118
+        g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle([x0, y0 + 8, x1, y1 + 8], radius=30, fill=(0, 0, 20, 120))
+        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
+        bt = sg.gradyan((255, 222, 90), (255, 190, 20)).crop((0, 0, x1 - x0, y1 - y0))
+        m = Image.new("L", bt.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, bt.width - 1, bt.height - 1], radius=30, fill=255)
+        img.paste(bt, (x0, y0), m); d = ImageDraw.Draw(img)
+        bxx, by = 112, (y0 + y1) / 2; L = (20, 40, 100)
+        d.pieslice([bxx - 32, by - 40, bxx + 32, by + 30], 180, 360, fill=L); d.rectangle([bxx - 32, by - 6, bxx + 32, by + 18], fill=L)
+        d.polygon([(bxx - 40, by + 18), (bxx + 40, by + 18), (bxx + 32, by + 6), (bxx - 32, by + 6)], fill=L)
+        d.ellipse([bxx - 9, by + 18, bxx + 9, by + 34], fill=L); d.ellipse([bxx - 6, by - 50, bxx + 6, by - 38], fill=L)
+        tt = "Takip edip bildirimleri açarak destek ol!"
+        d.text((176, y0 + 16), tt, font=metni_sigdir(d, tt, "Black", 40, x1 - 200), fill=L)
+        d.text((176, y0 + 66), "Sevdiklerinle paylaş • @sivasta.hava.nasil", font=font("Bold", 34), fill=L)
+        self.arka = img
         # harita (yüksek çözünürlük, bir kez): tümü normal + her bölge için vurgulu hali
         self.hr = {None: self._harita(None)}
         for g_ad, adlar in self.grp: self.hr[g_ad] = self._harita(set(adlar))
@@ -298,18 +322,20 @@ class AksamVideo:
         # bölge başlığı + ilçe kartları
         if g:
             altin_rozet(img, W // 2, y0 - 34, g.upper(), font("Black", 32), pad=30, h=60)
-            n = len(adlar); kol = 2; kw, kh = (W - 100 - 20) // kol, 104
+            n = len(adlar); kol = 3; kw, kh = (W - 100 - 2 * 14) // kol, 122
             for k, ad in enumerate(adlar):
                 gec = max(0.0, min(1.0, (t - b - .6 - .35 * k) / .3))
                 if gec <= 0: continue
                 v = ilce_veri(self.veri, ad, self.t)
                 if not v: continue
-                cx_ = 50 + (k % kol) * (kw + 20); cy_ = KARTLAR_Y + (k // kol) * (kh + 14) + int(20 * (1 - gec))
+                cx_ = 50 + (k % kol) * (kw + 14); cy_ = KARTLAR_Y + (k // kol) * (kh + 12) + int(20 * (1 - gec))
                 cam_panel(img, (cx_, cy_, cx_ + kw, cy_ + kh), r=26, alfa=int(60 * gec)); d = ImageDraw.Draw(img)
                 tip = HADISE.get(v.get("hadise") or "", ("", "bulut"))[1]
-                ikon(d, tip, cx_ + 58, cy_ + kh // 2, 78); d = ImageDraw.Draw(img)
-                d.text((cx_ + 110, cy_ + 16), ad, font=metni_sigdir(d, ad, "Black", 36, kw - 130), fill="white")
-                d.text((cx_ + 110, cy_ + 58), f"{v['max']}° / {v['min']}°", font=font("ExtraBold", 32), fill=(210, 225, 255))
+                ikon(d, tip, cx_ + 46, cy_ + kh // 2, 70); d = ImageDraw.Draw(img)
+                d.text((cx_ + 90, cy_ + 12), ad, font=metni_sigdir(d, ad, "Black", 30, kw - 100), fill="white")
+                fu = font("Black", 50); u = f"{v['max']}°"
+                d.text((cx_ + 90, cy_ + 48), u, font=fu, fill="white")
+                d.text((cx_ + 92 + d.textlength(u, font=fu), cy_ + 66), f"/ {v['min']}°", font=font("Black", 32), fill=(190, 210, 255))
         kat = Image.new("RGBA", img.size, (0, 0, 0, 0)); self.efekt.ciz(kat, t); img.alpha_composite(kat)
         return img.convert("RGB")
 
