@@ -426,6 +426,7 @@ def main():
     ap.add_argument("--tema", default="", help="gece: koyu Kış gecesi görünümü"); ap.add_argument("--hesap", default="")
     ap.add_argument("--sarisiz", action="store_true", help="açık temada da sarı yerine açık mavi")
     ap.add_argument("--yayin", action="store_true", help="bot: caption.txt, reels_kapak.jpg, hikaye.jpg da yaz")
+    ap.add_argument("--koyu-kart", action="store_true", help="Sivas sayfası akşam: koyu lacivert tasarım (sivas_yarin_kart.AksamVideo)")
     a = ap.parse_args()
     global GECE, HESAP_ETIKET
     GECE = a.tema == "gece"; HESAP_ETIKET = a.hesap or None
@@ -459,7 +460,13 @@ def main():
     if sureler:
         d = [x[1] if x else 0 for x in sesler]
         sureler = (max(4.2, .4 + d[0] + .5), [max(4.0, .4 + x + .5) for x in d[1:-1]], max(4.0, .4 + d[-1] + .8))
-    sure, _ = video(a.il, tarih, geo, durum, merkez_ad, mp4, sureler=sureler, yarin=yarin)
+    if a.koyu_kart:  # merkez üstte sabit, bölgeler tek tek, ilçe kartları; süreler seslendirmeye göre
+        from sivas_yarin_kart import AksamVideo
+        av = AksamVideo(iv, tarih, grp=grp)
+        sl = ([sureler[0]] + list(sureler[1]) + [sureler[2]]) if sureler else None
+        av.video(mp4, sl); sure = sum(sl or [2.5] + [4.0] * len(grp) + [2.5])
+    else:
+        sure, _ = video(a.il, tarih, geo, durum, merkez_ad, mp4, sureler=sureler, yarin=yarin)
     if sureler:
         sesi_ekle(mp4, sureler, sesler); print("Seslendirme eklendi")
     try:
