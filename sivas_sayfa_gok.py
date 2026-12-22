@@ -177,10 +177,12 @@ def cam_kart(img, kutu, r=30, alfa=222):
 
 
 def baslik(img, tarih):
+    """Başlık bloğu ortalı (Serdar, 22 Ara): BUGÜN HAVA NASIL?, büyük SİVAS, koyu rozette büyük tarih."""
     d = ImageDraw.Draw(img, "RGBA")
-    f1 = font("Black", 52); d.text((58, 46), "BUGÜN HAVA NASIL?", font=f1, fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 200))
+    f1 = font("Black", 52); d.text((W // 2, 46), "BUGÜN HAVA NASIL?", font=f1, fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 200), anchor="mt")
     # SİVAS: beyaz kontur, mavi geçişli yazı, altında sarı kavis
-    fs = font("Black", 172); txt = "SİVAS"; x, y = 48, 112
+    fs = font("Black", 172); txt = "SİVAS"; y = 94
+    bb0 = d.textbbox((0, y), txt, font=fs); x = (W - (bb0[2] - bb0[0])) // 2 - bb0[0]
     kav = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(kav)
     bb = kd.textbbox((x, y), txt, font=fs); yb = bb[3] + 10; x0_, x1_ = bb[0] - 6, bb[2] + 24
     kd.polygon([(x0_, yb + 6), (x0_ + (x1_ - x0_) * .45, yb - 14), (x1_, yb - 8), (x0_ + (x1_ - x0_) * .5, yb + 2)], fill=(255, 196, 30, 255))
@@ -190,15 +192,19 @@ def baslik(img, tarih):
     d = ImageDraw.Draw(img, "RGBA"); d.text((x, y), txt, font=fs, fill=(255, 255, 255), stroke_width=12, stroke_fill=(255, 255, 255))
     m = Image.new("L", img.size, 0); ImageDraw.Draw(m).text((x, y), txt, font=fs, fill=255)
     gr = gradyan((60, 120, 235), (10, 45, 150)); img.paste(gr, (0, 0), m)
-    d = ImageDraw.Draw(img, "RGBA")
-    # tarih + takvim simgesi
-    cx, cy = 74, Y_TARIH + 2
-    d.rounded_rectangle([cx - 20, cy - 18, cx + 20, cy + 20], radius=6, outline=LACI, width=4)
-    d.rectangle([cx - 20, cy - 18, cx + 20, cy - 8], fill=LACI)
+    # tarih: koyu lacivert rozet, büyük ve kalın beyaz yazı, sarı takvim simgesi
+    ft = font("ExtraBold", 48); yazi = f"{tarih.day} {AY[tarih.month]} {tarih.year}, {GUN[tarih.weekday()]}"
+    tw = d.textlength(yazi, font=ft); rh = 72; rw = tw + 128; rx = (W - rw) / 2; ry = Y_TARIH - rh / 2
+    kat = Image.new("RGBA", img.size, (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
+    kd.rounded_rectangle([rx, ry + 6, rx + rw, ry + rh + 6], radius=rh // 2, fill=(0, 0, 30, 70))
+    kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=LACI + (235,), outline=SARI, width=3)
+    img.alpha_composite(kat.filter(ImageFilter.GaussianBlur(0))); d = ImageDraw.Draw(img, "RGBA")
+    cx, cy = rx + 52, Y_TARIH + 1
+    d.rounded_rectangle([cx - 20, cy - 18, cx + 20, cy + 20], radius=6, outline=SARI, width=4)
+    d.rectangle([cx - 20, cy - 18, cx + 20, cy - 8], fill=SARI)
     for i in range(3):
-        for j in range(2): d.rectangle([cx - 13 + i * 10, cy - 2 + j * 9, cx - 8 + i * 10, cy + 3 + j * 9], fill=LACI)
-    ft = font("Bold", 40); d.text((110, cy - ft.size * .66), f"{tarih.day} {AY[tarih.month]} {tarih.year}, {GUN[tarih.weekday()]}",
-                                  font=ft, fill=LACI, stroke_width=2, stroke_fill=(255, 255, 255, 160))
+        for j in range(2): d.rectangle([cx - 13 + i * 10, cy - 2 + j * 9, cx - 8 + i * 10, cy + 3 + j * 9], fill=SARI)
+    d.text((rx + 90, Y_TARIH), yazi, font=ft, fill="white", anchor="lm")
 
 
 def merkez_kart(img, kutu, etiket, v):
@@ -329,7 +335,7 @@ def on_yuz(veri, tarih, yorum, haric=-1):
     return img
 
 
-GUVENLI, UST_BOSLUK = 0.86, 100  # Instagram tam ekranda iki yanı kırpar, altı yazılarla örter: ön katman güvenli alana küçültülür
+GUVENLI, UST_BOSLUK = 0.86, 135  # Instagram tam ekranda iki yanı kırpar, altı yazılarla örter: ön katman güvenli alana küçültülür
 
 
 def guvenli(fg):
