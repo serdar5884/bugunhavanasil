@@ -471,7 +471,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
 
 
 _ACIK = {}
-FOTO_ZEMIN, FOTO_TUL = True, .35  # Serdar (21 Ara): ortak Reels arka planı havaya göre gerçek fotoğraf (arka_plan/)
+FOTO_ZEMIN, FOTO_TUL, FOTO_BULANIK = True, .35, 3.5  # Serdar (21 Ara): ortak Reels arka planı havaya göre gerçek fotoğraf (arka_plan/)
 _FOTO = {}
 
 
@@ -490,7 +490,7 @@ def foto_sahne(sahne, tarih, W2, H2, en_yuksek=None):
         if tarih.month in (11, 12, 1, 2): fs = [f for f in fs if "bahar" not in f] or fs  # kışın çiçekli bahar fotoğrafı yok
         src = Image.open(fs[tarih.toordinal() % len(fs)]).convert("RGB")
         o = max(W2 / src.width, H2 / src.height) * 1.06
-        src = src.resize((int(src.width * o + 1), int(src.height * o + 1)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3.5))
+        src = src.resize((int(src.width * o + 1), int(src.height * o + 1)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(FOTO_BULANIK))
         _FOTO[a] = ImageEnhance.Brightness(src).enhance(1.04)
     src = _FOTO[a]; faz = hava_bot_faz()
     z = 1 + .025 * (1 - math.cos(2 * math.pi * faz)) / 2
