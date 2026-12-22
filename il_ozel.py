@@ -488,6 +488,7 @@ def foto_sahne(sahne, tarih, W2, H2, en_yuksek=None):
         kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arka_plan")
         fs = sorted(glob.glob(os.path.join(kok, klasor, "*.jp*g"))) or sorted(glob.glob(os.path.join(kok, "sisli", "*.jp*g")))
         if tarih.month in (11, 12, 1, 2): fs = [f for f in fs if "bahar" not in f] or fs  # kışın çiçekli bahar fotoğrafı yok
+        fs = [f for f in fs if "gunes_park" not in f] or fs  # Serdar (22 Ara): güneşli havada yeşil ağaçlı park fotoğrafı olmasın
         src = Image.open(fs[tarih.toordinal() % len(fs)]).convert("RGB")
         o = max(W2 / src.width, H2 / src.height) * 1.06
         src = src.resize((int(src.width * o + 1), int(src.height * o + 1)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(FOTO_BULANIK))
