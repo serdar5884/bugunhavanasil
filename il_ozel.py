@@ -388,10 +388,17 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     il_b = il.replace("i", "İ").replace("ı", "I").upper()
     yaz((W2 / 2, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, W2 - 2 * M2), bas_renk, o=6, anchor="mt")
     tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
-    fd = font("Medium", 38)
-    tw = d.textlength(tr, font=fd)
-    takvim_ikon(d, (W2 - tw) / 2 - 26, UST2 + 236, 36, renk=(18, 30, 55, 220) if acik else (255, 255, 255, 220))
-    d.text(((W2 - tw) / 2 + 26, UST2 + 230), tr, font=fd, fill=bas_renk)
+    # tarih: koyu rozet içinde büyük ve kalın (Serdar, 22 Ara: üstteki tarih belirgin ve büyük olsun)
+    fd = font("ExtraBold", 46)
+    tw = d.textlength(tr, font=fd); rw = tw + 52 + 64; rx = (W2 - rw) / 2; ry, rh = UST2 + 222, 70
+    kat = Image.new("RGBA", (W2, H2), (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
+    kd.rounded_rectangle([rx, ry + 5, rx + rw, ry + rh + 5], radius=rh // 2, fill=(0, 0, 0, 70))
+    kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=(14, 26, 52, 225), outline=vurgu, width=3)
+    if img.mode == "RGBA": img.alpha_composite(kat)
+    else: img.paste(kat, (0, 0), kat)
+    d = ImageDraw.Draw(img, "RGBA")
+    takvim_ikon(d, rx + 30, ry + rh / 2 - 18, 38, renk=vurgu + (255,) if len(vurgu) == 3 else vurgu)
+    d.text((rx + 84, ry + rh / 2), tr, font=fd, fill="white", anchor="lm")
     # merkez: iki gün yan yana
     yarin = tarih + datetime.timedelta(days=1)
     gunler2 = [(tarih, {1: "BUGÜN", 2: "YARIN"}.get(gun_no, GUN_KISA[tarih.weekday()].upper()))]
