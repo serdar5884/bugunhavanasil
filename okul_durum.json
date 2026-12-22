@@ -1,40 +1,5 @@
 {
- "_son_tarama": "2026-12-22T23:31:06.422645+03:00",
- "2026-12-19": {
-  "iller": {
-   "Sivas": "Google Haberler: Sivas Haberleri - Sivas il merkezinde taşımalı eğitime yarın ara verildi - Yerel Haberler"
-  },
-  "paylasilan": [],
-  "son": "",
-  "kapsam": {
-   "Sivas": {
-    "tum": true,
-    "ilceler": [],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Hürriyet"
-    ],
-    "kaynak_say": 22,
-    "tasimali_kaynak": false,
-    "notlar": [
-     "tasimali"
-    ],
-    "linkler": [],
-    "tam_kaynak": false,
-    "tasimali": false,
-    "kesin": true,
-    "teyit": {
-     "dogru": false,
-     "kapsam": "yok",
-     "ilceler": [],
-     "kaynak": "https://www.trthaber.com/haber/turkiye/sivasta-tasimali-egitime-ara-verildi-966993.html",
-     "not": "Sivas Valiliği'nin duyurusu 19 Aralık Cumartesi için değil, 18 Aralık Cuma içindir. Karar yalnızca merkez ilçeye bağlı köy ve beldelerden taşımalı eğitimle gelen öğrencileri kapsıyor. 19 Aralık 2026 için il geneli ya da ilçe bazlı bir tatil açıklaması bulunamadı.",
-     "zaman": "2026-12-18T19:01:25.824464+03:00"
-    }
-   }
-  }
- },
+ "_son_tarama": "2026-12-23T00:01:19.244897+03:00",
  "2026-12-21": {
   "iller": {
    "Van": "Google Haberler: Van'ın Muradiye ilçesinde okullar 2 gün tatil edildi"
@@ -177,7 +142,7 @@
      "Cumhuriyet",
      "BirGün Gazetesi"
     ],
-    "kaynak_say": 41,
+    "kaynak_say": 45,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
