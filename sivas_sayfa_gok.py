@@ -329,7 +329,7 @@ def on_yuz(veri, tarih, yorum, haric=-1):
     return img
 
 
-GUVENLI, UST_BOSLUK = 0.82, 40  # Instagram tam ekranda iki yanı kırpar, altı yazılarla örter: ön katman güvenli alana küçültülür
+GUVENLI, UST_BOSLUK = 0.86, 100  # Instagram tam ekranda iki yanı kırpar, altı yazılarla örter: ön katman güvenli alana küçültülür
 
 
 def guvenli(fg):
