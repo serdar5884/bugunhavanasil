@@ -1,4 +1,4 @@
-# Günlük istatistik – 22.12.2026 03:58
+# Günlük istatistik – 23.12.2026 02:28
 
 Son 24 saatte 20 paylaşım, toplam 0 izlenme.
 
@@ -20,23 +20,23 @@ Son 24 saatte 20 paylaşım, toplam 0 izlenme.
 
 | Saat | Paylaşım | Ortak | İzlenme | Erişim | Beğeni | Yorum | Paylaşım | Kaydetme |
 |---|---|---|---|---|---|---|---|---|
-| 20:33 | [⚠️ SİS UYARISI!](https://www.instagram.com/reel/DhOBc2Ghw7v/) | - | - | - | 2 | 0 | - | - |
-| 20:31 | [⚠️ AYAZ VE DON GELİYOR!](https://www.instagram.com/reel/DhOBLn3NZvv/) | - | - | - | 4 | 8 | - | - |
-| 20:28 | [🌤 Yarın hava nasıl? Türkiye hava durumu yorumu – 22.12.](https://www.instagram.com/reel/DhOA7-dhkaC/) | - | - | - | 0 | 0 | - | - |
-| 20:27 | [👉 Kendi bölgeni bulmak için kaydır, ilini incele.](https://www.instagram.com/p/DhOAyhWiZdN/) | - | - | - | 1 | 0 | - | - |
-| 20:26 | [🌧️ YAĞMUR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN](https://www.instagram.com/reel/DhOAodxhhcP/) | - | - | - | 16 | 2 | - | - |
-| 19:06 | [🏫❄️ 22 ARALIK SALI (YARIN): OKULLAR TATİL!](https://www.instagram.com/reel/DhN3hAzp3z6/) | - | - | - | 11 | 3 | - | - |
-| 17:04 | [☔ Yarın 36 ilde yağış bekleniyor! Şemsiyeni almayı unut](https://www.instagram.com/reel/DhNpoHNAWJc/) | - | - | - | 2 | 0 | - | - |
-| 08:49 | [📍 Adıyaman – bugün hava nasıl? Merkezde bugün ve yarın,](https://www.instagram.com/reel/DhMw6ctATk_/) | @adiyamanhaberinolsun | - | - | 3 | 0 | - | - |
-| 08:48 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMw0B6BIqN/) | @adana.radar | - | - | 6 | 0 | - | - |
-| 08:44 | [📅 BU HAFTA YAĞMURLU! 21-25 Aralık haftası](https://www.instagram.com/reel/DhMwV5cAo3b/) | - | - | - | 5 | 0 | - | - |
-| 08:37 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMvlR6TH_8/) | @adanahabersondakika | - | - | 1 | 0 | - | - |
-| 08:27 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMuWUEOdu9/) | @adanahaber_tv | - | - | 2 | 0 | - | - |
-| 08:16 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMtHUaO0gH/) | @saricam_burada_0101 | - | - | 6 | 0 | - | - |
-| 08:15 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMtCd4s4tF/) | @sivashaberajansi | - | - | 4 | 0 | - | - |
-| 08:04 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMrz84p-wE/) | @global.sivas.haber | - | - | 6 | 0 | - | - |
-| 07:54 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMqlV_svGh/) | @sivaskulishaberr | - | - | 7 | 0 | - | - |
-| 07:43 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhMpVpno3JN/) | @sivasekspres | - | - | 2 | 0 | - | - |
-| 07:42 | [🥶 Bugün en soğuk il Ardahan: -21°C! Senin ilinde hava n](https://www.instagram.com/reel/DhMpPaLIxa5/) | - | - | - | 5 | 0 | - | - |
-| 07:41 | [🌤 Bugün hava nasıl? Türkiye hava durumu yorumu – 21.12.](https://www.instagram.com/reel/DhMpH0Eo3Tv/) | - | - | - | 5 | 2 | - | - |
-| 07:40 | [🌤 Bugün hava nasıl? Türkiye bölge bölge hava durumu – 2](https://www.instagram.com/p/DhMpEXLgFWi/) | - | - | - | 2 | 0 | - | - |
+| 20:29 | [⚠️ SİS UYARISI!](https://www.instagram.com/reel/DhQl09QBpMn/) | - | - | - | 3 | 0 | - | - |
+| 20:27 | [⚠️ AYAZ VE DON GELİYOR!](https://www.instagram.com/reel/DhQlmtAxPaA/) | - | - | - | 5 | 4 | - | - |
+| 20:25 | [🌤 Yarın hava nasıl? Türkiye hava durumu yorumu – 23.12.](https://www.instagram.com/reel/DhQlXnBhfN_/) | - | - | - | 10 | 0 | - | - |
+| 20:24 | [👉 Kendi bölgeni bulmak için kaydır, ilini incele.](https://www.instagram.com/p/DhQlSCgjZLl/) | - | - | - | 2 | 0 | - | - |
+| 20:23 | [🌧️ YAĞMUR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN](https://www.instagram.com/reel/DhQlHVyhxHJ/) | - | - | - | 17 | 0 | - | - |
+| 20:06 | [🥶 Bu gece 38 ilde termometre sıfıra ve altına iniyor!](https://www.instagram.com/p/DhQjO33muSN/) | - | - | - | 2 | 0 | - | - |
+| 19:37 | [🏫❄️ 23 ARALIK ÇARŞAMBA (YARIN): OKULLAR TATİL!](https://www.instagram.com/reel/DhQf0HHhASS/) | - | - | - | 15 | 0 | - | - |
+| 17:05 | [☔ Yarın 7 ilde yağış bekleniyor! Şemsiyeni almayı unutm](https://www.instagram.com/reel/DhQObbho-JR/) | - | - | - | 3 | 0 | - | - |
+| 08:43 | [📍 Adıyaman – bugün hava nasıl? Merkezde bugün ve yarın,](https://www.instagram.com/reel/DhPVCGShZay/) | @adiyamanhaberinolsun | - | - | 2 | 0 | - | - |
+| 08:42 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPU8pdhON5/) | @adana.radar | - | - | 13 | 0 | - | - |
+| 08:31 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPTp9NK1_S/) | @adanahabersondakika | - | - | 1 | 0 | - | - |
+| 08:20 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPSbiHBDWv/) | @adanahaber_tv | - | - | 8 | 0 | - | - |
+| 08:10 | [📍 Adana – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPRODrJY-U/) | @saricam_burada_0101 | - | - | 1 | 0 | - | - |
+| 08:09 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPRIOazpw_/) | @sivashaberajansi | - | - | 1 | 0 | - | - |
+| 07:58 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPP6t_JGch/) | @global.sivas.haber | - | - | 5 | 0 | - | - |
+| 07:48 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPOsGxuqTH/) | @sivaskulishaberr | - | - | 1 | 0 | - | - |
+| 07:37 | [📍 Sivas – bugün hava nasıl? Merkezde bugün ve yarın, tü](https://www.instagram.com/reel/DhPNdFrBB6K/) | @sivasekspres | - | - | 0 | 0 | - | - |
+| 07:36 | [☔ Bugün 39 ilde yağmur var! Şemsiyeni unutma.](https://www.instagram.com/reel/DhPNXiMBZ17/) | - | - | - | 1 | 0 | - | - |
+| 07:34 | [🌤 Bugün hava nasıl? Türkiye hava durumu yorumu – 22.12.](https://www.instagram.com/reel/DhPNLwYtjYU/) | - | - | - | 8 | 0 | - | - |
+| 07:34 | [🌤 Bugün hava nasıl? Türkiye bölge bölge hava durumu – 2](https://www.instagram.com/p/DhPNHgUnO2R/) | - | - | - | 0 | 0 | - | - |
