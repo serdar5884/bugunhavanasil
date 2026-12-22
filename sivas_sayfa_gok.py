@@ -65,22 +65,36 @@ FOTO_ZEMIN = True  # Serdar: arka plan gerçekçi olsun, zemin rengi olmasın ->
 RUZGAR_ESIK = 25  # km/sa; merkezde bu ve üstü rüzgarda rüzgar çizgileri
 
 
+GUNES_GOK = (380, 140, 560, 460)  # gunes_sahil_3 fotoğrafının yalnız gökyüzü + güneş kısmı (deniz/yol görünmesin, Sivas'a uysun)
+FOTO_TUL_ALFA = 38  # Serdar (22 Ara): hava belli olsun; beyaz tül hafif
+
+
 def foto_sec(tur, tarih=None):
-    """Havaya göre arka_plan/ fotoğrafı; kışın güneşli/bulutlu günlerde kırağılı kış fotoğrafı. Hafif bulanık + beyaz tül (yazılar okunsun)."""
+    """Havaya göre arka_plan/ fotoğrafı (Serdar, 22 Ara: güneşlide açık mavi gök, karlıda karlı manzara, yağmurluda yağmur,
+    bulutluda bulutlu gök, sisli sis). Hafif bulanık + hafif beyaz tül (yazılar okunsun, hava da belli olsun)."""
     import glob
     from PIL import ImageEnhance
-    tarih = tarih or datetime.date.today(); kis = tarih.month in (11, 12, 1, 2, 3)
+    tarih = tarih or datetime.date.today()
     klasor = {"kar": "karli", "yagmur": "yagmurlu", "firtina": "firtinali", "sis": "sisli",
-              "gunes": "soguk" if kis else "gunesli", "bulut": "soguk" if kis else "ruzgarli"}.get(tur, "sisli")
+              "gunes": "gunesli", "bulut": "ruzgarli"}.get(tur, "sisli")
     kok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arka_plan")
-    fotolar = sorted(glob.glob(os.path.join(kok, klasor, "*.jp*g"))) or sorted(glob.glob(os.path.join(kok, "sisli", "*.jp*g")))
-    if not fotolar: return None
+    if tur == "gunes":
+        fotolar = [os.path.join(kok, "gunesli", "gunes_sahil_3.jpg")]
+    else:
+        fotolar = sorted(glob.glob(os.path.join(kok, klasor, "*.jp*g"))) or sorted(glob.glob(os.path.join(kok, "sisli", "*.jp*g")))
+    if tur == "bulut": fotolar = [f for f in fotolar if "gunduz" in f] or fotolar  # akşam karanlığı değil, gündüz bulutlu gök
+    if not fotolar or not os.path.exists(fotolar[0]): return None
     src = Image.open(fotolar[tarih.toordinal() % len(fotolar)]).convert("RGB")
+    if tur == "gunes": src = src.crop(GUNES_GOK)
     o = max(W / src.width, H / src.height); src = src.resize((int(src.width * o + 1), int(src.height * o + 1)), Image.LANCZOS)
     x0, y0 = (src.width - W) // 2, (src.height - H) // 2
-    im = src.crop((x0, y0, x0 + W, y0 + H)).filter(ImageFilter.GaussianBlur(2.5))
+    im = src.crop((x0, y0, x0 + W, y0 + H)).filter(ImageFilter.GaussianBlur(6 if tur == "gunes" else 2.5))
     im = ImageEnhance.Brightness(im).enhance(1.05).convert("RGBA")
-    im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, 70)))
+    if tur == "gunes":  # sağ üstte güneş parıltısı
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+        gd.ellipse([700, -260, 1340, 380], fill=(255, 236, 170, 150)); gd.ellipse([880, -80, 1160, 200], fill=(255, 252, 230, 235))
+        im.alpha_composite(g.filter(ImageFilter.GaussianBlur(70)))
+    im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, FOTO_TUL_ALFA)))
     return im
 
 
