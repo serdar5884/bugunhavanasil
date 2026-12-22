@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-22T19:02:02.006767+03:00",
+ "_son_tarama": "2026-12-22T19:31:25.871971+03:00",
  "2026-12-19": {
   "iller": {
    "Sivas": "Google Haberler: Sivas Haberleri - Sivas il merkezinde taşımalı eğitime yarın ara verildi - Yerel Haberler"
@@ -150,6 +150,54 @@
      "metin": "Sosyal enerji tarifesi çağrısı \n 14:37 \n Futbol dünyası Gazze için buluştu!\nDört büyüklerden 1 Ocak için ortak çağrı \n 14:29 \n Yeni Şafak’tan yeni isyan: Batıyoruz!\n18:24 \n Van'da bir deprem daha oldu!\nAFAD uyardı \n 18:10 \n Van'da peş peşe depremler olmuştu!\nMuradiye'de okullar tatil edildi \n 18:04 \n Ali Koç'tan Avrupa Birliği uyarısı:",
      "kaynak": "milligazete.com.tr",
      "link": "https://www.milligazete.com.tr/vanda-pes-pese-depremler-olmustu-muradiyede-okullar-tatil-edildi"
+    }
+   }
+  },
+  "sayi": 1
+ },
+ "2026-12-23": {
+  "iller": {
+   "Van": "Google Haberler: Bakan Çiftçi: Van'ın 2 ilçesinde eğitime ara verildi; Valiliğin hesabına On milyon Türk li"
+  },
+  "paylasilan": [
+   "Van (Muradiye)"
+  ],
+  "son": "2026-12-22T19:31:25.871971+03:00",
+  "kapsam": {
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Muradiye"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 2,
+    "siteler": [
+     "T24",
+     "Mynet"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.tgrthaber.com/gundem/vanda-egitime-deprem-arasi-muradiyede-hafta-boyunca-okullar-tatil-3378427"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Muradiye"
+     ],
+     "kaynak": "https://www.tgrthaber.com/gundem/vanda-egitime-deprem-arasi-muradiyede-hafta-boyunca-okullar-tatil-3378427",
+     "not": "Muradiye Kaymakamlığı ilçedeki okulları 22-25 Aralık için tatil etti, 23 Aralık Çarşamba da dahil. Erciş Kaymakamlığı yalnızca 22 Aralık için 1 günlük ara verdi. Bakan Çiftçi'nin 'Erciş'te 23 Aralık'a kadar' sözü kaymakamlık duyurusuyla çelişiyor, bu yüzden Erciş'i 23 Aralık için teyitli saymadım. Van Valiliği il geneli için tatil açıklamadı.",
+     "zaman": "2026-12-22T19:31:25.871971+03:00"
+    },
+    "tam_metin": {
+     "metin": "Van'ın Muradiye ilçesinde meydana gelen ve Erciş'te de hissedilen deprem nedeniyle Erciş genelinde 22 Aralık Salı günü eğitim öğretime 1 gün süreyle ara verilmiştir. Resmî ve özel tüm örgün ve yaygın eğitim kurumlarında (RAM, Halk Eğitim Merkezleri, Aile Destek Merkezleri ve Rehabilitasyon Merkezleri dâhil) eğitim öğretime 1 gün süreyle ara verilmiştir. Ayrıca kamu kurum ve kuruluşlarında çalışan engelli, kronik hasta ve hamile personelimiz ile 0-6 yaş çocuğu olan kamu kurum ve kuruluşlarında çalışan anneler (sağlık, güvenlik ve 24 saat esasına göre hizmet veren birimlerde çalışan personelin durumu ilgili birim amiri tarafından değerlendirilerek gerekli önlemler alınacaktır) idari izinli sayılacaktır",
+     "kaynak": "tgrthaber.com",
+     "link": "https://www.tgrthaber.com/gundem/vanda-egitime-deprem-arasi-muradiyede-hafta-boyunca-okullar-tatil-3378427"
     }
    }
   },

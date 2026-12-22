@@ -1,1 +1,34 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261223_1_hikaye.jpg",
+  "ek": [],
+  "gonderi_gorsel": "yayin/okul/okul_20261223_1.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 23 ARALIK ÇARŞAMBA (YARIN): OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (23 Aralık Çarşamba) 1 ilde eğitime ara verildi (yalnızca belirli ilçelerde). \n\n📍 Van (Muradiye)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Vanokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261223_1_iller_hikaye.jpg": 5
+  },
+  "ilk_sure": 3,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "23 Aralık Çarşamba, okullar tatil! Van bazı ilçelerinde tatil.",
+  "okul_anim": {
+   "iller": [
+    "Van (Muradiye)"
+   ],
+   "gun": "2026-12-23",
+   "simdi": "2026-12-22T19:31:25.871971+03:00"
+  },
+  "liste_ek": [
+   "yayin/okul/okul_20261223_1_iller_hikaye.jpg"
+  ]
+ }
+]
