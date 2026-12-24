@@ -33,7 +33,7 @@ class IlBolge(AksamVideo):
         d = ImageDraw.Draw(img)
         lg = Image.open(os.path.join(KOK, logo)).convert("RGBA").resize((236, 236), Image.LANCZOS)
         g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([794, 158, 1030, 394], fill=(0, 0, 20, 130))
-        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(12))); img.alpha_composite(lg, (794, 148)); d = ImageDraw.Draw(img)
+        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(12))); img.alpha_composite(lg, (794, 148)); self.logo = lg; d = ImageDraw.Draw(img)
         from il_harita import ekle_eki
         for k, s in enumerate((buyuk(ekle_eki(il)), "HAVA NASIL?")):
             f = metni_sigdir(d, s, "Black", 92, 710); y = 196 + k * 92
@@ -99,7 +99,7 @@ class IlBolge(AksamVideo):
         img.paste(hrt, (x0 + 12, y0 + 12), Image.composite(hrt.getchannel("A"), Image.new("L", (pw, ph), 0), mk))
         s = pw / cw; P = lambda q: (x0 + 12 + (q[0] - kutu[0]) * s, y0 + 12 + (q[1] - kutu[1]) * s)
         if g:
-            self._adlar(img, g, adlar, P, t - b, (x0, y0, x1, y1), a)
+            self._adlar(img, g, adlar, P, t - b)
             altin_rozet(img, W // 2, y0 - 32, buyuk(g), font("Black", 32), pad=30, h=60)
             kol, kw, kh = 3, (W - 100 - 28) // 3, 122
             for k, ad in enumerate(adlar):
@@ -119,27 +119,30 @@ class IlBolge(AksamVideo):
             for v, x, y in yer: ikon(ImageDraw.Draw(img), HADISE.get(v.get("hadise") or "", ("", "bulut"))[1], x, y - 14, 48)
             d = ImageDraw.Draw(img)
             for v, x, y in yer: d.text((x, y + 20), f"{v['max']}°", font=font("Black", 26), fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
-        if efekt: self.efekt.ciz(img, t)
+        if efekt: self.efekt.ciz(img, t); img.alpha_composite(self.logo, (794, 148))  # kar/yağmur logonun üstünden geçmesin
         hava_bot.FAZ = None
         return img.convert("RGB")
 
-    def _adlar(self, img, g, adlar, P, gecen, panel, a, sz=78):
+    def _adlar(self, img, g, adlar, P, gecen, sz=78):
         """İkonlar ve ilçe adları; ad ikonun altında/üstünde/yanında, başka ikon ve adlarla en az çakışan yerde"""
         import itertools
-        f = font("Black", 28); d = ImageDraw.Draw(img); x0, y0, x1, y1 = panel
+        f = font("Black", 28); d = ImageDraw.Draw(img)
         var = [(ad, self.v[ad], *P(self.h.merkez[ad])) for ad in adlar if self.v.get(ad)]
-        ik = [(x - sz * .44, y - sz * .8, x + sz * .5, y + sz * .14) for _, _, x, y in var]
         def yerler(ad, x, y):
             w, h, ym = d.textlength(ad, font=f) / 2 + 5, 19, y - sz * .33
             return [(cx - w, cy - h, cx + w, cy + h) for cx, cy in ((x, y + 30), (x, y - sz * .8 - 18), (x + sz * .52 + w, ym), (x - sz * .46 - w, ym))]
         ort = lambda p, q: max(0, min(p[2], q[2]) - max(p[0], q[0])) * max(0, min(p[3], q[3]) - max(p[1], q[1]))
         aday = [yerler(ad, x, y) for ad, _, x, y in var]
         if not hasattr(self, "_yer"): self._yer = {}
-        if g not in self._yer or a < 1:  # yer, kamera durunca bir kez seçilir (adlar yer değiştirmesin)
+        if g not in self._yer:  # kameranın duracağı görünüme göre bir kez seçilir; adlar video boyunca yer değiştirmez
+            cx, cy, cw, ch = self.kamera(adlar, .16); X0, Y0, X1, Y1 = 50, PY0, W - 50, PY1; s = min((X1 - X0 - 24) / cw, (Y1 - Y0 - 24) / ch)
+            Q = lambda q: ((X0 + X1) / 2 + (q[0] - cx) * s, (Y0 + Y1) / 2 + (q[1] - cy) * s)
+            son = [(ad, *Q(self.h.merkez[ad])) for ad, *_ in var]; ik = [(x - sz * .44, y - sz * .8, x + sz * .5, y + sz * .14) for _, x, y in son]
+            sad = [yerler(*q) for q in son]
             def ceza(sec):
-                q = [aday[i][j] for i, j in enumerate(sec)]
+                q = [sad[i][j] for i, j in enumerate(sec)]
                 return (sum((0, 60, 90, 90)[j] for j in sec) + sum(ort(m, n) for m in q for n in ik) + sum(ort(m, n) for m, n in itertools.combinations(q, 2))
-                        + sum(9999 for m in q if m[0] < x0 + 14 or m[2] > x1 - 14 or m[1] < y0 + 34 or m[3] > y1 - 14))
+                        + sum(9999 for m in q if m[0] < X0 + 14 or m[2] > X1 - 14 or m[1] < Y0 + 34 or m[3] > Y1 - 14))
             self._yer[g] = min(itertools.product(range(4), repeat=len(var)), key=ceza)
         gec = [max(0.0, min(1.0, (gecen - .8 - .35 * adlar.index(ad)) / .3)) for ad, *_ in var]
         for (_, v, x, y), k in zip(var, gec):
