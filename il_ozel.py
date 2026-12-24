@@ -39,9 +39,11 @@ TEMALAR = [
          kart=((247, 238, 224), (234, 221, 200)), opak=235, koyu_kart=True, baslik_renk=(200, 100, 60)),  # eski krem şablonu
     dict(ad="bordo_kart", ton=((252, 240, 242), (240, 212, 218)), oran=.88, vurgu=(255, 226, 150),
          kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
+    dict(ad="fisilti", ton=((178, 110, 230), (70, 30, 120)), oran=.62, vurgu=(255, 226, 120), kart=((124, 62, 176), (76, 32, 124)),
+         baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: mor, sayfanın logosu başlığın sağında
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu", "fisilti"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -388,19 +390,24 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         d.text(xy, s_, font=f, fill=fill, **kw)
     if T.get("logo") and os.path.exists(T["logo"]):  # ortak sayfanın kendi logosu (isteğiyle), sağ üst
         lg = Image.open(T["logo"]).convert("RGBA")
-        lw = 190
+        lw = T.get("logo_orta") or 190
         lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
-        img.alpha_composite(lg, (W2 - M2 + 40 - lw, 20)) if img.mode == "RGBA" else img.paste(lg, (W2 - M2 + 40 - lw, 20), lg)
+        # logo_orta: logo başlıkla tarihin sağında, kartların sağ kenarına hizalı; başlık ve tarih sola kayar (bx)
+        lx, ly = (W2 - M2 - lw, UST2 + 6) if T.get("logo_orta") else (W2 - M2 + 40 - lw, 20)
+        img.alpha_composite(lg, (lx, ly)) if img.mode == "RGBA" else img.paste(lg, (lx, ly), lg)
         d = ImageDraw.Draw(img, "RGBA")
+    bx, bas_en = W2 / 2, W2 - 2 * M2  # başlığın ortası ve en fazla genişliği
+    if T.get("logo_orta") and os.path.exists(T["logo"]):
+        bas_en -= T["logo_orta"] + 20; bx = M2 + bas_en / 2
     gun_k = {1: "BUGÜN", 2: "YARIN"}.get(gun_no) or GUNLER[tarih.weekday()].replace("i", "İ").upper()
-    yaz((W2 / 2, UST2), f"{gun_k} HAVA NASIL?", font("ExtraBold", 48), bas_vurgu, o=3, anchor="mt")
+    yaz((bx, UST2), f"{gun_k} HAVA NASIL?", font("ExtraBold", 48), bas_vurgu, o=3, anchor="mt")
     il_b = il.replace("i", "İ").replace("ı", "I").upper()
-    yaz((W2 / 2, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, W2 - 2 * M2), bas_renk, o=6, anchor="mt")
+    yaz((bx, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, bas_en), bas_renk, o=6, anchor="mt")
     tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
     rozet = bas_vurgu if YUMUSAK_ZEMIN else vurgu
     # tarih: koyu rozet içinde büyük ve kalın (Serdar, 22 Ara: üstteki tarih belirgin ve büyük olsun)
-    fd = font("ExtraBold", 46)
-    tw = d.textlength(tr, font=fd); rw = tw + 52 + 64; rx = (W2 - rw) / 2; ry, rh = UST2 + 222, 70
+    fd = metni_sigdir(d, tr, "ExtraBold", 46, bas_en - 116)
+    tw = d.textlength(tr, font=fd); rw = tw + 52 + 64; rx = bx - rw / 2; ry, rh = UST2 + 222, 70
     kat = Image.new("RGBA", (W2, H2), (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
     kd.rounded_rectangle([rx, ry + 5, rx + rw, ry + rh + 5], radius=rh // 2, fill=(0, 0, 0, 70))
     kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=(14, 26, 52, 225), outline=rozet, width=3)
