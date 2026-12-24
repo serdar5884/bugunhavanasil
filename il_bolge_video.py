@@ -203,6 +203,9 @@ def main():
     # hepsi hazır: kartlı videonun yerine geç
     if sur: os.replace(kok + "_konusma_yeni.mp4", kok + "_konusma.mp4")
     os.replace(kok + "_kapak_yeni.jpg", kok + "_kapak.jpg"); os.replace(gec, a.yol); shutil.rmtree(tmp, ignore_errors=True)
+    if os.path.exists(kok + ".txt"):  # açıklama kartlı videoya göre yazılmıştı (merkezde yarın da vardı); bu videoda yalnız o gün var
+        c = open(kok + ".txt", encoding="utf-8").read()
+        open(kok + ".txt", "w", encoding="utf-8").write(c.replace("Merkezde bugün ve yarın, tüm ilçelerde bugün 👇", f"Merkez ve {len(av.v)} ilçe, bölge bölge 👇"))
     print(f"Bölge videosu hazır ({sum(sl):.1f} sn):", a.yol)
 
 
