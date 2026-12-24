@@ -476,6 +476,11 @@ def main():
     print(f"Video hazır ({sure:.1f} sn)")
     if a.yayin:
         yayin_dosyalari(a.il, tarih, durum, merkez_ad, grp, yarin, a.cikti, mp4)
+        if a.koyu_kart:  # Reels kapağı: o günün verisiyle, ilk bölgenin ilçe kartları dolu kare (hikâye görseli değişmez)
+            try:
+                AksamVideo(iv, tarih, grp=grp, duzgun=True).kapak(os.path.join(a.cikti, "reels_kapak.jpg"))
+            except Exception as e:
+                print("Yeni kapak üretilemedi, videodan alınan kare kullanılacak:", e)
 
 
 def muzik_ekle(mp4, klasor, tarih, sesli=True):

@@ -248,8 +248,13 @@ def ilce_veri(veri, ad, t):
 
 
 class AksamVideo:
-    def __init__(self, veri, tarih, tur=None, grp=None):
+    KAPAK_YER = (49, 152, 49 + 982, 152 + 1746)  # kapakta karenin oturduğu yer (%91, 3:4 profil ızgarasının içinde)
+
+    def __init__(self, veri, tarih, tur=None, grp=None, duzgun=False):
+        """duzgun=True (kapak): Türkçe büyük harf (İLÇELERİ, CUMARTESİ) ve haritada ikonların altında kalmayan ilçe adları."""
         from il_harita import Harita, gruplar
+        from okul_anim import buyuk
+        self.duzgun = duzgun; self.BUYUK = buyuk if duzgun else str.upper
         self.veri, self.tarih, self.t = veri, tarih, tarih.isoformat()
         self.m = veri["merkez"][self.t]; self.tur = tur or tur_bul(self.m.get("hadise")); T = TEMA[self.tur]
         geo = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "veri", "ilce_sinirlari", "Sivas.json"), encoding="utf-8"))
@@ -258,13 +263,15 @@ class AksamVideo:
         self.efekt = Efekt(self.tur)
         # sabit arka katman: zemin, rozetler, başlık, merkez kartı, boş cam panel, kaynak
         img = zemin()  # tüm havalarda örnek görseldeki lacivert-mavi zemin; hava farkı efekt ve ikonlarda
+        if duzgun:  # kapakta kare küçültülüp yerleştirilir; zemin o yere göre alınır ki birleşme izi olmasın
+            img = img.crop(self.KAPAK_YER).resize((W, H), Image.LANCZOS)
         d = ImageDraw.Draw(img); f = font("ExtraBold", 32)
         yazi = "@sivasta.hava.nasil"; w = int(d.textlength(yazi, font=f)) + 66
         altin_rozet(img, 70 + w // 2, 120, yazi, f, pad=33, h=64)
         fb = metni_sigdir(d, "SİVAS'TA HAVA NASIL?", "Black", 88, W - 120)
         d.text((W // 2 + 3, 240), "SİVAS'TA HAVA NASIL?", font=fb, fill=(0, 0, 30), anchor="mm")
         d.text((W // 2, 235), "SİVAS'TA HAVA NASIL?", font=fb, fill="white", anchor="mm")
-        altin_rozet(img, W // 2, 288, f"YARIN • {tarih.day} {AY[tarih.month].upper()} {GUN[tarih.weekday()].upper()}",
+        altin_rozet(img, W // 2, 288, f"YARIN • {tarih.day} {self.BUYUK(AY[tarih.month])} {self.BUYUK(GUN[tarih.weekday()])}",
                     font("Black", 50), pad=44, h=88)  # tarih büyük ve belirgin
         d = ImageDraw.Draw(img)
         # merkez kartı (video boyunca sabit)
@@ -272,9 +279,9 @@ class AksamVideo:
         d = ImageDraw.Draw(img); ad, tip = HADISE.get(self.m.get("hadise") or "", ("Değişken", "bulut"))
         self.merkez_tip = tip  # ikon her karede çizilir (bulut altındaki kar/yağmur hareket etsin)
         d.text((280, 428), "SİVAS MERKEZ", font=font("Black", 34), fill=(255, 214, 90))
-        d.text((280, 472), ad, font=metni_sigdir(d, ad, "ExtraBold", 44, 440), fill="white")
         fs = font("Black", 112); ust = f"{self.m['max']}°"; alt = f" / {self.m['min']}°"
         sx = W - 80 - d.textlength(ust, font=fs) - d.textlength(alt, font=font("Black", 64))
+        d.text((280, 472), ad, font=metni_sigdir(d, ad, "ExtraBold", 44, min(440, sx - 300) if duzgun else 440), fill="white")
         d.text((sx, 458), ust, font=fs, fill="white")
         d.text((sx + d.textlength(ust, font=fs), 500), alt, font=font("Black", 64), fill=(190, 210, 255))
         d.text((280, 540), "en yüksek / en düşük", font=font("Bold", 30), fill=(190, 210, 255))
@@ -335,7 +342,7 @@ class AksamVideo:
             out.append((t, t + s, g, a)); t += s
         return out
 
-    def kare(self, t, plan):
+    def kare(self, t, plan, efekt=True):
         from okul_anim import ease
         i = max(j for j, p in enumerate(plan) if p[0] <= t); b, e, g, adlar = plan[i]
         hedef = self.kamera(adlar); once = self.kamera(plan[i - 1][3]) if i else hedef
@@ -357,6 +364,8 @@ class AksamVideo:
         d = ImageDraw.Draw(img)
         gosterilen = adlar if adlar else [self.merkez_ad] + [z for _, zz in self.grp for z in zz]
         buyuk = adlar is not None
+        if buyuk and self.duzgun:
+            self._harita_adlari(img, adlar, P); gosterilen = []
         for k, ad in enumerate(gosterilen):
             v = ilce_veri(self.veri, "Sivas" if ad == self.merkez_ad else ad, self.t)
             if not v: continue
@@ -373,7 +382,7 @@ class AksamVideo:
                 d.text((x, y + 24), "Merkez", font=font("ExtraBold", 22), fill=(20, 34, 80), anchor="mm", stroke_width=3, stroke_fill="white")
         # bölge başlığı + ilçe kartları
         if g:
-            altin_rozet(img, W // 2, y0 - 34, g.upper(), font("Black", 32), pad=30, h=60)
+            altin_rozet(img, W // 2, y0 - 34, self.BUYUK(g), font("Black", 32), pad=30, h=60)
             n = len(adlar); kol = 3; kw, kh = (W - 100 - 2 * 14) // kol, 122
             for k, ad in enumerate(adlar):
                 gec = max(0.0, min(1.0, (t - b - .6 - .35 * k) / .3))
@@ -388,9 +397,45 @@ class AksamVideo:
                 fu = font("Black", 50); u = f"{v['max']}°"
                 d.text((cx_ + 90, cy_ + 48), u, font=fu, fill="white")
                 d.text((cx_ + 92 + d.textlength(u, font=fu), cy_ + 66), f"/ {v['min']}°", font=font("Black", 32), fill=(190, 210, 255))
-        self.efekt.ciz(img, t)
+        if efekt: self.efekt.ciz(img, t)
         hava_bot.FAZ = None
         return img.convert("RGB")
+
+    def _harita_adlari(self, img, adlar, P, sz=80):
+        """Önce ikonlar, sonra adlar; her ad ikonunun altında/üstünde/yanında, başka ikon ve adlarla en az çakışan yere yazılır."""
+        import itertools
+        f = font("Black", 26); d = ImageDraw.Draw(img); x0, y0, x1, y1 = PANEL
+        var = [(ad, v, *P(self.h.merkez[ad])) for ad in adlar if (v := ilce_veri(self.veri, ad, self.t))]
+        ik = [(x - sz * .42, y - sz * .78, x + sz * .5, y + sz * .12) for _, _, x, y in var]
+        def yerler(ad, x, y):
+            w = d.textlength(ad, font=f) / 2 + 5; h = 18; ym = y - sz * .33
+            return [(cx - w, cy - h, cx + w, cy + h) for cx, cy in
+                    ((x, y + 28), (x, y - sz * .78 - 16), (x + sz * .52 + w, ym), (x - sz * .46 - w, ym))]
+        def ort(a, b):
+            return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        aday = [yerler(ad, x, y) for ad, _, x, y in var]
+        def ceza(sec):
+            q = [aday[i][j] for i, j in enumerate(sec)]
+            c = sum((0, 60, 90, 90)[j] for j in sec)  # eşitse adı ikonun altında bırak
+            c += sum(ort(a, b) for a in q for b in ik) + sum(ort(a, b) for a, b in itertools.combinations(q, 2))
+            return c + sum(9999 for a in q if a[0] < x0 + 14 or a[2] > x1 - 14 or a[1] < y0 + 30 or a[3] > y1 - 14)
+        sec = min(itertools.product(range(4), repeat=len(var)), key=ceza)
+        for _, v, x, y in var:
+            ikon(ImageDraw.Draw(img), HADISE.get(v.get("hadise") or "", ("", "bulut"))[1], x, y - sz * .35, sz)
+        d = ImageDraw.Draw(img)
+        for (ad, *_), ye, j in zip(var, aday, sec):
+            q = ye[j]
+            d.text(((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), ad, font=f, fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
+
+    def kapak(self, yol):
+        """Reels kapağı (duzgun=True ile kurulur): ilk bölgenin bütün ilçe kartları dolu karesi. Profil ızgarası kapağın
+        ortasından 3:4 kestiği için (y 240-1680) içerik %91'e küçültülüp bu alana alınır; kar/yağmur yazıları örtmesin diye soluk."""
+        x0, y0, x1, y1 = self.KAPAK_YER
+        out = zemin()
+        out.paste(self.kare(9.0, self.plan([1.0, 10.0]), efekt=False).resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+        ef = Image.new("RGBA", out.size, (0, 0, 0, 0)); self.efekt.ciz(ef, 9.0)
+        ef.putalpha(ef.getchannel("A").point(lambda a: int(a * .4))); out.alpha_composite(ef)
+        out.convert("RGB").save(yol, quality=93)
 
     def video(self, yol, sureler=None, fps=24):
         sureler = sureler or [2.5] + [4.0] * len(self.grp) + [2.5]
