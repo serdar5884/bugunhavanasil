@@ -5,7 +5,8 @@ yetişmeyen ya da hata veren sayfaları 07:17'deki gunluk_hava.yml tamamlar.
 
   python ortak_sabah.py basla               bugünün işi başladı diye yazar (ikinci kez tetiklenmesin)
   python ortak_sabah.py uret [--deneme]     bekleyen sayfa varsa bütün illerin videolarını hazırlar
-  python ortak_sabah.py paylas [--saat 06:00] [--deneme]"""
+  python ortak_sabah.py paylas [--saat 06:00] [--deneme]
+Her paylaşımdan önce MGM tahminine yeniden bakılır; video hazırlandıktan sonra değiştiyse o ilin videoları yenilenir."""
 import datetime, json, os, subprocess, sys, tempfile, time
 
 TR = datetime.timezone(datetime.timedelta(hours=3))
@@ -13,6 +14,7 @@ DURUM = "ortak_durum.json"
 IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
 DENEME = "--deneme" in sys.argv
+YALNIZ = sys.argv[sys.argv.index("--il") + 1] if "--il" in sys.argv else None   # elle denemek için tek il
 
 
 def simdi(): return datetime.datetime.now(TR)
@@ -51,9 +53,54 @@ def durum_yaz(degistir):
     raise RuntimeError("ortak durum yazılamadı")
 
 
+def ortaklar(): return {k: v for k, v in oku("ortaklar.json", {}).items() if not YALNIZ or k == YALNIZ}
+
+
+def tahmin(il):
+    """Karttaki MGM değerleri: merkez bugün + yarın, ilçeler bugün"""
+    from il_ozel import veri_cek
+    m, ilc = veri_cek(il); g = simdi().date() + datetime.timedelta(days=1 if DENEME else 0)
+    t, y = g.isoformat(), (g + datetime.timedelta(days=1)).isoformat()
+    sec = lambda v: [v.get(k) for k in ("hadise", "max", "min")] if v else None
+    return {"merkez": sec(m.get(t)), "yarin": sec(m.get(y)), "ilceler": {a: sec(v.get(t)) for a, v in sorted(ilc.items())}}
+
+
+def il_uret(il):
+    """İlin bütün sayfalarının videoları; kullanılan tahmin tahmin.json'a yazılır"""
+    ort, hk = ortaklar()[il], oku("hikaye_ortaklar.json", {}); n = len(ort) + len([x for x in hk.get(il, []) if x not in ort])
+    kl = f"yayin/il_ozel/{il}"; os.makedirs(kl, exist_ok=True)
+    try:
+        v = dict(tahmin(il), alindi=f"{simdi():%Y-%m-%d %H:%M}")
+    except Exception as e:
+        print(f"{il} tahmini okunamadı:", e); v = {}
+    json.dump(v, open(f"{kl}/tahmin.json", "w", encoding="utf-8"), ensure_ascii=False)
+    r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if DENEME else "1", "--video", "--varyant", str(n), "--cikti", kl])
+    if r.returncode: print(f"{il} görseli üretilemedi")
+
+
+def tazele(ip, il):
+    """Video hazırlandıktan sonra MGM tahmini değiştiyse ilin videolarını yeniler. MGM'ye ulaşılamazsa hazır videoyla devam."""
+    eski = oku(f"yayin/il_ozel/{il}/tahmin.json", {})
+    try:
+        yeni = tahmin(il)
+    except Exception as e:
+        return print(f"{il}: tahmin yeniden okunamadı, hazır video kullanılıyor:", e)
+    if not yeni["merkez"] or not eski or all(eski.get(k) == yeni[k] for k in yeni):
+        return print(f"{il}: tahmin aynı ({eski.get('alindi', '?')} -> {simdi():%H:%M})")
+    print(f"{il}: MGM tahmini değişti ({eski.get('alindi', '?')} -> {simdi():%H:%M}), videolar yenileniyor", flush=True)
+    il_uret(il)
+    if DENEME: return
+    subprocess.run(["git", "add", f"yayin/il_ozel/{il}"], check=True)  # kapak görseli adresi son commit'ten alınır
+    if subprocess.run(["git", "-c", "user.name=hava-bot", "-c", "user.email=hava-bot@users.noreply.github.com", "commit", "-qm", f"{il} görselleri yenilendi"]).returncode == 0:
+        for i in range(6):
+            if subprocess.run("git pull --rebase --autostash -q origin main && git push -q origin HEAD:main", shell=True).returncode == 0: break
+            time.sleep(3 + i)
+    ip._MEDYA_SHA = None
+
+
 def bekleyen(d):
     """[(il, k, sayfa)]: önce her ilin 1. sayfası, sonra 2. sayfaları..."""
-    ort = oku("ortaklar.json", {}); L = []
+    ort = ortaklar(); L = []
     for k in range(max([len(v) for v in ort.values()] or [0])):
         for il, sayfalar in ort.items():
             if k < len(sayfalar) and d["sayfa"].get(sayfalar[k], {}).get("durum") not in ("paylasildi", "belirsiz"):
@@ -65,12 +112,7 @@ def uret():
     d = {"tarih": bugun(), "sayfa": {}} if DENEME else durum_uzak()
     if not bekleyen(d):
         return print("Ortak Reels bugün zaten paylaşılmış, üretim atlandı")
-    hk, gun = oku("hikaye_ortaklar.json", {}), "2" if DENEME else "1"
-    for il, ort in oku("ortaklar.json", {}).items():
-        n = len(ort) + len([x for x in hk.get(il, []) if x not in ort])
-        r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", gun, "--video", "--varyant", str(n),
-                            "--cikti", f"yayin/il_ozel/{il}"])
-        if r.returncode: print(f"{il} görseli üretilemedi")
+    for il in ortaklar(): il_uret(il)
     if os.environ.get("GITHUB_ENV"):  # hikâye dosyaları yalnız videolar bu çalışmada üretildiyse güncellenir
         open(os.environ["GITHUB_ENV"], "a").write("ORTAK_URETILDI=1\n")
 
@@ -119,10 +161,11 @@ def paylas(saat=None):
         x = min(L, key=lambda y: (max(acik(y), t), L.index(y))); L.remove(x); il, k, sayfa = x
         bek = acik(x) - t
         if DENEME:
-            print(f"DENEME {il} {k + 1}. sayfa @{sayfa}", "video var" if os.path.exists(gorsel(il, k)[:-4] + ".mp4") else "VİDEO YOK"); continue
+            tazele(ip, il); print(f"DENEME {il} {k + 1}. sayfa @{sayfa}", "video var" if os.path.exists(gorsel(il, k)[:-4] + ".mp4") else "VİDEO YOK"); continue
         if not os.path.exists(gorsel(il, k)[:-4] + ".mp4"):
             print(f"{il} @{sayfa}: video yok, atlandı"); continue
         if bek > 0: time.sleep(bek)
+        tazele(ip, il)
 
         def tut(d):
             s = d["sayfa"].get(sayfa, {})

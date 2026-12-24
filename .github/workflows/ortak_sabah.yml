@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       deneme: {description: "Paylaşmadan dene (evet/hayır)", default: "hayır"}
+      il: {description: "Yalnız bu il (boşsa hepsi)", default: ""}
 
 permissions:
   contents: write
@@ -15,7 +16,7 @@ concurrency:
 
 env:
   GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
-  D: ${{ inputs.deneme == 'evet' && '--deneme' || '' }}
+  D: ${{ inputs.deneme == 'evet' && '--deneme' || '' }} ${{ inputs.il && format('--il {0}', inputs.il) || '' }}
 
 jobs:
   ortak:
