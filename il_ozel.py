@@ -41,7 +41,7 @@ TEMALAR = [
          kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -422,7 +422,8 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         cam([x, yk, x + kw, yk + kh])
         mt, tp = HADISE.get(v["hadise"] or "", (v["hadise"] or "-", "bulut"))
         ikon(d, tp, x + 82, yk + 122, 140)
-        d.text((x + 160, yk + 18), f"{etk} · {GUN_KISA[dt.weekday()]}", font=font("ExtraBold", 34), fill=vurgu)
+        gt = f"{etk} · {GUN_KISA[dt.weekday()]}"
+        d.text((x + 160, yk + 18), gt, font=metni_sigdir(d, gt, "ExtraBold", 34, kw - 184), fill=vurgu)
         fs = font("ExtraBold", 96)
         d.text((x + 156, yk + 54), f"{v['max']}°", font=fs, fill=yazi)
         d.text((x + 164 + d.textlength(f"{v['max']}°", font=fs), yk + 98), f"/{v['min']}°", font=font("Bold", 42),
@@ -460,7 +461,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     sut = 4 if n > 18 or (bina and n > 6) else 3 if n > 4 else 2
     gap = 14
     satir = max(1, (n + sut - 1) // sut)
-    alt_s = ALT2 - 190 - ((int(bina.height * .5) if bina.height > 200 else BINA_PAY) if bina else 0)
+    alt_s = ALT2 - 190 - ((int(bina.height * YAPI_AYAR.get(il, (1, .5))[1]) if bina.height > 200 else BINA_PAY) if bina else 0)
     ch = min(150, (alt_s - y0) / satir - gap)
     cw = (W2 - 2 * M2 - gap * (sut - 1)) / sut
     if bina:  # yapılar ilçe kartlarının arkasında, alttaki bantların üstünde
@@ -474,10 +475,13 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         mt, tp = HADISE.get(v["hadise"] or "", (v["hadise"] or "-", "bulut"))
         ikon(d, tp, x + 50, y + ch / 2, int(min(84, ch * .66, cw * .3)))
         d.text((x + 98, y + ch * .30), v["il"], font=metni_sigdir(d, v["il"], "ExtraBold", 33, cw - 112), fill=yazi, anchor="lm")
-        fb = font("ExtraBold", int(min(48, ch * .4)))
-        d.text((x + 98, y + ch * .68), f"{v['max']}°", font=fb, fill=yazi, anchor="lm")
-        d.text((x + 104 + d.textlength(f"{v['max']}°", font=fb), y + ch * .72), f"/{v['min']}°", font=font("Bold", 28),
-               fill=yazi2, anchor="lm")
+        mx_, mn_ = f"{v['max']}°", f"/{v['min']}°"
+        for o_ in ((1, .95, .9, .85, .8) if il in YAPI_AYAR else (1,)):  # "12° /-10°" dar kartta kenara taşmasın
+            fb, fk = font("ExtraBold", int(min(48, ch * .4) * o_)), font("Bold", int(28 * o_))
+            if 104 + d.textlength(mx_, font=fb) + d.textlength(mn_, font=fk) <= cw - 12:
+                break
+        d.text((x + 98, y + ch * .68), mx_, font=fb, fill=yazi, anchor="lm")
+        d.text((x + 104 + d.textlength(mx_, font=fb), y + ch * .72), mn_, font=fk, fill=yazi2, anchor="lm")
     yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
     if YUMUSAK_ZEMIN: d.text((M2 + 1, ALT2 + 4), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24), fill=(0, 0, 0, 120))
@@ -533,6 +537,7 @@ def hava_bot_faz():
 
 BINA_PAY = 130  # yapılar için ilçe alanından ayrılan yükseklik (px)
 _BINA = {}
+YAPI_AYAR = {"Kayseri": (.88, .85)}  # il: (yapı resminin ölçeği, ilçe kartlarından ayrılan pay); Erciyes kartların arkasında kalmasın
 
 
 def il_binalari(il, genislik):
@@ -541,7 +546,10 @@ def il_binalari(il, genislik):
     if os.path.exists(hazir):  # kullanıcının verdiği il resminden kesilmiş yapı şeridi (gökyüzü saydam)
         if (il, genislik) not in _BINA:
             im = Image.open(hazir).convert("RGBA")
-            _BINA[(il, genislik)] = im.resize((genislik, int(im.height * genislik / im.width)), Image.LANCZOS)
+            o = YAPI_AYAR.get(il, (1, .5))[0]; g = int(genislik * o)
+            im = im.resize((g, int(im.height * g / im.width)), Image.LANCZOS)
+            tam = Image.new("RGBA", (genislik, im.height), (0, 0, 0, 0)); tam.paste(im, ((genislik - g) // 2, 0))
+            _BINA[(il, genislik)] = tam
         return _BINA[(il, genislik)]
     if il != "Sivas":
         return None
