@@ -41,7 +41,7 @@ TEMALAR = [
          kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]

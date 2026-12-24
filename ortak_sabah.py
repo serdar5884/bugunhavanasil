@@ -1,5 +1,5 @@
 """Ortak sayfaların günlük il Reels'i: sabah 06:00'da başlar, iller sırayla döner (Serdar, 24 Ara 2026).
-Aynı ilin sayfaları arasında 10 dakika kalır (aynı içerik, Instagram kopya saymasın); farklı iller araya girer, toplam ~35 dk sürer.
+Aynı ilin sayfaları arasında 10 dakika kalır (aynı içerik, Instagram kopya saymasın); farklı iller araya girer, toplam ~36 dk sürer.
 Durum ortak_durum.json'da: her sayfaya günde bir kez. ortak_sabah.yml 05:30'da uyarilar.yml'den tetiklenir;
 yetişmeyen ya da hata veren sayfaları 07:17'deki gunluk_hava.yml tamamlar.
 
