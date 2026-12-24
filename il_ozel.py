@@ -39,11 +39,13 @@ TEMALAR = [
          kart=((247, 238, 224), (234, 221, 200)), opak=235, koyu_kart=True, baslik_renk=(200, 100, 60)),  # eski krem şablonu
     dict(ad="bordo_kart", ton=((252, 240, 242), (240, 212, 218)), oran=.88, vurgu=(255, 226, 150),
          kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
-    dict(ad="fisilti", ton=((178, 110, 230), (70, 30, 120)), oran=.62, vurgu=(255, 226, 120), kart=((124, 62, 176), (76, 32, 124)),
-         baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: mor, sayfanın logosu başlığın sağında
+    dict(ad="fisilti", ton=((90, 220, 235), (0, 80, 108)), oran=.62, vurgu=(255, 236, 110), kart=((0, 132, 158), (0, 80, 108)),
+         baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: turkuaz (Serdar seçti), logosu başlığın sağında
+    dict(ad="kayseri38", ton=((20, 60, 110), (4, 20, 42)), oran=.62, vurgu=(255, 214, 90), kart=((12, 56, 104), (5, 32, 64)),
+         baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu", "fisilti"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu", "fisilti", "kayseri38"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]

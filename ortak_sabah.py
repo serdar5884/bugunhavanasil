@@ -1,5 +1,5 @@
 """Ortak sayfaların günlük il Reels'i: sabah 06:00'da başlar, iller sırayla döner (Serdar, 24 Ara 2026).
-Aynı ilin sayfaları arasında 10 dakika kalır (aynı içerik, Instagram kopya saymasın); farklı iller araya girer, toplam ~41 dk sürer.
+Aynı ilin sayfaları arasında 10 dakika kalır (aynı içerik, Instagram kopya saymasın); farklı iller araya girer, toplam ~52 dk sürer.
 Durum ortak_durum.json'da: her sayfaya günde bir kez. ortak_sabah.yml 05:30'da uyarilar.yml'den tetiklenir;
 yetişmeyen ya da hata veren sayfaları 07:17'deki gunluk_hava.yml tamamlar.
 
@@ -12,6 +12,7 @@ import datetime, json, os, subprocess, sys, tempfile, time
 TR = datetime.timezone(datetime.timedelta(hours=3))
 DURUM = "ortak_durum.json"
 IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
+BOLGE_VIDEO = ("kayseri38haber",)     # il_bolge_video.py ile haritalı video
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
 DENEME = "--deneme" in sys.argv
 YALNIZ = sys.argv[sys.argv.index("--il") + 1] if "--il" in sys.argv else None   # elle denemek için tek il
@@ -76,6 +77,14 @@ def il_uret(il):
     json.dump(v, open(f"{kl}/tahmin.json", "w", encoding="utf-8"), ensure_ascii=False)
     r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if DENEME else "1", "--video", "--varyant", str(n), "--cikti", kl])
     if r.returncode: print(f"{il} görseli üretilemedi")
+    for k, sayfa in enumerate(ort):  # kendi video tasarımı olan sayfa (@kayseri38haber); üretilemezse kartlı videosu kalır
+        if sayfa in BOLGE_VIDEO:
+            try:
+                r = subprocess.run([sys.executable, "-u", "il_bolge_video.py", "--il", il, "--sayfa", sayfa, "--gun", "2" if DENEME else "1",
+                                    "--yol", gorsel(il, k)[:-4] + ".mp4"], timeout=900)
+                if r.returncode: print(f"@{sayfa}: bölge videosu üretilemedi, kartlı video kullanılacak")
+            except subprocess.TimeoutExpired:
+                print(f"@{sayfa}: bölge videosu uzun sürdü, kartlı video kullanılacak")
 
 
 def tazele(ip, il):
