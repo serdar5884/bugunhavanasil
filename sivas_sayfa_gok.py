@@ -15,6 +15,31 @@ GK = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 LACI = (15, 28, 55); MAVI = (26, 86, 200); SARI = (255, 205, 40)
 HESAP = "@sivasta.hava.nasil"
 
+# Serdar (24 Ara): sabah kartı @adanahaber_tv ortak Reels'indeki mavi tema ile (yumuşak geçişli hareketli zemin, mavi cam kartlar,
+# beyaz yazı, sarı vurgu). Yalnız sabah kartında (kare / video) açılır; duyuru kartları bu dosyadaki eski açık görünümü kullanır.
+MAVI_TEMA = True
+_MT = False
+YAZI_MT, VURGU_MT, KART_MT = (255, 255, 255), (255, 236, 110), ((80, 160, 235), (45, 115, 205))
+
+
+def _tema(ac):
+    global _MT
+    _MT = bool(ac and MAVI_TEMA)
+
+
+def yazi_rengi(): return YAZI_MT if _MT else LACI
+def vurgu_rengi(): return VURGU_MT if _MT else LACI
+
+
+def sahne_mt(veri, tarih, tur=None):
+    """Mavi tema zemini: merkezin havası; ilçelerde kar/yağmur varsa azı da görünür. Döner: (sahne, ek_yagmur, ek_kar)"""
+    ts = tarih.isoformat(); tipler = [HADISE.get(v[ts].get("hadise") or "", ("", ""))[1] for v in veri["ilceler"].values() if ts in v]
+    tip = HADISE.get(veri["merkez"].get(ts, {}).get("hadise") or "", ("", "bulut"))[1]; tipler.append(tip)
+    if tur: tip = tur; tipler = [tur]
+    sahne = {"gunes": "gunesli", "az_bulut": "parcali", "bulut": "bulutlu", "yagmur": "yagmurlu", "karla_yagmur": "karli", "kar": "karli",
+             "firtina": "firtinali", "sis": "sisli"}.get(tip, "bulutlu")
+    return sahne, any(x in ("yagmur", "firtina", "karla_yagmur") for x in tipler), any(x in ("kar", "karla_yagmur") for x in tipler)
+
 # yerleşim
 Y_TARIH, Y_MK, H_MK = 322, 372, 196
 Y_YORUM, H_YORUM = 586, 176
@@ -99,7 +124,8 @@ def foto_sec(tur, tarih=None):
 
 
 class Gokyuzu:
-    def __init__(self, tur, duz=None, ruzgar=False, foto=None, tarih=None):
+    def __init__(self, tur, duz=None, ruzgar=False, foto=None, tarih=None, yumusak=None):
+        self.yumusak = yumusak  # (sahne, ek_yagmur, ek_kar): mavi temanın hareketli zemini
         self.tur = tur; ust, alt, n, ton = GOK[tur]; self.duz = duz; self.ruzgar = ruzgar or tur == "firtina"
         self.foto = foto_sec(tur, tarih) if foto else None
         if self.foto: duz = duz or (0, 0, 0); self.duz = duz
@@ -122,15 +148,23 @@ class Gokyuzu:
         x0, y0 = (W - w) // 2, int((H - h) * .4)
         return self.foto.crop((x0, y0, x0 + w, y0 + h)).resize((W, H), Image.BILINEAR)
 
+    def ruzgar_ciz(self, d, t, renk):
+        for k, p in enumerate(self.yag[:14]):
+            y0 = (p["y"] * .9 + 60) % (H - 100); L = 260 + p["L"] * 4; x = (p["x"] * 2 + (700 + p["v"] * .3) * t) % (W + L + 200) - L - 100
+            pts = [(x + L * u, y0 + 22 * math.sin(u * math.pi * 1.6 + k + t * 2)) for u in [i / 16 for i in range(17)]]
+            d.line(pts, fill=renk, width=5, joint="curve")
+
     def kare(self, t):
+        if self.yumusak:
+            import yumusak_zemin
+            sahne, yag, kar = self.yumusak
+            img = yumusak_zemin.zemin("gokyuzu", sahne, (t / 6) % 1, W, H, ek_yagmur=yag, ek_kar=kar)  # 6 sn dikişsiz döngü
+            if self.ruzgar and self.tur != "firtina": self.ruzgar_ciz(ImageDraw.Draw(img, "RGBA"), t, (255, 255, 255, 70))
+            return img.convert("RGBA")
         img = self.foto_kare(t) if self.foto else self.zemin.copy()
         if self.duz:  # düz zemin: bulut, güneş, sis bandı yok; havaya göre kar / yağmur / rüzgar hareket eder
             d = ImageDraw.Draw(img, "RGBA")
-            if self.ruzgar:
-                for k, p in enumerate(self.yag[:14]):
-                    y0 = (p["y"] * .9 + 60) % (H - 100); L = 260 + p["L"] * 4; x = (p["x"] * 2 + (700 + p["v"] * .3) * t) % (W + L + 200) - L - 100
-                    pts = [(x + L * u, y0 + 22 * math.sin(u * math.pi * 1.6 + k + t * 2)) for u in [i / 16 for i in range(17)]]
-                    d.line(pts, fill=(255, 255, 255, 120) if self.foto else (150, 170, 200, 150), width=5, joint="curve")
+            if self.ruzgar: self.ruzgar_ciz(d, t, (255, 255, 255, 120) if self.foto else (150, 170, 200, 150))
             if self.tur == "kar":
                 for p in self.kar:
                     y = (p["y"] + p["v"] * t) % (H + 40) - 20; x = p["x"] + (60 if self.ruzgar else 18) * math.sin(t * 1.3 + p["ph"]); r = p["r"]
@@ -182,16 +216,30 @@ def cam_kart(img, kutu, r=30, alfa=222):
     img.alpha_composite(g.filter(ImageFilter.GaussianBlur(10)))
     k = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0)); kd = ImageDraw.Draw(k)
     hh = y1 - y0
-    for y in range(hh):
+    if _MT:
+        alfa = 192
+        for y in range(hh):
+            kd.line([(0, y), (x1 - x0, y)], fill=tuple(int(a + (b - a) * y / hh) for a, b in zip(*KART_MT)) + (alfa,))
+    else:
+      for y in range(hh):
         c = int(255 - 18 * y / hh); kd.line([(0, y), (x1 - x0, y)], fill=(c - 6, c, 255, alfa))
     m = Image.new("L", k.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=r, fill=255)
     k.putalpha(Image.fromarray(np.minimum(np.array(k.split()[3]), np.array(m))))
     img.alpha_composite(k, (x0, y0))
-    ImageDraw.Draw(img, "RGBA").rounded_rectangle([x0, y0, x1, y1], radius=r, outline=(255, 255, 255, 235), width=3)
+    ImageDraw.Draw(img, "RGBA").rounded_rectangle([x0, y0, x1, y1], radius=r, outline=(255, 255, 255, 110 if _MT else 235), width=2 if _MT else 3)
 
 
-def baslik(img, tarih):
-    """Başlık bloğu ortalı (Serdar, 22 Ara): BUGÜN HAVA NASIL?, büyük SİVAS, koyu rozette büyük tarih."""
+def baslik_mt(img):
+    """Mavi tema başlığı: sarı BUGÜN HAVA NASIL?, gölgeli beyaz SİVAS (ortak Reels'teki gibi)"""
+    gl = Image.new("RGBA", img.size, (0, 0, 0, 0)); g = ImageDraw.Draw(gl); f1, fs = font("Black", 54), font("Black", 172)
+    yer = (((W // 2, 44), "BUGÜN HAVA NASIL?", f1, VURGU_MT), ((W // 2, 104), "SİVAS", fs, YAZI_MT))
+    for (x, y), s_, f, _ in yer: g.text((x + 3, y + 7), s_, font=f, fill=(6, 18, 52, 190), anchor="mt")
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(5))); d = ImageDraw.Draw(img, "RGBA")
+    for (x, y), s_, f, renk in yer:
+        d.text((x + 2, y + 5), s_, font=f, fill=(10, 24, 60), anchor="mt"); d.text((x, y), s_, font=f, fill=renk, anchor="mt")
+
+
+def baslik_acik(img):
     d = ImageDraw.Draw(img, "RGBA")
     f1 = font("Black", 52); d.text((W // 2, 46), "BUGÜN HAVA NASIL?", font=f1, fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 200), anchor="mt")
     # SİVAS: beyaz kontur, mavi geçişli yazı, altında sarı kavis
@@ -206,6 +254,13 @@ def baslik(img, tarih):
     d = ImageDraw.Draw(img, "RGBA"); d.text((x, y), txt, font=fs, fill=(255, 255, 255), stroke_width=12, stroke_fill=(255, 255, 255))
     m = Image.new("L", img.size, 0); ImageDraw.Draw(m).text((x, y), txt, font=fs, fill=255)
     gr = gradyan((60, 120, 235), (10, 45, 150)); img.paste(gr, (0, 0), m)
+
+
+def baslik(img, tarih):
+    """Başlık bloğu ortalı (Serdar, 22 Ara): BUGÜN HAVA NASIL?, büyük SİVAS, koyu rozette büyük tarih."""
+    if _MT: baslik_mt(img)
+    else: baslik_acik(img)
+    d = ImageDraw.Draw(img, "RGBA")
     # tarih: koyu lacivert rozet, büyük ve kalın beyaz yazı, sarı takvim simgesi
     ft = font("ExtraBold", 48); yazi = f"{tarih.day} {AY[tarih.month]} {tarih.year}, {GUN[tarih.weekday()]}"
     tw = d.textlength(yazi, font=ft); rh = 72; rw = tw + 128; rx = (W - rw) / 2; ry = Y_TARIH - rh / 2
@@ -226,10 +281,10 @@ def merkez_kart(img, kutu, etiket, v):
     ad, tip = HADISE.get((v or {}).get("hadise") or "", ("Değişken", "bulut"))
     ikon(d, tip, x0 + 105, (y0 + y1) / 2, 150); d = ImageDraw.Draw(img, "RGBA")
     tx = x0 + 200
-    d.text((tx, y0 + 22), etiket, font=font("Black", 34), fill=LACI)
-    f = font("Black", 96); mx = drc((v or {}).get("max")); d.text((tx, y0 + 52), mx, font=f, fill=LACI)
-    d.text((tx + d.textlength(mx, font=f) + 8, y0 + 98), f"/ {drc((v or {}).get('min'))}", font=font("Bold", 42), fill=LACI)
-    fa = metni_sigdir(d, ad, "ExtraBold", 34, x1 - tx - 20); d.text((tx, y0 + 150), ad, font=fa, fill=LACI)
+    d.text((tx, y0 + 22), etiket, font=font("Black", 34), fill=vurgu_rengi())
+    f = font("Black", 96); mx = drc((v or {}).get("max")); d.text((tx, y0 + 52), mx, font=f, fill=yazi_rengi())
+    d.text((tx + d.textlength(mx, font=f) + 8, y0 + 98), f"/ {drc((v or {}).get('min'))}", font=font("Bold", 42), fill=yazi_rengi())
+    fa = metni_sigdir(d, ad, "ExtraBold", 34, x1 - tx - 20); d.text((tx, y0 + 150), ad, font=fa, fill=yazi_rengi())
 
 
 def sar(d, metin, f, gen):
@@ -246,26 +301,26 @@ def yorum_kutusu(img, metin):
     kutu = (52, Y_YORUM, W - 52, Y_YORUM + H_YORUM); cam_kart(img, kutu, r=30, alfa=232)
     d = ImageDraw.Draw(img, "RGBA")
     for bo in (36, 33, 30, 28, 26):
-        f = font("Bold", bo); sat = sar(d, metin, f, W - 190); lh = int(bo * 1.3)
+        f = font("Bold", bo); sat = sar(d, metin, f, W - 52 - 24 - 144); lh = int(bo * 1.3)
         if len(sat) * lh + 26 <= H_YORUM: break
     # sol kenarda konuşma balonu simgesi
-    d.rounded_rectangle([74, Y_YORUM + H_YORUM / 2 - 26, 122, Y_YORUM + H_YORUM / 2 + 14], radius=10, fill=MAVI)
-    d.polygon([(84, Y_YORUM + H_YORUM / 2 + 12), (84, Y_YORUM + H_YORUM / 2 + 28), (100, Y_YORUM + H_YORUM / 2 + 12)], fill=MAVI)
-    for i in range(3): d.ellipse([84 + i * 12, Y_YORUM + H_YORUM / 2 - 10, 92 + i * 12, Y_YORUM + H_YORUM / 2 - 2], fill=(255, 255, 255))
+    d.rounded_rectangle([74, Y_YORUM + H_YORUM / 2 - 26, 122, Y_YORUM + H_YORUM / 2 + 14], radius=10, fill=VURGU_MT if _MT else MAVI)
+    d.polygon([(84, Y_YORUM + H_YORUM / 2 + 12), (84, Y_YORUM + H_YORUM / 2 + 28), (100, Y_YORUM + H_YORUM / 2 + 12)], fill=VURGU_MT if _MT else MAVI)
+    for i in range(3): d.ellipse([84 + i * 12, Y_YORUM + H_YORUM / 2 - 10, 92 + i * 12, Y_YORUM + H_YORUM / 2 - 2], fill=(24, 60, 130) if _MT else (255, 255, 255))
     y0 = Y_YORUM + H_YORUM / 2 - len(sat) * lh / 2
     for j, s in enumerate(sat):
-        d.text((144, y0 + j * lh + lh * .08), s, font=f, fill=LACI)
+        d.text((144, y0 + j * lh + lh * .08), s, font=f, fill=yazi_rengi())
 
 
 def ilce_tile(ad, v, soguk=False):
     tl = Image.new("RGBA", (IW + 24, IH + 24), (0, 0, 0, 0)); cam_kart(tl, (8, 6, IW + 8, IH + 6), r=24, alfa=228)
     d = ImageDraw.Draw(tl, "RGBA")
-    if soguk: d.rounded_rectangle([8, 6, IW + 8, IH + 6], radius=24, outline=(40, 120, 230, 255), width=5)
+    if soguk: d.rounded_rectangle([8, 6, IW + 8, IH + 6], radius=24, outline=(232, 248, 255, 255) if _MT else (40, 120, 230, 255), width=5)
     tip = HADISE.get((v or {}).get("hadise") or "", ("", "bulut"))[1]
     ikon(d, tip, 56, 6 + IH / 2 + 4, 76); d = ImageDraw.Draw(tl, "RGBA")
-    fa = metni_sigdir(d, ad, "ExtraBold", 31, IW - 100); d.text((98, 22), ad, font=fa, fill=LACI)
-    f = font("Black", 44); mx = drc((v or {}).get("max")); d.text((98, 58), mx, font=f, fill=LACI)
-    d.text((98 + d.textlength(mx, font=f) + 4, 74), f"/ {drc((v or {}).get('min'))}", font=font("Bold", 26), fill=LACI)
+    fa = metni_sigdir(d, ad, "ExtraBold", 31, IW - 100); d.text((98, 22), ad, font=fa, fill=yazi_rengi())
+    f = font("Black", 44); mx = drc((v or {}).get("max")); d.text((98, 58), mx, font=f, fill=yazi_rengi())
+    d.text((98 + d.textlength(mx, font=f) + 4, 74), f"/ {drc((v or {}).get('min'))}", font=font("Bold", 26), fill=yazi_rengi())
     return tl
 
 
@@ -295,6 +350,8 @@ def bina_seridi():
 
 
 def alt_bant(img):
+    global _MT
+    mt, _MT = _MT, False  # yorum bandı mavi temada da açık renk (ortak Reels'teki gibi)
     d = ImageDraw.Draw(img, "RGBA")
     # yorum çağrısı
     k = (96, Y_PIL, W - 96, Y_PIL + 62); cam_kart(img, k, r=31, alfa=238); d = ImageDraw.Draw(img, "RGBA")
@@ -316,7 +373,9 @@ def alt_bant(img):
     d.text((176, y0 + 16), "Takip edip bildirimleri açarak destek ol!", font=metni_sigdir(d, "Takip edip bildirimleri açarak destek ol!", "Black", 40, x1 - 200), fill=LACI)
     d.text((176, y0 + 66), f"Sevdiklerinle paylaş • {HESAP}", font=font("Bold", 34), fill=LACI)
     fk = font("Bold", 26); kt = "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) - İlçe tahminleri"
-    d.text((W / 2 - d.textlength(kt, font=fk) / 2, y1 + 14), kt, font=fk, fill=LACI, stroke_width=2, stroke_fill=(255, 255, 255, 150))
+    d.text((W / 2 - d.textlength(kt, font=fk) / 2, y1 + 14), kt, font=fk, fill=YAZI_MT if mt else LACI, stroke_width=2,
+           stroke_fill=(10, 30, 80, 120) if mt else (255, 255, 255, 150))
+    _MT = mt
 
 
 def ilce_listesi(veri, ts):
@@ -339,8 +398,13 @@ def on_yuz(veri, tarih, yorum, haric=-1):
     merkez_kart(img, (550, Y_MK, 1028, Y_MK + H_MK), f"YARIN • {GK[(tarih.weekday() + 1) % 7]}", veri["merkez"].get(yt))
     if yorum: yorum_kutusu(img, yorum)
     d = ImageDraw.Draw(img, "RGBA")
-    d.text((56, Y_ILCE_ET - 2), "İlçeler • Bugün", font=font("Black", 40), fill=LACI, stroke_width=3, stroke_fill=(255, 255, 255, 170))
-    b = sivas_yapilari(); img.alpha_composite(b, (0, Y_PIL + 24 - b.height))  # minareli Sivas yapıları, kartların arkasında
+    d.text((56, Y_ILCE_ET - 2), "İlçeler • Bugün", font=font("Black", 40), fill=vurgu_rengi(), stroke_width=3,
+           stroke_fill=(10, 30, 80, 130) if _MT else (255, 255, 255, 170))
+    b = sivas_yapilari()
+    if _MT:
+        import yumusak_zemin
+        b = yumusak_zemin.yapi_uyumu("gokyuzu", sahne_mt(veri, tarih)[0], b)
+    img.alpha_composite(b, (0, Y_PIL + 24 - b.height))  # minareli Sivas yapıları, kartların arkasında
     il = ilce_listesi(veri, ts)
     mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
     for i, (a, v) in enumerate(il):
@@ -361,12 +425,27 @@ def guvenli(fg):
 
 def kare(veri, tarih, yorum, tur=None):
     tip = HADISE.get(veri["merkez"].get(tarih.isoformat(), {}).get("hadise") or "", ("", "bulut"))[1]
-    g = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih), FOTO_ZEMIN, tarih).kare(1.0); g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
+    _tema(True)
+    try:
+        g = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih), FOTO_ZEMIN, tarih, yumusak=_MT and sahne_mt(veri, tarih, tur)).kare(1.0)
+        g.alpha_composite(guvenli(on_yuz(veri, tarih, yorum))); return g.convert("RGB")
+    finally:
+        _tema(False)
 
 
-def video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
+def video(*a, **k):
+    """Sabah videosu; mavi tema yalnız bu çizim sürerken açık"""
+    _tema(True)
+    try:
+        return _video(*a, **k)
+    finally:
+        _tema(False)
+
+
+def _video(veri, tarih, yol, yorum, sure=16, fps=24, tur=None):
+    if _MT: fps = 30  # damla/kar akıcı görünsün
     ts = tarih.isoformat(); tip = HADISE.get(veri["merkez"].get(ts, {}).get("hadise") or "", ("", "bulut"))[1]
-    gok = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih), FOTO_ZEMIN, tarih); il = ilce_listesi(veri, ts)
+    gok = Gokyuzu(tur or hava_turu(tip), DUZ_ZEMIN, ruzgarli(veri, tarih), FOTO_ZEMIN, tarih, yumusak=_MT and sahne_mt(veri, tarih, tur)); il = ilce_listesi(veri, ts)
     mins = [(v["min"], a) for a, v in il if v and v.get("min") is not None]; en = min(mins)[1] if mins else None
     katman = {-1: on_yuz(veri, tarih, yorum)}; tiles = [ilce_tile(a, v, a == en) for a, v in il]
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
