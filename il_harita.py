@@ -462,7 +462,7 @@ def main():
         sureler = (max(4.2, .4 + d[0] + .5), [max(4.0, .4 + x + .5) for x in d[1:-1]], max(4.0, .4 + d[-1] + .8))
     if a.koyu_kart:  # merkez üstte sabit, bölgeler tek tek, ilçe kartları; süreler seslendirmeye göre
         from sivas_yarin_kart import AksamVideo
-        av = AksamVideo(iv, tarih, grp=grp)
+        av = AksamVideo(iv, tarih, grp=grp, duzgun=True)
         sl = ([sureler[0]] + list(sureler[1]) + [sureler[2]]) if sureler else None
         av.video(mp4, sl); sure = sum(sl or [2.5] + [4.0] * len(grp) + [2.5])
     else:
@@ -478,7 +478,7 @@ def main():
         yayin_dosyalari(a.il, tarih, durum, merkez_ad, grp, yarin, a.cikti, mp4)
         if a.koyu_kart:  # Reels kapağı: o günün verisiyle, ilk bölgenin ilçe kartları dolu kare (hikâye görseli değişmez)
             try:
-                AksamVideo(iv, tarih, grp=grp, duzgun=True).kapak(os.path.join(a.cikti, "reels_kapak.jpg"))
+                AksamVideo(iv, tarih, grp=grp, duzgun=True, kapak=True).kapak(os.path.join(a.cikti, "reels_kapak.jpg"))
             except Exception as e:
                 print("Yeni kapak üretilemedi, videodan alınan kare kullanılacak:", e)
 

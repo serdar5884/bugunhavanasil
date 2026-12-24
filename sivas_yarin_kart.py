@@ -250,8 +250,8 @@ def ilce_veri(veri, ad, t):
 class AksamVideo:
     KAPAK_YER = (49, 152, 49 + 982, 152 + 1746)  # kapakta karenin oturduğu yer (%91, 3:4 profil ızgarasının içinde)
 
-    def __init__(self, veri, tarih, tur=None, grp=None, duzgun=False):
-        """duzgun=True (kapak): Türkçe büyük harf (İLÇELERİ, CUMARTESİ) ve haritada ikonların altında kalmayan ilçe adları."""
+    def __init__(self, veri, tarih, tur=None, grp=None, duzgun=False, kapak=False):
+        """kapak=True: zemin kapak yerleşimine göre. duzgun=True: Türkçe büyük harf (İLÇELERİ, CUMARTESİ) ve haritada ikonların altında kalmayan ilçe adları."""
         from il_harita import Harita, gruplar
         from okul_anim import buyuk
         self.duzgun = duzgun; self.BUYUK = buyuk if duzgun else str.upper
@@ -263,7 +263,7 @@ class AksamVideo:
         self.efekt = Efekt(self.tur)
         # sabit arka katman: zemin, rozetler, başlık, merkez kartı, boş cam panel, kaynak
         img = zemin()  # tüm havalarda örnek görseldeki lacivert-mavi zemin; hava farkı efekt ve ikonlarda
-        if duzgun:  # kapakta kare küçültülüp yerleştirilir; zemin o yere göre alınır ki birleşme izi olmasın
+        if kapak:  # kapakta kare küçültülüp yerleştirilir; zemin o yere göre alınır ki birleşme izi olmasın
             img = img.crop(self.KAPAK_YER).resize((W, H), Image.LANCZOS)
         d = ImageDraw.Draw(img); f = font("ExtraBold", 32)
         yazi = "@sivasta.hava.nasil"; w = int(d.textlength(yazi, font=f)) + 66
@@ -365,7 +365,7 @@ class AksamVideo:
         gosterilen = adlar if adlar else [self.merkez_ad] + [z for _, zz in self.grp for z in zz]
         buyuk = adlar is not None
         if buyuk and self.duzgun:
-            self._harita_adlari(img, adlar, P); gosterilen = []
+            self._harita_adlari(img, adlar, P, t - b); gosterilen = []
         for k, ad in enumerate(gosterilen):
             v = ilce_veri(self.veri, "Sivas" if ad == self.merkez_ad else ad, self.t)
             if not v: continue
@@ -401,7 +401,7 @@ class AksamVideo:
         hava_bot.FAZ = None
         return img.convert("RGB")
 
-    def _harita_adlari(self, img, adlar, P, sz=80):
+    def _harita_adlari(self, img, adlar, P, gecen, sz=80):
         """Önce ikonlar, sonra adlar; her ad ikonunun altında/üstünde/yanında, başka ikon ve adlarla en az çakışan yere yazılır."""
         import itertools
         f = font("Black", 26); d = ImageDraw.Draw(img); x0, y0, x1, y1 = PANEL
@@ -420,15 +420,19 @@ class AksamVideo:
             c += sum(ort(a, b) for a in q for b in ik) + sum(ort(a, b) for a, b in itertools.combinations(q, 2))
             return c + sum(9999 for a in q if a[0] < x0 + 14 or a[2] > x1 - 14 or a[1] < y0 + 30 or a[3] > y1 - 14)
         sec = min(itertools.product(range(4), repeat=len(var)), key=ceza)
-        for _, v, x, y in var:
-            ikon(ImageDraw.Draw(img), HADISE.get(v.get("hadise") or "", ("", "bulut"))[1], x, y - sz * .35, sz)
+        gec = [max(0.0, min(1.0, (gecen - .6 - .35 * adlar.index(ad)) / .3)) for ad, *_ in var]  # ilçeler sırayla belirir
+        for (_, v, x, y), g_ in zip(var, gec):
+            if g_ > 0:
+                s_ = int(sz * (.6 + .4 * g_))
+                ikon(ImageDraw.Draw(img), HADISE.get(v.get("hadise") or "", ("", "bulut"))[1], x, y - s_ * .35, s_)
         d = ImageDraw.Draw(img)
-        for (ad, *_), ye, j in zip(var, aday, sec):
+        for (ad, *_), ye, j, g_ in zip(var, aday, sec, gec):
+            if g_ <= 0: continue
             q = ye[j]
             d.text(((q[0] + q[2]) / 2, (q[1] + q[3]) / 2), ad, font=f, fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
 
     def kapak(self, yol):
-        """Reels kapağı (duzgun=True ile kurulur): ilk bölgenin bütün ilçe kartları dolu karesi. Profil ızgarası kapağın
+        """Reels kapağı (duzgun=True, kapak=True ile kurulur): ilk bölgenin bütün ilçe kartları dolu karesi. Profil ızgarası kapağın
         ortasından 3:4 kestiği için (y 240-1680) içerik %91'e küçültülüp bu alana alınır; kar/yağmur yazıları örtmesin diye soluk."""
         x0, y0, x1, y1 = self.KAPAK_YER
         out = zemin()
