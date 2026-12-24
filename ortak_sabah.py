@@ -1,0 +1,155 @@
+"""Ortak sayfaların günlük il Reels'i: sabah 06:00'da başlar, iller sırayla döner (Serdar, 24 Ara 2026).
+Aynı ilin sayfaları arasında 10 dakika kalır (aynı içerik, Instagram kopya saymasın); farklı iller araya girer, toplam ~35 dk sürer.
+Durum ortak_durum.json'da: her sayfaya günde bir kez. ortak_sabah.yml 05:30'da uyarilar.yml'den tetiklenir;
+yetişmeyen ya da hata veren sayfaları 07:17'deki gunluk_hava.yml tamamlar.
+
+  python ortak_sabah.py basla               bugünün işi başladı diye yazar (ikinci kez tetiklenmesin)
+  python ortak_sabah.py uret [--deneme]     bekleyen sayfa varsa bütün illerin videolarını hazırlar
+  python ortak_sabah.py paylas [--saat 06:00] [--deneme]"""
+import datetime, json, os, subprocess, sys, tempfile, time
+
+TR = datetime.timezone(datetime.timedelta(hours=3))
+DURUM = "ortak_durum.json"
+IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
+TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
+DENEME = "--deneme" in sys.argv
+
+
+def simdi(): return datetime.datetime.now(TR)
+def bugun(): return simdi().date().isoformat()
+def oku(ad, yok): return json.load(open(ad, encoding="utf-8")) if os.path.exists(ad) else yok
+def git(*a, **k): return subprocess.run(["git", *a], capture_output=True, text=True, check=True, **k).stdout.strip()
+
+
+def durum_uzak():
+    """origin/main'deki güncel durum; başka güne aitse boş"""
+    git("fetch", "-q", "origin", "main")
+    try:
+        d = json.loads(git("show", "FETCH_HEAD:" + DURUM))
+    except (subprocess.CalledProcessError, ValueError):
+        d = {}
+    return d if d.get("tarih") == bugun() else {"tarih": bugun(), "sayfa": {}}
+
+
+def durum_yaz(degistir):
+    """Durumu origin/main'in ucuna tek dosyalık commit'le yazar; araya başkası girerse baştan okur. degistir False dönerse yazmaz."""
+    if DENEME:
+        return degistir({"tarih": bugun(), "sayfa": {}}) is not False
+    for i in range(8):
+        d = durum_uzak()
+        if degistir(d) is False:
+            return False
+        uc = git("rev-parse", "FETCH_HEAD")
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tempfile.mkdtemp(), "index"))
+        blob = git("hash-object", "-w", "--stdin", input=json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+        git("read-tree", uc, env=env); git("update-index", "--add", "--cacheinfo", f"100644,{blob},{DURUM}", env=env)
+        c = git("-c", "user.name=hava-bot", "-c", "user.email=hava-bot@users.noreply.github.com", "commit-tree",
+                git("write-tree", env=env), "-p", uc, "-m", "Ortak Reels durumu")
+        if subprocess.run(["git", "push", "-q", "origin", f"{c}:refs/heads/main"], capture_output=True).returncode == 0:
+            return True
+        time.sleep(2 + i)
+    raise RuntimeError("ortak durum yazılamadı")
+
+
+def bekleyen(d):
+    """[(il, k, sayfa)]: önce her ilin 1. sayfası, sonra 2. sayfaları..."""
+    ort = oku("ortaklar.json", {}); L = []
+    for k in range(max([len(v) for v in ort.values()] or [0])):
+        for il, sayfalar in ort.items():
+            if k < len(sayfalar) and d["sayfa"].get(sayfalar[k], {}).get("durum") not in ("paylasildi", "belirsiz"):
+                L.append((il, k, sayfalar[k]))
+    return L
+
+
+def uret():
+    d = {"tarih": bugun(), "sayfa": {}} if DENEME else durum_uzak()
+    if not bekleyen(d):
+        return print("Ortak Reels bugün zaten paylaşılmış, üretim atlandı")
+    hk, gun = oku("hikaye_ortaklar.json", {}), "2" if DENEME else "1"
+    for il, ort in oku("ortaklar.json", {}).items():
+        n = len(ort) + len([x for x in hk.get(il, []) if x not in ort])
+        r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", gun, "--video", "--varyant", str(n),
+                            "--cikti", f"yayin/il_ozel/{il}"])
+        if r.returncode: print(f"{il} görseli üretilemedi")
+    if os.environ.get("GITHUB_ENV"):  # hikâye dosyaları yalnız videolar bu çalışmada üretildiyse güncellenir
+        open(os.environ["GITHUB_ENV"], "a").write("ORTAK_URETILDI=1\n")
+
+
+def gorsel(il, k):
+    ascii_ad = il.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
+    t = simdi().date() + datetime.timedelta(days=1 if DENEME else 0)
+    return f"yayin/il_ozel/{il}/{ascii_ad}_{t:%Y%m%d}" + (f"_t{k}" if k else "") + ".jpg"
+
+
+def tek_paylas(ip, il, k, sayfa):
+    """instagram_paylas.ozel ile aynı gönderi (Collab). Döner: 'paylasildi' | 'belirsiz' | 'olmadi'"""
+    import re
+    g = gorsel(il, k); mp4 = g[:-4] + ".mp4"
+    v = {"media_type": "REELS", "video_url": ip.url(mp4), "cover_url": ip.url(g[:-4] + "_kapak.jpg"),
+         "caption": open(g[:-4] + ".txt", encoding="utf-8").read(), "share_to_feed": "true" if k == 0 else "false",
+         "collaborators": json.dumps([sayfa])}
+    if k:
+        yeni = ip.muzik_degistir(mp4, k)
+        if yeni:
+            v["video_url"] = ip.url(yeni[0]); v["caption"] = re.sub(r"🎵 Müzik: .*\(Pixabay\)", f"🎵 Müzik: {yeni[1]} (Pixabay)", v["caption"])
+    try:
+        cid = ip.istek(f"{ip.USER}/media", v)["id"]; ip.hazir_bekle(cid, deneme=60)
+    except Exception as e:
+        print(f"{il} Reels @{sayfa} hazırlanamadı:", e); return "olmadi"
+    try:
+        print(f"{il} Reels paylaşıldı (ortak: @{sayfa}):", ip.yayinla(cid)); return "paylasildi"
+    except Exception as e:  # yayın isteği gitti, sonucu belli değil: iki kez paylaşmamak için yeniden denenmez
+        print(f"{il} Reels @{sayfa} yayın sonucu belirsiz:", e); return "belirsiz"
+
+
+def paylas(saat=None):
+    if saat:
+        h, m = map(int, saat.split(":")); hedef = simdi().replace(hour=h, minute=m, second=0, microsecond=0)
+        bek = (hedef - simdi()).total_seconds()
+        if 0 < bek < 5400 and not DENEME:
+            print(f"{saat} bekleniyor ({bek / 60:.0f} dk)", flush=True); time.sleep(bek)
+    L = bekleyen({"tarih": bugun(), "sayfa": {}} if DENEME else durum_uzak())
+    if not L: return print("Ortak Reels: bekleyen sayfa yok")
+    ip = None
+    if not DENEME: import instagram_paylas as ip
+    son_il, son = {}, None
+    while L:
+        # sırası gelen ilk sayfa; ili 10 dk dolmadıysa sıradaki il öne geçer
+        t = time.time(); acik = lambda x: max(son_il.get(x[0], 0) + IL_ARASI, (son or 0) + SAYFA_ARASI)
+        x = min(L, key=lambda y: (max(acik(y), t), L.index(y))); L.remove(x); il, k, sayfa = x
+        bek = acik(x) - t
+        if DENEME:
+            print(f"DENEME {il} {k + 1}. sayfa @{sayfa}", "video var" if os.path.exists(gorsel(il, k)[:-4] + ".mp4") else "VİDEO YOK"); continue
+        if not os.path.exists(gorsel(il, k)[:-4] + ".mp4"):
+            print(f"{il} @{sayfa}: video yok, atlandı"); continue
+        if bek > 0: time.sleep(bek)
+
+        def tut(d):
+            s = d["sayfa"].get(sayfa, {})
+            if s.get("durum") in ("paylasildi", "belirsiz") or (s.get("durum") == "deneniyor" and time.time() - s.get("an", 0) < TUTMA):
+                return False
+            d["sayfa"][sayfa] = {"durum": "deneniyor", "an": int(time.time())}
+        try:
+            if durum_yaz(tut) is False:
+                print(f"@{sayfa}: başka çalışma paylaşmış ya da paylaşıyor, atlandı"); continue
+        except Exception as e:  # durum yazılamıyorsa paylaşma: sonraki çalışma iki kez paylaşabilir
+            print(f"@{sayfa}: durum yazılamadı, atlandı:", e); continue
+        try:
+            sonuc = tek_paylas(ip, il, k, sayfa)
+        except Exception as e:
+            print(f"{il} Reels @{sayfa} hazırlanamadı:", e); sonuc = "olmadi"
+        son = son_il[il] = time.time()
+        try:
+            durum_yaz(lambda d: d["sayfa"].__setitem__(sayfa, {"durum": sonuc, "saat": f"{simdi():%H:%M}"}))
+        except Exception as e:
+            print(f"@{sayfa}: sonuç yazılamadı:", e)
+
+
+if __name__ == "__main__":
+    komut = sys.argv[1]
+    if komut == "basla":
+        durum_yaz(lambda d: d.__setitem__("basladi", f"{simdi():%H:%M}"))
+    elif komut == "uret":
+        uret()
+    elif komut == "paylas":
+        paylas(sys.argv[sys.argv.index("--saat") + 1] if "--saat" in sys.argv else None)

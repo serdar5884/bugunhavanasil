@@ -22,6 +22,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Ortak il Reels'i zamanı mı? (her gün 05:30, 06:00'da paylaşmaya başlar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SD=$(TZ=Europe/Istanbul date +%H%M); BUGUN=$(TZ=Europe/Istanbul date +%F)
+          OSON=$(python3 -c "import json;d=json.load(open('ortak_durum.json'));print(d.get('tarih','') if d.get('basladi') else '')" 2>/dev/null || echo "")
+          if [ "$((10#$SD))" -ge 525 ] && [ "$((10#$SD))" -lt 700 ] && [ "$OSON" != "$BUGUN" ]; then
+            gh workflow run ortak_sabah.yml --ref main && echo "Ortak Reels tetiklendi" || echo "::warning::Ortak Reels tetiklenemedi"
+          else echo "Ortak Reels zamanı değil ($SD son=$OSON)"; fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
