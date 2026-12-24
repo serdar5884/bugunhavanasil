@@ -8,7 +8,7 @@ Kullanım: python il_ozel.py --il Sivas --cikti yayin/il_ozel      (--demo: örn
 import json
 import re
 import argparse, datetime, os, random, urllib.parse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from PIL import Image, ImageDraw
 from hava_bot import (HADISE, mgm_get, merkezleri_yukle, sahne_ciz, baskin_sahne, font, ikon, metni_sigdir,
                       destek_bandi, yorum_cagrisi, W, H, HESAP)
@@ -340,16 +340,23 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         raise RuntimeError(f"{il} için {t} tahmini yok")
     ilce_v = [{"il": ad, **d[t]} for ad, d in sorted(ilceler.items(), key=lambda x: x[0].replace("Ş", "Sz").replace("İ", "Iz"))
               if t in d]
+    T = TEMALAR[tema % len(TEMALAR)]
     eski_h = hava_bot.H
     hava_bot.H = H2
     try:
         sahne = baskin_sahne([{"hadise": m["hadise"]}] * 3 + [{"hadise": v["hadise"]} for v in ilce_v])
-        img = foto_sahne(sahne, tarih, W2, H2, m.get("max")) if FOTO_ZEMIN else sahne_ciz(sahne, il)
+        if YUMUSAK_ZEMIN:  # yumuşak renk geçişli hareketli zemin; ilçelerin bir kısmında kar ya da yağmur varsa o da az miktarda düşer
+            import yumusak_zemin
+            tipler = [HADISE.get(v["hadise"] or "", ("", ""))[1] for v in [m] + ilce_v]
+            img = yumusak_zemin.zemin(T["ad"], sahne, hava_bot_faz(), W2, H2,
+                                      ek_yagmur=any(x in ("yagmur", "firtina", "karla_yagmur") for x in tipler),
+                                      ek_kar=any(x in ("kar", "karla_yagmur") for x in tipler))
+        else:
+            img = foto_sahne(sahne, tarih, W2, H2, m.get("max")) if FOTO_ZEMIN else sahne_ciz(sahne, il)
     finally:
         hava_bot.H = eski_h
-    T = TEMALAR[tema % len(TEMALAR)]
     vurgu = T.get("vurgu", (255, 205, 0))
-    if T.get("ton"):  # fotoğraflı zeminde tema rengi hafif tül olarak kalır (ortak sayfanın rengi korunsun, fotoğraf görünsün)
+    if T.get("ton") and not YUMUSAK_ZEMIN:  # fotoğraflı zeminde tema rengi hafif tül olarak kalır (ortak sayfanın rengi korunsun, fotoğraf görünsün)
         ton = _dikey_degrade(W2, H2, *T["ton"]).convert(img.mode)
         img = Image.blend(img, ton, T.get("oran", .5) * (FOTO_TUL if FOTO_ZEMIN else 1))
     # açık zeminli temada başlık koyu yazılır. Karar zeminin geniş bir şeridinin ortalamasıyla ve tema başına bir kez
@@ -372,6 +379,8 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     d = ImageDraw.Draw(img, "RGBA")
     bas_renk = T.get("baslik_renk") or ((18, 30, 55) if acik else "white")
     bas_vurgu = T.get("baslik_vurgu") or ((18, 30, 55) if acik else vurgu)
+    if YUMUSAK_ZEMIN:  # zemin her sayfada koyu: başlık beyaz, vurgu sayfanın açık tonu (video boyunca sabit)
+        acik, bas_renk, bas_vurgu = False, "white", yumusak_zemin.RENK.get(T["ad"], yumusak_zemin.RENK["gunbatimi"])[4]
     golge = (0, 0, 0, 0) if acik else (0, 0, 0, 110)
 
     def yaz(xy, s_, f, fill, o=4, **kw):
@@ -388,16 +397,17 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     il_b = il.replace("i", "İ").replace("ı", "I").upper()
     yaz((W2 / 2, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, W2 - 2 * M2), bas_renk, o=6, anchor="mt")
     tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
+    rozet = bas_vurgu if YUMUSAK_ZEMIN else vurgu
     # tarih: koyu rozet içinde büyük ve kalın (Serdar, 22 Ara: üstteki tarih belirgin ve büyük olsun)
     fd = font("ExtraBold", 46)
     tw = d.textlength(tr, font=fd); rw = tw + 52 + 64; rx = (W2 - rw) / 2; ry, rh = UST2 + 222, 70
     kat = Image.new("RGBA", (W2, H2), (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
     kd.rounded_rectangle([rx, ry + 5, rx + rw, ry + rh + 5], radius=rh // 2, fill=(0, 0, 0, 70))
-    kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=(14, 26, 52, 225), outline=vurgu, width=3)
+    kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=(14, 26, 52, 225), outline=rozet, width=3)
     if img.mode == "RGBA": img.alpha_composite(kat)
     else: img.paste(kat, (0, 0), kat)
     d = ImageDraw.Draw(img, "RGBA")
-    takvim_ikon(d, rx + 30, ry + rh / 2 - 18, 38, renk=vurgu + (255,) if len(vurgu) == 3 else vurgu)
+    takvim_ikon(d, rx + 30, ry + rh / 2 - 18, 38, renk=tuple(rozet[:3]) + (255,))
     d.text((rx + 84, ry + rh / 2), tr, font=fd, fill="white", anchor="lm")
     # merkez: iki gün yan yana
     yarin = tarih + datetime.timedelta(days=1)
@@ -455,6 +465,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     cw = (W2 - 2 * M2 - gap * (sut - 1)) / sut
     if bina:  # yapılar ilçe kartlarının arkasında, alttaki bantların üstünde
         by_ = ALT2 - 150 - bina.height
+        if YUMUSAK_ZEMIN: bina = yumusak_zemin.yapi_uyumu(T["ad"], sahne, bina)
         img.alpha_composite(bina, (0, by_)) if img.mode == "RGBA" else img.paste(bina, (0, by_), bina)
         d = ImageDraw.Draw(img, "RGBA")
     for i, v in enumerate(ilce_v[:n]):
@@ -469,8 +480,9 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
                fill=yazi2, anchor="lm")
     yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
+    if YUMUSAK_ZEMIN: d.text((M2 + 1, ALT2 + 4), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24), fill=(0, 0, 0, 120))
     d.text((M2, ALT2 + 2), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24),
-           fill=(18, 30, 55) if acik else (255, 255, 255, 190))
+           fill=(18, 30, 55) if acik else (255, 255, 255, 235 if YUMUSAK_ZEMIN else 190))
     kucuk = img.convert("RGB").resize((round(W2 * OLCEK), round(H2 * OLCEK)), Image.LANCZOS)
     son = zemin.convert("RGB")
     son.paste(kucuk, (round(x0), UST_KAY))
@@ -478,6 +490,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
 
 
 _ACIK = {}
+YUMUSAK_ZEMIN = True  # Serdar (24 Ara): örnek görseldeki gibi yumuşak renk geçişli, havaya göre hareketli zemin; False: fotoğraflı zemin
 FOTO_ZEMIN, FOTO_TUL, FOTO_BULANIK = True, .35, 3.5  # Serdar (21 Ara): ortak Reels arka planı havaya göre gerçek fotoğraf (arka_plan/)
 _FOTO = {}
 
@@ -556,6 +569,12 @@ def gap_x(n):
     return 12 * n
 
 
+def _buyuk_kare(a):
+    import hava_bot
+    hava_bot.FAZ = a[0]
+    gorsel_buyuk(*a[1:])
+
+
 def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0, tam_ekran=False, hikaye=False):
     """Görselin hareketli hali (kar/yağmur/bulut akar): <ad>_hareketli.mp4, 6 sn kesintisiz döngü.
     tam_ekran: 9:16 (üst/alt kenar sahnenin renkleriyle uzatılır, yağmur/kar oraya da yağar), yakınlaşma yok."""
@@ -569,6 +588,14 @@ def animasyon(il, merkez, ilceler, tarih, yol, gun_no=1, sure=6, fps=20, tema=0,
     m = merkez.get(t) or {}
     sahne = baskin_sahne([{"hadise": m.get("hadise")}] * 3 + [{"hadise": v["hadise"]} for v in ilce_v])
     efekt = {"karli": "kar", "yagmurlu": "yagmur", "firtina": "yagmur", "saganak": "yagmur", "sisli": None}.get(sahne)
+    if YUMUSAK_ZEMIN and tam_ekran and not hikaye:  # damla/kar akıcı görünsün: 30 kare/sn; kareler çekirdeklere paylaştırılır
+        import multiprocessing
+        fps = 30; n = sure * fps
+        isler = [(i / n, il, merkez, ilceler, tarih, os.path.join(tmp, f"k{i:03d}.jpg"), gun_no, tema) for i in range(n)]
+        with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1), mp_context=multiprocessing.get_context("fork")) as ex:
+            list(ex.map(_buyuk_kare, isler, chunksize=6))
+        shutil.copy(isler[0][5], yol[:-4] + "_kapak.jpg")
+        n = 0  # kareler hazır; aşağıdaki tek tek çizim atlanır
     try:
         for i in range(n):
             hava_bot.FAZ = i / n
