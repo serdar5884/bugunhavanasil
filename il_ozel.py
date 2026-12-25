@@ -484,6 +484,8 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     n = min(len(ilce_v), 24)
     bina = il_binalari(il, W2)  # ile özgü yapılar (varsa) alttaki bantların arkasında görünür
     sut = 4 if n > 18 or (bina and n > 6) else 3 if n > 4 else 2
+    if sut == 4 and not bina and n <= 21 and any(metni_sigdir(d, v["il"], "ExtraBold", 33, 109).size < 24 for v in ilce_v[:n]):
+        sut = 3  # uzun ilçe adları (Antalya: Döşemealtı, Gündoğmuş) dar kartta okunmuyordu
     gap = 14
     satir = max(1, (n + sut - 1) // sut)
     alt_s = ALT2 - 190 - ((int(bina.height * YAPI_AYAR.get(il, (1, .5))[1]) if bina.height > 200 else BINA_PAY) if bina else 0)
