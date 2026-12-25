@@ -44,11 +44,13 @@ TEMALAR = [
     # @kayseri.guncelhaber38: turuncu, sayfanın logosu başlığın sağında, istedikleri üç ilçe başta
     dict(ad="fisilti", ton=((90, 220, 235), (0, 80, 108)), oran=.62, vurgu=(255, 236, 110), kart=((0, 132, 158), (0, 80, 108)),
          baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: turkuaz (Serdar seçti), logosu başlığın sağında
+    dict(ad="adanahaberi", ton=((170, 40, 56), (14, 30, 74)), oran=.62, vurgu=(255, 220, 110), kart=((30, 62, 128), (14, 32, 80)),
+         baslik="orta", logo="logolar/adana.haberi.png", logo_orta=240),  # @adana.haberi ortak Reels'i: logosunun laciverti ve kırmızısı
     dict(ad="kayseri38", ton=((20, 60, 110), (4, 20, 42)), oran=.62, vurgu=(255, 214, 90), kart=((12, 56, 104), (5, 32, 64)),
          baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu38", "fisilti", "kayseri38"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -56,6 +58,7 @@ SIVAS_ILCELER = ["Akıncılar", "Altınyayla", "Divriği", "Doğanşar", "Gemere
                  "Kangal", "Koyulhisar", "Suşehri", "Şarkışla", "Ulaş", "Yıldızeli", "Zara"]
 
 
+HIKAYE_AYRI = ("adana.haberi",)  # hem ortak Reels'i hem kendi 9:16 hikâye tasarımı olan sayfalar
 YORUM = True  # tüm ile özel kartlarda kısa hava yorumu (ortak sayfa isteği)
 
 
@@ -721,7 +724,7 @@ def main():
     tarih = datetime.datetime.now(TR).date() + datetime.timedelta(days=gun - 1)
     ort = json.load(open("ortaklar.json", encoding="utf-8")).get(a.il, []) if os.path.exists("ortaklar.json") else []
     hk = json.load(open("hikaye_ortaklar.json", encoding="utf-8")).get(a.il, []) if os.path.exists("hikaye_ortaklar.json") else []
-    hk = [x for x in hk if x not in ort]  # sadece hikâye isteyen sayfalar: ortaklardan sonraki varyantlar, 9:16 düzen
+    hk = [x for x in hk if x not in ort or x in HIKAYE_AYRI]  # sadece hikâye isteyen sayfalar: ortaklardan sonraki varyantlar, 9:16 düzen
     for k in range(max(1, min(a.varyant, 8))):
         hikaye_k = len(ort) <= k < len(ort) + len(hk)
         yol = os.path.join(a.cikti, f"{ascii_ad}_{tarih:%Y%m%d}" + (f"_t{k}" if k else "") + ".jpg")

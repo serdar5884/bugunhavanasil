@@ -68,7 +68,8 @@ def tahmin(il):
 
 def il_uret(il):
     """İlin bütün sayfalarının videoları; kullanılan tahmin tahmin.json'a yazılır"""
-    ort, hk = ortaklar()[il], oku("hikaye_ortaklar.json", {}); n = len(ort) + len([x for x in hk.get(il, []) if x not in ort])
+    from il_ozel import HIKAYE_AYRI
+    ort, hk = ortaklar()[il], oku("hikaye_ortaklar.json", {}); n = len(ort) + len([x for x in hk.get(il, []) if x not in ort or x in HIKAYE_AYRI])
     kl = f"yayin/il_ozel/{il}"; os.makedirs(kl, exist_ok=True)
     try:
         v = dict(tahmin(il), alindi=f"{simdi():%Y-%m-%d %H:%M}")

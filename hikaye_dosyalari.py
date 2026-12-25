@@ -6,6 +6,7 @@ günün il videosu ve görseli 'hikaye' dalına sabit adlarla konur. Adresler he
   https://raw.githubusercontent.com/serdar5884/bugunhavanasil/hikaye/<İl>_hikaye.jpg
 """
 import json, os, shutil, subprocess, tempfile
+from il_ozel import HIKAYE_AYRI  # ortak Reels'inden ayrı hikâye tasarımı olan sayfalar
 
 iller = json.load(open("hikaye_ortaklar.json", encoding="utf-8"))
 tmp = tempfile.mkdtemp()
@@ -24,9 +25,9 @@ for il in iller:
     ort = json.load(open("ortaklar.json", encoding="utf-8")).get(il, []) if os.path.exists("ortaklar.json") else []
     lst = f"yayin/il_ozel/{il}/liste.txt"
     varyant = open(lst).read().split() if os.path.exists(lst) else [jpg]
-    ekler = [x for x in iller[il] if x not in ort]
+    ekler = [x for x in iller[il] if x not in ort or x in HIKAYE_AYRI]
     for sayfa in iller[il]:
-        i = ort.index(sayfa) if sayfa in ort else len(ort) + ekler.index(sayfa)
+        i = len(ort) + ekler.index(sayfa) if sayfa in ekler else ort.index(sayfa)
         if i >= len(varyant):
             continue
         g = varyant[i]
