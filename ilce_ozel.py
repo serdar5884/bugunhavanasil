@@ -11,8 +11,9 @@ from tasarim import cam_kart, takvim_ikon
 
 SAYFALAR = {"bizimelbistan": dict(il="Kahramanmaraş", ilce="Elbistan", tema="elbistan", vurgu=(255, 234, 60),
                                   kart=((88, 28, 160), (46, 12, 96)), logo="logolar/bizimelbistan.png"),  # logosunun moru ve sarısı
-            # iki ilde Ortaköy var: "tam" adla geçer (ses, yorum çağrısı, açıklama), başlığın üstünde il de yazar
-            "asdagulbeldesi19": dict(il="Çorum", ilce="Ortaköy", tam="Çorum Ortaköy", tema="lacivert", vurgu=(255, 214, 64),
+            # belde sayfası: başlık belde, tahmin bağlı olduğu ilçenin (iki ilde Ortaköy var, üstte il ve ilçe yazar);
+            # "tam" ses/yorum/açıklamada, "cagri" yorum botunun tanıdığı ad
+            "asdagulbeldesi19": dict(il="Çorum", ilce="Ortaköy", belde="Aşdağul", tam="Çorum Ortaköy Aşdağul", cagri="Çorum Ortaköy", tema="lacivert", vurgu=(255, 214, 64),
                                      kart=((30, 62, 128), (14, 28, 68)), logo="logolar/asdagulbeldesi19.png"),
             "ornek_imranli": dict(il="Sivas", ilce="İmranlı", tema="lacivert", vurgu=(255, 214, 64),
                                   kart=((30, 62, 128), (14, 28, 68)), logo="", yarin=True)}  # teklif örneği: logosuz, yarının tahmini
@@ -55,7 +56,7 @@ def sonraki(g, tarih):
 
 def ciz(S, g, tarih, yol, faz=0.0):
     """1080x1920 kare; öteki ortak Reels'lerle aynı zemin, ölçek ve alt bantlar"""
-    b, ilce, vurgu = g[tarih.isoformat()], S["ilce"], S["vurgu"]; tam = S.get("tam", ilce); mt, tp = tip(b); hava_bot.FAZ = faz
+    b, ilce, vurgu = g[tarih.isoformat()], S["ilce"], S["vurgu"]; tam, cagri = S.get("tam", ilce), S.get("cagri", ilce); mt, tp = tip(b); hava_bot.FAZ = faz
     eski_h, hava_bot.H = hava_bot.H, H
     try: sahne = baskin_sahne([{"hadise": b["hadise"]}] * 3)
     finally: hava_bot.H = eski_h
@@ -70,13 +71,17 @@ def ciz(S, g, tarih, yol, faz=0.0):
     if os.path.exists(S["logo"]):
         lg = Image.open(S["logo"]).convert("RGBA"); lg = lg.resize((210, round(lg.height * 210 / lg.width)), Image.LANCZOS)
         img.paste(lg, (W - M - 210, 74), lg); d = ImageDraw.Draw(img, "RGBA"); en -= 230; bx = M + en / 2
-    ad = ilce.replace("i", "İ").replace("ı", "I").upper()
-    ust = "YARIN HAVA NASIL?" if S.get("yarin") else "BUGÜN HAVA NASIL?"
-    if tam != ilce: ust = f"{S['il'].replace('i', 'İ').replace('ı', 'I').upper()} · {ust}"
-    yaz((bx, 70), ust, metni_sigdir(d, ust, "ExtraBold", 48, en), vurgu, 3, anchor="mt")
-    yaz((bx, 134), ad, metni_sigdir(d, ad, "ExtraBold", 150, en), "white", 6, anchor="mt")
+    buyuk = lambda x: x.replace("i", "İ").replace("ı", "I").upper()
+    ad, ust = buyuk(S.get("belde", ilce)), "YARIN HAVA NASIL?" if S.get("yarin") else "BUGÜN HAVA NASIL?"
+    if "belde" in S:  # il · ilçe satırı da var: başlık biraz küçülür
+        yaz((bx, 48), ust, font("ExtraBold", 40), vurgu, 3, anchor="mt")
+        yer = buyuk(f"{S['il']} · {ilce}"); yaz((bx, 95), yer, metni_sigdir(d, yer, "ExtraBold", 46, en), "white", 3, anchor="mt")
+        yaz((bx, 146), ad, metni_sigdir(d, ad, "ExtraBold", 112, en), "white", 6, anchor="mt")
+    else:
+        yaz((bx, 70), ust, font("ExtraBold", 48), vurgu, 3, anchor="mt")
+        yaz((bx, 134), ad, metni_sigdir(d, ad, "ExtraBold", 150, en), "white", 6, anchor="mt")
     tr = f"{tarih.day} {I.AYLAR[tarih.month]} {tarih.year}, {I.GUNLER[tarih.weekday()]}"
-    ft = metni_sigdir(d, tr, "ExtraBold", 46, en - 116); w1 = d.textlength(tr, font=ft) + 116; x, y = bx - w1 / 2, 292
+    ft = metni_sigdir(d, tr, "ExtraBold", 46, en - 116); w1 = d.textlength(tr, font=ft) + 116; x, y = bx - w1 / 2, 302 if "belde" in S else 292
     kat = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(kat).rounded_rectangle([x, y, x + w1, y + 70], radius=35, fill=(14, 26, 52, 225), outline=vurgu, width=3)
     img.paste(kat, (0, 0), kat); d = ImageDraw.Draw(img, "RGBA")
     takvim_ikon(d, x + 30, y + 17, 38, renk=vurgu + (255,)); d.text((x + 84, y + 35), tr, font=ft, fill="white", anchor="lm")
@@ -117,10 +122,10 @@ def ciz(S, g, tarih, yol, faz=0.0):
             o = mt.rfind(" "); fh = metni_sigdir(d, mt[:o], "Bold", 34, bos)
             d.text((M + 400, c - 21), mt[:o], font=fh, fill="white", anchor="lm"); d.text((M + 400, c + 21), mt[o + 1:], font=fh, fill="white", anchor="lm")
         else: d.text((M + 400, c), mt, font=fh, fill="white", anchor="lm")
-    eski, hava_bot.YORUM_METIN = hava_bot.YORUM_METIN, f"Yoruma \"{tam}\" yaz, tahmini hemen al!"
+    eski, hava_bot.YORUM_METIN = hava_bot.YORUM_METIN, f"Yoruma \"{cagri}\" yaz, tahmini hemen al!"
     try: yorum_cagrisi(d, M + 30, 1632, W - M - 30, 1688)
     finally: hava_bot.YORUM_METIN = eski
-    destek_bandi(d, M, 1700, W - M, 1800); s = f"Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · {tam} tahmini"
+    destek_bandi(d, M, 1700, W - M, 1800); s = f"Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · {cagri} tahmini"
     d.text((M + 1, 1814), s, font=font("Regular", 24), fill=(0, 0, 0, 120)); d.text((M, 1812), s, font=font("Regular", 24), fill=(255, 255, 255, 235))
     son = zemin.convert("RGB"); son.paste(img.convert("RGB").resize((round(W * O), round(H * O)), Image.LANCZOS), (round(x0), KAY))
     son.save(yol, quality=93)
@@ -144,11 +149,12 @@ def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
     except Exception as e: print("Sesli yorum hazırlanamadı:", e)
     mp4, _, sanatci = I.video(yol, sure=vs, buyuk=True)
     if ses: print(f"Sesli yorum ({ses[1]:.1f} sn konuşma, {vs} sn video):", sesli_ekle(mp4, okunan, hazir=ses))
-    ilce, tam = S["ilce"], S.get("tam", S["ilce"]); et = I.il_etiketleri(ilce, g[tarih.isoformat()]["hadise"])
-    if tam != ilce: et = " ".join(([x for x in et.split() if x not in (f"#{ilce}", "#bugunhavanasil")] + [f"#{ilce}", f"#{S['il']}", "#bugunhavanasil"])[:5])
-    lu = {"a": "lı", "ı": "lı", "e": "li", "i": "li", "o": "lu", "u": "lu", "ö": "lü", "ü": "lü"}[next(c for c in reversed(ilce.lower()) if c in "aeıioöuü")]
-    cap = (f"📍 {tam} – {'yarın' if S.get('yarin') else 'bugün'} hava nasıl? {'Yarın' if S.get('yarin') else 'Bugün'} ve önümüzdeki günler 👇\n\n🗣️ {metin}\n\n💬 Yorumlara \"{tam}\" yaz, tahmini hemen gönderelim!\n"
-           f"📤 {ilce}{lu} hemşehrilerine gönder, hazırlıklı olsunlar!\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n" + et)
+    ilce = S["ilce"]; tam, cagri, yer = S.get("tam", ilce), S.get("cagri", ilce), S.get("belde", ilce)
+    et = I.il_etiketleri(yer, g[tarih.isoformat()]["hadise"])
+    if yer != ilce: et = f"#{yer}havadurumu #havadurumu #{yer} #{ilce} #{S['il']}"
+    lu = {"a": "lı", "ı": "lı", "e": "li", "i": "li", "o": "lu", "u": "lu", "ö": "lü", "ü": "lü"}[next(c for c in reversed(yer.lower()) if c in "aeıioöuü")]
+    cap = (f"📍 {tam} – {'yarın' if S.get('yarin') else 'bugün'} hava nasıl? {'Yarın' if S.get('yarin') else 'Bugün'} ve önümüzdeki günler 👇\n\n🗣️ {metin}\n\n💬 Yorumlara \"{cagri}\" yaz, tahmini hemen gönderelim!\n"
+           f"📤 {yer}{lu} hemşehrilerine gönder, hazırlıklı olsunlar!\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n" + et)
     open(yol[:-4] + ".txt", "w", encoding="utf-8").write(cap + (f"\n\n🎵 Müzik: {sanatci} (Pixabay)" if sanatci else "")); return mp4
 
 
