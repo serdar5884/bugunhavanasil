@@ -444,10 +444,13 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         ikon(d, tp, x + 82, yk + 122, 140)
         gt = f"{etk} · {GUN_KISA[dt.weekday()]}"
         d.text((x + 160, yk + 18), gt, font=metni_sigdir(d, gt, "ExtraBold", 34, kw - 184), fill=vurgu)
-        fs = font("ExtraBold", 96)
-        d.text((x + 156, yk + 54), f"{v['max']}°", font=fs, fill=yazi)
-        d.text((x + 164 + d.textlength(f"{v['max']}°", font=fs), yk + 98), f"/{v['min']}°", font=font("Bold", 42),
-               fill=yazi2)
+        for o_ in (1, .95, .9, .85, .8, .75, .7):  # "-12° /-22°" de karta sığsın
+            fs, fm = font("ExtraBold", int(96 * o_)), font("Bold", int(42 * o_))
+            if 164 + d.textlength(f"{v['max']}°", font=fs) + d.textlength(f"/{v['min']}°", font=fm) <= kw - 14:
+                break
+        yo = 96 * (1 - o_) * .6  # küçülünce satır yerinde kalsın
+        d.text((x + 156, yk + 54 + yo), f"{v['max']}°", font=fs, fill=yazi)
+        d.text((x + 164 + d.textlength(f"{v['max']}°", font=fs), yk + 98 + yo * .55), f"/{v['min']}°", font=fm, fill=yazi2)
         d.text((x + 160, yk + 170), mt, font=metni_sigdir(d, mt, "Bold", 32, kw - 175), fill=yazi)
     # kısa hava yorumu
     by = yk + kh + 22
@@ -496,12 +499,12 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         ikon(d, tp, x + 50, y + ch / 2, int(min(84, ch * .66, cw * .3)))
         d.text((x + 98, y + ch * .30), v["il"], font=metni_sigdir(d, v["il"], "ExtraBold", 33, cw - 112), fill=yazi, anchor="lm")
         mx_, mn_ = f"{v['max']}°", f"/{v['min']}°"
-        for o_ in ((1, .95, .9, .85, .8) if il in YAPI_AYAR else (1,)):  # "12° /-10°" dar kartta kenara taşmasın
-            fb, fk = font("ExtraBold", int(min(48, ch * .4) * o_)), font("Bold", int(28 * o_))
-            if 104 + d.textlength(mx_, font=fb) + d.textlength(mn_, font=fk) <= cw - 12:
+        for o_ in [1 - i_ * .03 for i_ in range(14)]:  # "21° /10°", "-12° /-22°" dar kartta kenara taşmasın: sığana kadar küçülür
+            fb, fk, ara = font("ExtraBold", int(min(48, ch * .4) * o_)), font("Bold", int(28 * o_)), 6 if o_ > .85 else 4
+            if 98 + ara + d.textlength(mx_, font=fb) + d.textlength(mn_, font=fk) <= cw - 9:
                 break
         d.text((x + 98, y + ch * .68), mx_, font=fb, fill=yazi, anchor="lm")
-        d.text((x + 104 + d.textlength(mx_, font=fb), y + ch * .72), mn_, font=fk, fill=yazi2, anchor="lm")
+        d.text((x + 98 + ara + d.textlength(mx_, font=fb), y + ch * .72), mn_, font=fk, fill=yazi2, anchor="lm")
     yorum_cagrisi(d, M2 + 30, ALT2 - 178, W2 - M2 - 30, ALT2 - 122)
     destek_bandi(d, M2, ALT2 - 110, W2 - M2, ALT2 - 10)
     if YUMUSAK_ZEMIN: d.text((M2 + 1, ALT2 + 4), "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · ilçe tahminleri", font=font("Regular", 24), fill=(0, 0, 0, 120))
