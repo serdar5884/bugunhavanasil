@@ -1,0 +1,22 @@
+name: Tek paylaşım (guncelhaber38, 25 Ara)
+on:
+  push:
+    branches: [tek-guncelhaber38]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+          git config --global user.name hava-bot; git config --global user.email hava-bot@users.noreply.github.com
+      - run: python -u tek.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
