@@ -361,10 +361,10 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     eski_h = hava_bot.H
     hava_bot.H = H2
     try:
-        sahne = baskin_sahne([{"hadise": m["hadise"]}] * 3 + [{"hadise": v["hadise"]} for v in ilce_v])
-        if YUMUSAK_ZEMIN:  # yumuşak renk geçişli hareketli zemin; ilçelerin bir kısmında kar ya da yağmur varsa o da az miktarda düşer
+        sahne = baskin_sahne([{"hadise": m["hadise"]}])  # arka plan yalnız merkezin havası (Serdar, 25 Ara); ilçeler kendi kartında
+        if YUMUSAK_ZEMIN:  # yumuşak renk geçişli hareketli zemin
             import yumusak_zemin
-            tipler = [HADISE.get(v["hadise"] or "", ("", ""))[1] for v in [m] + ilce_v]
+            tipler = [HADISE.get(v["hadise"] or "", ("", ""))[1] for v in [m]]
             img = yumusak_zemin.zemin(T["ad"], sahne, hava_bot_faz(), W2, H2,
                                       ek_yagmur=any(x in ("yagmur", "firtina", "karla_yagmur") for x in tipler),
                                       ek_kar=any(x in ("kar", "karla_yagmur") for x in tipler))
