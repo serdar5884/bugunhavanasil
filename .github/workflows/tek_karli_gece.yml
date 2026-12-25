@@ -1,0 +1,30 @@
+name: Tek seferlik karlı gece Reels'i (26 Aralık 12:00)
+# Dosyalar tek-karli-gece dalında. Yalnız "schedule" paylaşır; push ve elle çalıştırma denemedir, yayınlamaz.
+on:
+  schedule:  # UTC; ilk başlayan 12:00'yi (TR) bekler, diğerleri yedek (paylaşılmışsa bir şey yapmaz)
+    - cron: "17,37,52 8 26 12 *"
+    - cron: "7,22 9 26 12 *"
+  push:
+    branches: [tek-karli-gece]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tek-karli-gece
+  cancel-in-progress: false
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      DENEME: ${{ github.event_name == 'schedule' && '0' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: tek-karli-gece}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q pillow numpy
+          python -u karli_paylas.py
