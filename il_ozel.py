@@ -39,13 +39,16 @@ TEMALAR = [
          kart=((247, 238, 224), (234, 221, 200)), opak=235, koyu_kart=True, baslik_renk=(200, 100, 60)),  # eski krem şablonu
     dict(ad="bordo_kart", ton=((252, 240, 242), (240, 212, 218)), oran=.88, vurgu=(255, 226, 150),
          kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
+    dict(ad="turuncu38", ton=((255, 176, 72), (196, 64, 36)), oran=.62, vurgu=(255, 244, 170), kart=((200, 86, 40), (140, 42, 28)),
+         baslik="orta", logo="logolar/kayseri_guncelhaber38.png", logo_orta=240, ilk=["Yeşilhisar", "Yahyalı", "Develi"]),
+    # @kayseri.guncelhaber38: turuncu, sayfanın adı başlığın sağında, istedikleri üç ilçe başta
     dict(ad="fisilti", ton=((90, 220, 235), (0, 80, 108)), oran=.62, vurgu=(255, 236, 110), kart=((0, 132, 158), (0, 80, 108)),
          baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: turkuaz (Serdar seçti), logosu başlığın sağında
     dict(ad="kayseri38", ton=((20, 60, 110), (4, 20, 42)), oran=.62, vurgu=(255, 214, 90), kart=((12, 56, 104), (5, 32, 64)),
          baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu", "fisilti", "kayseri38"]}  # 3.: sadece hikâye (@adana.haberi)
+IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu38", "fisilti", "kayseri38"]}  # 3.: sadece hikâye (@adana.haberi)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
@@ -54,6 +57,12 @@ SIVAS_ILCELER = ["Akıncılar", "Altınyayla", "Divriği", "Doğanşar", "Gemere
 
 
 YORUM = True  # tüm ile özel kartlarda kısa hava yorumu (ortak sayfa isteği)
+
+
+def ilce_sirasi(T):
+    """İlçe sırası: alfabetik; temada "ilk" varsa o ilçeler başa gelir (ortak sayfanın isteği)"""
+    ilk = T.get("ilk") or []
+    return lambda x: (ilk.index(x[0]) if x[0] in ilk else len(ilk), x[0].replace("Ş", "Sz").replace("İ", "Iz"))
 
 
 def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
@@ -342,9 +351,8 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     m = merkez.get(t)
     if not m:
         raise RuntimeError(f"{il} için {t} tahmini yok")
-    ilce_v = [{"il": ad, **d[t]} for ad, d in sorted(ilceler.items(), key=lambda x: x[0].replace("Ş", "Sz").replace("İ", "Iz"))
-              if t in d]
     T = TEMALAR[tema % len(TEMALAR)]
+    ilce_v = [{"il": ad, **d[t]} for ad, d in sorted(ilceler.items(), key=ilce_sirasi(T)) if t in d]
     eski_h = hava_bot.H
     hava_bot.H = H2
     try:
@@ -704,6 +712,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.cikti, exist_ok=True)
     merkez, ilceler = demo_veri() if a.demo else veri_cek(a.il)
+    tum_ilceler = ilceler
     ascii_ad = a.il.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
     etiket = ascii_ad.lower()
     yollar = []
@@ -723,6 +732,10 @@ def main():
             if not kod and a.il in IL_TEMA and k < len(IL_TEMA[a.il]):
                 kod = IL_TEMA[a.il][k]
             tema_k = next((i for i, x in enumerate(TEMALAR) if x["ad"] == kod), k) if kod else k
+            if kod and TEMALAR[tema_k].get("ilk"):  # seslendirme ve açıklama da karttaki ilçe sırasıyla
+                ilceler = dict(sorted(tum_ilceler.items(), key=ilce_sirasi(TEMALAR[tema_k])))
+            else:
+                ilceler = tum_ilceler
             if kod:
                 (gorsel_hikaye if hikaye_k else gorsel)(a.il, merkez, ilceler, tarih, yol, gun, tema_k)
             elif hazir:
