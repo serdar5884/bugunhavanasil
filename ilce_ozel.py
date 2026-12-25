@@ -15,8 +15,8 @@ SAYFALAR = {"bizimelbistan": dict(il="Kahramanmaraş", ilce="Elbistan", tema="el
             # "tam" ses/yorum/açıklamada, "cagri" yorum botunun tanıdığı ad
             "asdagulbeldesi19": dict(il="Çorum", ilce="Ortaköy", belde="Aşdağul", tam="Çorum Ortaköy Aşdağul", cagri="Çorum Ortaköy", tema="lacivert", vurgu=(255, 214, 64),
                                      kart=((30, 62, 128), (14, 28, 68)), logo="logolar/asdagulbeldesi19.png"),
-            "ornek_imranli": dict(il="Sivas", ilce="İmranlı", tema="lacivert", vurgu=(255, 214, 64),
-                                  kart=((30, 62, 128), (14, 28, 68)), logo="", yarin=True)}  # teklif örneği: logosuz, yarının tahmini
+            "imranlibelediyesi": dict(il="Sivas", ilce="İmranlı", tema="lacivert", vurgu=(255, 214, 64),
+                                      kart=((30, 62, 128), (14, 28, 68)), logo="logolar/imranlibelediyesi.png")}  # teklif örneği, sırada değil
 ASCII = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")  # dosya adı ortak_sabah.gorsel ile aynı olmalı (adres olarak da kullanılır)
 W, H, M = 1080, 1920, 75
 YAGIS = {"yagmur": "yağmur", "firtina": "gök gürültülü sağanak", "kar": "kar", "karla_yagmur": "karla karışık yağmur"}
