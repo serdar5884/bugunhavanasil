@@ -57,10 +57,22 @@ def durum_yaz(degistir):
 def ortaklar(): return {k: v for k, v in oku("ortaklar.json", {}).items() if not YALNIZ or k == YALNIZ}
 
 
+def ilce_sayfasi(il):
+    """ortaklar.json'daki ad bir ilçeyse (yalnız o ilçeyi isteyen sayfa, ör. Elbistan: @bizimelbistan) ilce_ozel ayarı; değilse None"""
+    from ilce_ozel import SAYFALAR
+    return next((dict(S, sayfa=x) for x, S in SAYFALAR.items() if S["ilce"] == il), None)
+
+
 def tahmin(il):
     """Karttaki MGM değerleri: merkez bugün + yarın, ilçeler bugün"""
+    g = simdi().date() + datetime.timedelta(days=1 if DENEME else 0)
+    S = ilce_sayfasi(il)
+    if S:  # tek ilçelik sayfa: ilçenin bugünü, yarını ve sonraki günleri
+        from ilce_ozel import veri
+        v = {k: [x["hadise"], x["max"], x["min"]] for k, x in veri(S["il"], S["ilce"]).items() if k >= g.isoformat()}
+        return {"merkez": v.get(g.isoformat()), "yarin": v.get((g + datetime.timedelta(days=1)).isoformat()), "ilceler": v}
     from il_ozel import veri_cek
-    m, ilc = veri_cek(il); g = simdi().date() + datetime.timedelta(days=1 if DENEME else 0)
+    m, ilc = veri_cek(il)
     t, y = g.isoformat(), (g + datetime.timedelta(days=1)).isoformat()
     sec = lambda v: [v.get(k) for k in ("hadise", "max", "min")] if v else None
     return {"merkez": sec(m.get(t)), "yarin": sec(m.get(y)), "ilceler": {a: sec(v.get(t)) for a, v in sorted(ilc.items())}}
@@ -76,6 +88,12 @@ def il_uret(il):
     except Exception as e:
         print(f"{il} tahmini okunamadı:", e); v = {}
     json.dump(v, open(f"{kl}/tahmin.json", "w", encoding="utf-8"), ensure_ascii=False)
+    S = ilce_sayfasi(il)
+    if S:
+        r = subprocess.run([sys.executable, "-u", "ilce_ozel.py", "--sayfa", S["sayfa"], "--cikti", kl,
+                            "--tarih", (simdi().date() + datetime.timedelta(days=1 if DENEME else 0)).isoformat()])
+        if r.returncode: print(f"{il} görseli üretilemedi")
+        return
     r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if DENEME else "1", "--video", "--varyant", str(n), "--cikti", kl])
     if r.returncode: print(f"{il} görseli üretilemedi")
     for k, sayfa in enumerate(ort):  # kendi video tasarımı olan sayfa (@kayseri38haber); üretilemezse kartlı videosu kalır
