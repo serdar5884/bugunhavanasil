@@ -41,7 +41,7 @@ TEMALAR = [
          kart=((196, 58, 88), (160, 38, 68)), opak=225, baslik_renk=(170, 34, 66), baslik_vurgu=(170, 34, 66)),  # @sivaskulishaberr: açık zemin, canlı bordo kartlar
     dict(ad="turuncu38", ton=((255, 176, 72), (196, 64, 36)), oran=.62, vurgu=(255, 244, 170), kart=((200, 86, 40), (140, 42, 28)),
          baslik="orta", logo="logolar/kayseri_guncelhaber38.png", logo_orta=240, ilk=["Yeşilhisar", "Yahyalı", "Develi"]),
-    # @kayseri.guncelhaber38: turuncu, sayfanın adı başlığın sağında, istedikleri üç ilçe başta
+    # @kayseri.guncelhaber38: turuncu, sayfanın logosu başlığın sağında, istedikleri üç ilçe başta
     dict(ad="fisilti", ton=((90, 220, 235), (0, 80, 108)), oran=.62, vurgu=(255, 236, 110), kart=((0, 132, 158), (0, 80, 108)),
          baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: turkuaz (Serdar seçti), logosu başlığın sağında
     dict(ad="kayseri38", ton=((20, 60, 110), (4, 20, 42)), oran=.62, vurgu=(255, 214, 90), kart=((12, 56, 104), (5, 32, 64)),
