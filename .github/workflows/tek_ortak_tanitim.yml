@@ -9,9 +9,14 @@ jobs:
   p:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        hesap: [bugun.hava.nasil, sivasta.hava.nasil]
     env:
-      IG_TOKEN: ${{ secrets.IG_TOKEN }}
-      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      HESAP: ${{ matrix.hesap }}
+      IG_TOKEN: ${{ matrix.hesap == 'sivasta.hava.nasil' && secrets.SIVAS_IG_TOKEN || secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ matrix.hesap == 'sivasta.hava.nasil' && (secrets.SIVAS_IG_USER_ID || '17841458438467204') || secrets.IG_USER_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +24,7 @@ jobs:
       - name: Paylaş
         run: |
           python -u - <<'PY'
-          import subprocess, sys, time
+          import os, subprocess, sys, time
           import instagram_paylas as ip
           ip.caption_duzenle = lambda c, reels=False: c  # onaylanan metin aynen
           K = "yayin/tek_ortak_tanitim"
@@ -33,7 +38,7 @@ jobs:
                       return m
           hesap = ip.istek(ip.USER if ip.API.startswith("https://graph.facebook") else "me", {"fields": "username"}, "GET").get("username")
           print("Hesap:", hesap)
-          if hesap != "bugun.hava.nasil":
+          if hesap != os.environ["HESAP"]:
               sys.exit("Beklenen hesap değil, paylaşılmadı")
           m = var()
           if m:
