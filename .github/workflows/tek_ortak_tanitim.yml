@@ -1,0 +1,51 @@
+name: Tek seferlik ortak Reels tanıtımı
+on:
+  push:
+    branches: [tek-ortak-tanitim]
+concurrency:
+  group: tek-ortak-tanitim
+  cancel-in-progress: false
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Paylaş
+        run: |
+          python -u - <<'PY'
+          import subprocess, sys, time
+          import instagram_paylas as ip
+          ip.caption_duzenle = lambda c, reels=False: c  # onaylanan metin aynen
+          K = "yayin/tek_ortak_tanitim"
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          u = f"https://raw.githubusercontent.com/{ip.REPO}/{sha}/{K}/"
+          caption = open(K + "/caption.txt", encoding="utf-8").read().strip()
+          ilk = caption.split("\n")[0]
+          def var():
+              for m in ip.istek(f"{ip.USER}/media", {"fields": "id,caption,permalink,timestamp", "limit": "15"}, "GET").get("data", []):
+                  if (m.get("caption") or "").startswith(ilk):
+                      return m
+          hesap = ip.istek(ip.USER if ip.API.startswith("https://graph.facebook") else "me", {"fields": "username"}, "GET").get("username")
+          print("Hesap:", hesap)
+          if hesap != "bugun.hava.nasil":
+              sys.exit("Beklenen hesap değil, paylaşılmadı")
+          m = var()
+          if m:
+              print("Zaten paylaşılmış:", m["permalink"]); sys.exit(0)
+          cid = ip.istek(f"{ip.USER}/media", {"media_type": "REELS", "video_url": u + "reels.mp4", "cover_url": u + "kapak.jpg", "caption": caption, "share_to_feed": "true"})["id"]
+          ip.hazir_bekle(cid, deneme=60)
+          try:  # yayın çağrısı bir kez; hata olursa tekrar basmak yerine listeye bakılır
+              print("Yayın:", ip.istek(f"{ip.USER}/media_publish", {"creation_id": cid})["id"])
+          except Exception as e:
+              print("Yayın çağrısı hata verdi:", e)
+          for _ in range(6):
+              time.sleep(10); m = var()
+              if m: print("SONUC paylaşıldı:", m["permalink"], m["timestamp"]); sys.exit(0)
+          sys.exit("SONUC listede görünmedi")
+          PY
