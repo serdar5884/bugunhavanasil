@@ -1,0 +1,26 @@
+name: Karlı gece sahnesi çizimi (paylaşmaz)
+on:
+  push:
+    branches: [karli-gece-render]
+permissions:
+  contents: read
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+          pip install -q bpy==5.3.1 opencv-python-headless numpy
+          for s in 0 1; do python -u karli/sahne.py "$(python -c "import json;print(json.dumps(json.load(open('karli/isler.json'))[${{ matrix.i }}][$s]))")" 2>&1 | grep -E "KARE|Error|error" ; done
+          python karli/paket.py; ls out | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: "kare-${{ matrix.i }}", path: out, retention-days: 3, compression-level: 0}
