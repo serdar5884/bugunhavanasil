@@ -125,7 +125,7 @@ def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
     S = SAYFALAR[sayfa]; os.makedirs(cikti, exist_ok=True); yol = os.path.join(cikti, f"{S['ilce']}_{tarih:%Y%m%d}.jpg")
     tmp = tempfile.mkdtemp(); n = sure * fps; isler = [(S, g, tarih, f"{tmp}/k{i:03d}.jpg", i / n) for i in range(n)]
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1), mp_context=multiprocessing.get_context("fork")) as ex: list(ex.map(_kare, isler, chunksize=6))
-    shutil.copy(isler[0][4], yol); shutil.copy(isler[0][4], yol[:-4] + "_kapak.jpg")
+    shutil.copy(isler[0][3], yol); shutil.copy(isler[0][3], yol[:-4] + "_kapak.jpg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", f"{tmp}/k%03d.jpg", "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", "21", "-pix_fmt", "yuv420p", yol[:-4] + "_hareketli.mp4"], check=True); shutil.rmtree(tmp)
     metin = yorum(S["ilce"], g, tarih); okunan = I.emojisiz(metin); ses, vs = None, 12
