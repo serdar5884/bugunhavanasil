@@ -14,7 +14,13 @@ SAYFA = {"kayseri38haber": dict(il="Kayseri", logo="logolar/kayseri38haber.png")
 GRUP = {"Kayseri": [("Merkez ilçeler", ["Kocasinan", "Melikgazi", "Talas", "Hacılar", "İncesu"]),
                     ("Kuzey ilçeleri", ["Felahiye", "Özvatan", "Sarıoğlan", "Akkışla", "Bünyan"]),
                     ("Doğu ilçeleri", ["Pınarbaşı", "Sarız", "Tomarza"]),
-                    ("Güney ilçeleri", ["Develi", "Yeşilhisar", "Yahyalı"])]}
+                    ("Güney ilçeleri", ["Develi", "Yeşilhisar", "Yahyalı"])],
+        "Antalya": [("Merkez ilçeler", ["Muratpaşa", "Kepez", "Konyaaltı", "Döşemealtı", "Aksu"]),
+                    ("Doğu sahili", ["Serik", "Manavgat", "Alanya", "Gazipaşa"]),
+                    ("Kuzeydoğu ilçeleri", ["İbradı", "Akseki", "Gündoğmuş"]),
+                    ("Batı sahili", ["Kemer", "Kumluca", "Finike", "Demre", "Kaş"]),
+                    ("Kuzeybatı ilçeleri", ["Elmalı", "Korkuteli"])]}
+SEYREK = ("Antalya",)
 M_ = "__merkez"  # il merkezinin tahmini (ilçe değil)
 # Instagram'ın üstteki hesap satırı ~140 px yer kaplar: içerik 150'den başlar
 KART_M, PY0, PY1, PY1_GENIS, Y_KART, Y_DUR, Y_BANT = (50, 444, W - 50, 656), 700, 1156, 1420, 1176, 1442, 1506
@@ -31,16 +37,19 @@ class IlBolge(AksamVideo):
         img = zemin()
         if kapak: img = img.crop(self.KAPAK_YER).resize((W, H), Image.LANCZOS)
         d = ImageDraw.Draw(img)
-        lg = Image.open(os.path.join(KOK, logo)).convert("RGBA").resize((236, 236), Image.LANCZOS)
-        g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([794, 158, 1030, 394], fill=(0, 0, 20, 130))
-        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(12))); img.alpha_composite(lg, (794, 148)); self.logo = lg; d = ImageDraw.Draw(img)
+        if logo:
+            lg = Image.open(os.path.join(KOK, logo)).convert("RGBA").resize((236, 236), Image.LANCZOS)
+            g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([794, 158, 1030, 394], fill=(0, 0, 20, 130))
+            img.alpha_composite(g.filter(ImageFilter.GaussianBlur(12))); img.alpha_composite(lg, (794, 148)); d = ImageDraw.Draw(img)
+        self.logo = lg if logo else None  # logosuz (birden çok sayfaya gösterilen örnek): başlık ve tarih ortada
+        tx, ta, tw = (60, "lm", 710) if logo else (W // 2, "mm", W - 120)
         from il_harita import ekle_eki
         for k, s in enumerate((buyuk(ekle_eki(il)), "HAVA NASIL?")):
-            f = metni_sigdir(d, s, "Black", 92, 710); y = 196 + k * 92
-            d.text((63, y + 6), s, font=f, fill=(0, 0, 30), anchor="lm"); d.text((60, y), s, font=f, fill="white", anchor="lm")
+            f = metni_sigdir(d, s, "Black", 92, tw); y = 196 + k * 92
+            d.text((tx + 3, y + 6), s, font=f, fill=(0, 0, 30), anchor=ta); d.text((tx, y), s, font=f, fill="white", anchor=ta)
         s = f"{gun_ad} • {tarih.day} {buyuk(AY[tarih.month])} {buyuk(GUN[tarih.weekday()])}"
         f = metni_sigdir(d, s, "Black", 44, 640); w = int(d.textlength(s, font=f)) + 72
-        altin_rozet(img, 60 + w // 2, 346, s, f, pad=36, h=76)
+        altin_rozet(img, 60 + w // 2 if logo else W // 2, 346, s, f, pad=36, h=76)
         cam_panel(img, KART_M, r=36, alfa=56); d = ImageDraw.Draw(img)
         ad, self.merkez_tip = HADISE.get(self.m.get("hadise") or "", ("Değişken", "bulut")); y = KART_M[1]
         d.text((280, y + 22), f"{buyuk(il)} MERKEZ", font=font("Black", 34), fill=(255, 214, 90))
@@ -116,10 +125,15 @@ class IlBolge(AksamVideo):
         else:
             yer = [(v, *P(self.h.merkez[ad])) for ad, v in self.v.items() if v]
             yer = [q for q in yer if x0 + 30 < q[1] < x1 - 30 and y0 + 30 < q[2] < y1 - 30]
+            if self.il in SEYREK:  # küçük ve iç içe ilçelerde (Antalya merkezi, Finike çevresi) dereceler üst üste binmesin: bazıları yalnız kendi bölgesinde
+                sec = []
+                for q in yer:
+                    if all(abs(q[1] - z[1]) > 58 or abs(q[2] - z[2]) > 66 for z in sec): sec.append(q)
+                yer = sec
             for v, x, y in yer: ikon(ImageDraw.Draw(img), HADISE.get(v.get("hadise") or "", ("", "bulut"))[1], x, y - 14, 48)
             d = ImageDraw.Draw(img)
             for v, x, y in yer: d.text((x, y + 20), f"{v['max']}°", font=font("Black", 26), fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
-        if efekt: self.efekt.ciz(img, t); img.alpha_composite(self.logo, (794, 148))  # kar/yağmur logonun üstünden geçmesin
+        if efekt: self.efekt.ciz(img, t); self.logo and img.alpha_composite(self.logo, (794, 148))  # kar/yağmur logonun üstünden geçmesin
         hava_bot.FAZ = None
         return img.convert("RGB")
 
@@ -167,12 +181,12 @@ def _kare_bayt(k): return _AV.kare(k / FPS, _PL).tobytes()
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--il", required=True); ap.add_argument("--sayfa", required=True); ap.add_argument("--yol", required=True)
+    ap.add_argument("--il", required=True); ap.add_argument("--sayfa", default=""); ap.add_argument("--yol", required=True)
     ap.add_argument("--gun", type=int, default=1); ap.add_argument("--veri"); ap.add_argument("--sessiz", action="store_true"); ap.add_argument("--kare")
     a = ap.parse_args()
     import bolge_bot as bb, il_harita as ih
     from ses import okunur
-    tarih = datetime.datetime.now(ih.TR).date() + datetime.timedelta(days=a.gun - 1); logo = SAYFA[a.sayfa]["logo"]
+    tarih = datetime.datetime.now(ih.TR).date() + datetime.timedelta(days=a.gun - 1); logo = SAYFA[a.sayfa]["logo"] if a.sayfa else None
     if a.veri: iv = json.load(open(a.veri, encoding="utf-8")); tarih = datetime.date.fromisoformat(iv.get("tarih") or tarih.isoformat())
     else:
         from il_ozel import veri_cek
