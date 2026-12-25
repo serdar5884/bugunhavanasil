@@ -2,18 +2,12 @@
   "Sivas": [
     "sivasekspres",
     "sivaskulishaberr",
-    "global.sivas.haber",
-    "sivashaberajansi"
+    "global.sivas.haber"
   ],
   "Adana": [
-    "saricam_burada_0101",
     "adanahaber_tv",
-    "adanahabersondakika",
     "adana.radar",
     "adana.haberi"
-  ],
-  "Adıyaman": [
-    "adiyamanhaberinolsun"
   ],
   "Kayseri": [
     "kayseritelgraf",

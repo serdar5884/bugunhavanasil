@@ -50,7 +50,9 @@ TEMALAR = [
          baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["zumrut", "gokyuzu", "turuncu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
+IL_TEMA = {"Adana": ["gokyuzu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
+# 25 Ara'da listeden çıkanlar (Serdar: daveti kabul etmiyorlar; geri eklerken ortaklar.json'daki sırasına temasını da ekle):
+# Adana @saricam_burada_0101 zumrut, @adanahabersondakika turuncu; Adıyaman @adiyamanhaberinolsun gunbatimi; Sivas @sivashaberajansi (4. tasarım, elektrik)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
