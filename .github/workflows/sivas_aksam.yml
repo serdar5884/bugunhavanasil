@@ -33,8 +33,12 @@ jobs:
           git commit -qm "Sivas görselleri $(date +%F_%H%M)" || true
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Instagram'a paylaş (Reels + hikâye)
+        env:
+          # Ortak Reels daveti ana hesabın (@bugun.hava.nasil) anahtarıyla otomatik kabul edilir
+          ORTAK_KABUL_TOKEN: ${{ secrets.IG_TOKEN }}
+          ORTAK_KABUL_USER: ${{ secrets.IG_USER_ID }}
         run: |
           if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, paylaşım atlandı"; exit 0; fi
-          ORTAK_HESAP=bugun.hava.nasil python -u instagram_paylas.py reels yayin/sivas_aksam  # ortak gönderi: @bugun.hava.nasil kabul edince orada da görünür
+          ORTAK_HESAP=bugun.hava.nasil python -u instagram_paylas.py reels yayin/sivas_aksam  # ortak gönderi: davet otomatik kabul edilir, @bugun.hava.nasil'de de görünür
           python -u instagram_paylas.py hikaye yayin/sivas_aksam/hikaye.jpg || echo "Hikâye paylaşılamadı"
           FB_INSTAGRAM=sivasta.hava.nasil python -u instagram_paylas.py fb yayin/sivas_aksam || echo "Facebook sayfasına paylaşılamadı"

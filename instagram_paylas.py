@@ -235,10 +235,11 @@ def reels(klasor, yayinlama=True):
     if os.path.exists(kapak):
         veri["cover_url"] = url(kapak)
     ortak_hesap = os.environ.get("ORTAK_HESAP", "").strip().lstrip("@")
-    cid = None
+    cid, ortak = None, False
     if ortak_hesap and yayinlama:  # ortak gönderi (collab): davet edilen hesap kabul edince onun takipçilerine de çıkar
         try:
             cid = istek(f"{USER}/media", dict(veri, collaborators=json.dumps([ortak_hesap])))["id"]
+            ortak = True
             print(f"Ortak gönderi daveti: @{ortak_hesap}")
         except RuntimeError as e:  # ortak kurulamazsa paylaşım kaybolmasın, tek başına paylaşılır
             print(f"@{ortak_hesap} ile ortak gönderi kurulamadı, tek başına paylaşılıyor:", e)
@@ -249,6 +250,8 @@ def reels(klasor, yayinlama=True):
         return print("Reels testi: Instagram videoyu kabul etti ve işledi (yayınlanmadı)")
     mid = istek(f"{USER}/media_publish", {"creation_id": cid})["id"]
     print("Reels paylaşıldı:", mid)
+    if ortak:
+        ortak_kabul(mid)
     return mid
 
 
