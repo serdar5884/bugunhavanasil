@@ -1,0 +1,19 @@
+name: Karlı gece karelerini dala koy (paylaşmaz)
+on:
+  push:
+    branches: [karli-gece-topla]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {run-id: 51838183539, github-token: "${{ github.token }}", pattern: "kare-*", path: kareler, merge-multiple: true}
+      - run: |
+          ls kareler | wc -l; du -sh kareler
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          git checkout -q --orphan karli-gece-kareler && git rm -rfq --cached . && git add -f kareler && git commit -qm "Karlı gece kareleri (geçici)" && git push -q -f origin karli-gece-kareler
