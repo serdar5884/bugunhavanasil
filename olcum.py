@@ -12,16 +12,9 @@ for _ in range(20):
     d = al(f"{ig.USER}/media", **veri)
     if "data" not in d: print("HATA", d); break
     L += d["data"]; veri["after"] = d.get("paging", {}).get("cursors", {}).get("after")
-    if not veri["after"] or not d["data"] or d["data"][-1]["timestamp"] < "2026-11-01": break
-print("ADET", len(L))
+    if not veri["after"] or not d["data"] or d["data"][-1]["timestamp"] < "2026-12-16": break
+S={"sivashaberajansi","adiyamanhaberinolsun","adanahabersondakika","saricam_burada_0101","sivasekspres"}
 for m in L:
-    c = m.get("caption") or ""; o = []
-    if m.get("media_product_type") == "REELS" and "hava nasıl? Merkezde" in c.split("\n")[0]:
-        r = al(f"{m['id']}/collaborators", fields="username,invite_status"); o = r.get("data") or ([r["hata"]] if "hata" in r else [])
-    print("M", json.dumps([m["timestamp"], m.get("media_product_type"), m.get("like_count"), m.get("comments_count"), m["shortcode"], c.split("\n")[0][:70],
-                           [[x.get("username"), x.get("invite_status")] if isinstance(x, dict) else x for x in o]], ensure_ascii=False))
-for met in ("follower_count", "reach", "follows_and_unfollows"):
-    print("INS", met, al(f"{ig.USER}/insights", metric=met, period="day", metric_type="total_value"))
-me = b.get("id")
-for s in sum(json.load(open("ortaklar.json")).values(), []):
-    r = al(me, fields=f"business_discovery.username({s}){{followers_count,media_count}}"); print("SAYFA", s, json.dumps(r.get("business_discovery") or r, ensure_ascii=False))
+    if m["timestamp"]>="2026-12-16" and "Merkezde" in (m.get("caption") or "").split("\n")[0]:
+        for x in al(f"{m['id']}/collaborators", fields="username,invite_status").get("data",[]):
+            if x["username"] in S: print("D", m["timestamp"][:16], x["username"], x["invite_status"])
