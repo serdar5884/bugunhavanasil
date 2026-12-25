@@ -12,6 +12,7 @@ import datetime, json, os, subprocess, sys, tempfile, time
 TR = datetime.timezone(datetime.timedelta(hours=3))
 DURUM = "ortak_durum.json"
 IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
+SAAT = {"asdagulbeldesi19": "07:00"}  # sayfanın kendi isteği: bu saatten önce paylaşılmaz (ötekiler sırayla)
 BOLGE_VIDEO = ("kayseri38haber",)     # il_bolge_video.py ile haritalı video
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
 DENEME = "--deneme" in sys.argv
@@ -183,9 +184,10 @@ def paylas(saat=None):
     ip = None
     if not DENEME: import instagram_paylas as ip
     son_il, son = {}, None
+    enerken = {x: simdi().replace(hour=int(s[:2]), minute=int(s[3:]), second=0, microsecond=0).timestamp() for x, s in SAAT.items()}
     while L:
         # sırası gelen ilk sayfa; ili 10 dk dolmadıysa sıradaki il öne geçer
-        t = time.time(); acik = lambda x: max(son_il.get(x[0], 0) + IL_ARASI, (son or 0) + SAYFA_ARASI)
+        t = time.time(); acik = lambda x: max(son_il.get(x[0], 0) + IL_ARASI, (son or 0) + SAYFA_ARASI, enerken.get(x[2], 0))
         x = min(L, key=lambda y: (max(acik(y), t), L.index(y))); L.remove(x); il, k, sayfa = x
         bek = acik(x) - t
         if DENEME:
