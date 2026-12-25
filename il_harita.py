@@ -463,7 +463,9 @@ def main():
     if a.koyu_kart:  # merkez üstte sabit, bölgeler tek tek, ilçe kartları; süreler seslendirmeye göre
         from sivas_yarin_kart import AksamVideo
         av = AksamVideo(iv, tarih, grp=grp, duzgun=True)
-        sl = ([sureler[0]] + list(sureler[1]) + [sureler[2]]) if sureler else None
+        # seslendirme sırası: giriş, merkez, bölgeler, kapanış. Merkez ayrı sahne değil (kartı üstte sabit): girişle birlikte ilin tamamı
+        # görünürken okunur; böylece her bölgenin sesi kendi haritasıyla aynı anda başlar
+        sl = ([sureler[0] + sureler[1][0]] + list(sureler[1][1:]) + [sureler[2]]) if sureler else None
         av.video(mp4, sl); sure = sum(sl or [2.5] + [4.0] * len(grp) + [2.5])
     else:
         sure, _ = video(a.il, tarih, geo, durum, merkez_ad, mp4, sureler=sureler, yarin=yarin)
