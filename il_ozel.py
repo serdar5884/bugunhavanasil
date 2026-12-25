@@ -45,7 +45,7 @@ TEMALAR = [
     dict(ad="fisilti", ton=((90, 220, 235), (0, 80, 108)), oran=.62, vurgu=(255, 236, 110), kart=((0, 132, 158), (0, 80, 108)),
          baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: turkuaz (Serdar seçti), logosu başlığın sağında
     dict(ad="adanahaberi", ton=((170, 40, 56), (14, 30, 74)), oran=.62, vurgu=(255, 220, 110), kart=((30, 62, 128), (14, 32, 80)),
-         baslik="orta", logo="logolar/adana.haberi.png", logo_orta=240),  # @adana.haberi ortak Reels'i: logosunun laciverti ve kırmızısı
+         logo="logolar/adana.haberi.png", logo_orta=240),  # @adana.haberi ortak Reels'i: logosunun laciverti ve kırmızısı
     dict(ad="kayseri38", ton=((20, 60, 110), (4, 20, 42)), oran=.62, vurgu=(255, 214, 90), kart=((12, 56, 104), (5, 32, 64)),
          baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
 ]
