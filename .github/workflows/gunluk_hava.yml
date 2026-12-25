@@ -61,9 +61,12 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          # Akşam bölge Reels'i @sivasta.hava.nasil ile ortak çıkar; davet bu anahtarla otomatik kabul edilir
+          ORTAK_KABUL_TOKEN: ${{ secrets.SIVAS_IG_TOKEN }}
+          ORTAK_KABUL_USER: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
         run: |
           if [ "${{ inputs.karusel }}" != "hayır" ]; then
-            if [ "$GUN" = "2" ] && [ -f yayin/bolge/reels.mp4 ] && python -u instagram_paylas.py video yayin/bolge; then echo "Bölge videosu paylaşıldı"
+            if [ "$GUN" = "2" ] && [ -f yayin/bolge/reels.mp4 ] && ORTAK_HESAP=sivasta.hava.nasil python -u instagram_paylas.py video yayin/bolge; then echo "Bölge videosu paylaşıldı"
               if [ -f yayin/bolge/karusel/01.jpg ]; then python -u instagram_paylas.py karusel yayin/bolge/karusel || echo "Kaydırmalı bölge gönderisi paylaşılamadı"; fi
             else python -u instagram_paylas.py karusel $KLASOR || echo "Kaydırmalı gönderi paylaşılamadı"; fi
           fi

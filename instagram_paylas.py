@@ -286,6 +286,38 @@ def fb_paylas(klasor):
     print("Facebook sayfasında paylaşıldı:", r.get("id") or r.get("post_id"))
 
 
+def ortak_kabul(mid, deneme=8, bekle=15):
+    """Ortak gönderi davetini, davet edilen hesap da bizimse onun anahtarıyla (ORTAK_KABUL_TOKEN) kabul eder; elle onay gerekmez.
+    Hata paylaşımı etkilemez: kabul olmazsa gönderi ana sayfada kalır, davet Instagram'dan elle onaylanabilir."""
+    anahtar = os.environ.get("ORTAK_KABUL_TOKEN", "").strip()
+    hesap = os.environ.get("ORTAK_KABUL_USER", "").strip()
+    if not (anahtar and hesap):
+        print("Ortak davet: kabul anahtarı yok, davet elle onaylanmalı")
+        return False
+    taban = "https://graph.facebook.com/v21.0" if anahtar.startswith("EAA") else "https://graph.instagram.com/v21.0"
+    adres, hata = f"{taban}/{hesap}/collaboration_invites", "davet listede görünmedi"
+    for i in range(deneme):
+        if i:
+            time.sleep(bekle)  # davet karşı hesaba birkaç saniye sonra düşebilir
+        try:
+            q = urllib.parse.urlencode({"limit": 50, "access_token": anahtar})
+            with urllib.request.urlopen(f"{adres}?{q}", timeout=30) as r:
+                davetler = [str(x.get("media_id")) for x in json.loads(r.read()).get("data", [])]
+            if str(mid) not in davetler:
+                continue
+            q = urllib.parse.urlencode({"media_id": mid, "accept": "true", "access_token": anahtar}).encode()
+            with urllib.request.urlopen(urllib.request.Request(adres, data=q, method="POST"), timeout=30) as r:
+                cevap = json.loads(r.read())
+            if cevap.get("success"):
+                print("Ortak davet otomatik kabul edildi:", mid)
+                return True
+            hata = str(cevap)
+        except Exception as e:
+            hata = e.read().decode(errors="replace")[:300] if hasattr(e, "read") else type(e).__name__
+    print("::warning::Ortak davet otomatik kabul edilemedi, elle onaylanmalı:", hata)
+    return False
+
+
 def video_paylas(klasor):
     """Hazır dikey videoyu (klasor/reels.mp4 + caption.txt) müzikle hikâye ve Reels olarak paylaşır (ör. pazartesi_bot)."""
     mp4 = os.path.join(klasor, "reels.mp4")
@@ -303,10 +335,26 @@ def video_paylas(klasor):
         print("Hikâye:", yayinla(h))
     except Exception as e:
         print("Hikâye paylaşılamadı:", e)
-    g = istek(f"{USER}/media", {"media_type": "REELS", "video_url": url(mp4), "caption": caption,
-                                "share_to_feed": "true", "thumb_offset": "2500"})["id"]  # kapak: soru ekranı
-    hazir_bekle(g, deneme=60)
-    print("Reels:", yayinla(g))
+    veri = {"media_type": "REELS", "video_url": url(mp4), "caption": caption,
+            "share_to_feed": "true", "thumb_offset": "2500"}  # kapak: soru ekranı
+    ortak_hesap = os.environ.get("ORTAK_HESAP", "").strip().lstrip("@")
+    g = None
+    if ortak_hesap:
+        try:
+            g = istek(f"{USER}/media", dict(veri, collaborators=json.dumps([ortak_hesap])))["id"]
+            hazir_bekle(g, deneme=60)
+            print(f"Ortak gönderi daveti: @{ortak_hesap}")
+        except Exception as e:  # ortak kurulamazsa günlük paylaşım kaybolmasın, tek başına paylaşılır
+            print(f"@{ortak_hesap} ile ortak gönderi kurulamadı, tek başına paylaşılıyor:", e)
+            g = None
+    ortak = bool(g)
+    if not g:
+        g = istek(f"{USER}/media", veri)["id"]
+        hazir_bekle(g, deneme=60)
+    mid = yayinla(g)
+    print("Reels:", mid)
+    if ortak:
+        ortak_kabul(mid)
 
 
 def genel(klasor):
