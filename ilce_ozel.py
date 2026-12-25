@@ -10,7 +10,9 @@ from hava_bot import HADISE, mgm_get, baskin_sahne, font, ikon, metni_sigdir, de
 from tasarim import cam_kart, takvim_ikon
 
 SAYFALAR = {"bizimelbistan": dict(il="Kahramanmaraş", ilce="Elbistan", tema="elbistan", vurgu=(255, 234, 60),
-                                  kart=((88, 28, 160), (46, 12, 96)), logo="logolar/bizimelbistan.png")}  # logosunun moru ve sarısı
+                                  kart=((88, 28, 160), (46, 12, 96)), logo="logolar/bizimelbistan.png"),  # logosunun moru ve sarısı
+            "ornek_imranli": dict(il="Sivas", ilce="İmranlı", tema="lacivert", vurgu=(255, 214, 64),
+                                  kart=((30, 62, 128), (14, 28, 68)), logo="", yarin=True)}  # teklif örneği: logosuz, yarının tahmini
 W, H, M = 1080, 1920, 75
 YAGIS = {"yagmur": "yağmur", "firtina": "gök gürültülü sağanak", "kar": "kar", "karla_yagmur": "karla karışık yağmur"}
 
@@ -29,14 +31,14 @@ def veri(il, ilce):
 def tip(v): return HADISE.get(v["hadise"], (v["hadise"], "bulut"))
 
 
-def yorum(ilce, g, tarih):
+def yorum(ilce, g, tarih, yarin=False):
     """Kısa yorum + önümüzdeki günlerin ilk yağışı; yalnız bu ilçe"""
     s = I.hava_yorumu(ilce, g, [], tarih)
-    for z in ["yarın"] + [x.lower() for x in I.GUNLER]: s = s.replace(f" {z} ", " bugün ", 1) if s.split()[1] == z else s
+    for z in ["yarın"] + [x.lower() for x in I.GUNLER]: s = s.replace(f" {z} ", " yarın " if yarin else " bugün ", 1) if s.split()[1] == z else s
     son = [(d, v) for d, v in sonraki(g, tarih)]
     for d, v in son:
         if tip(v)[1] in YAGIS:
-            ne = "dolu" if v["hadise"] == "DY" else YAGIS[tip(v)[1]]; ne_z = "Yarın" if (d - tarih).days == 1 else f"{I.GUNLER[d.weekday()]} günü"
+            ne = "dolu" if v["hadise"] == "DY" else YAGIS[tip(v)[1]]; ne_z = "Yarın" if (d - tarih).days == 1 and not yarin else f"{I.GUNLER[d.weekday()]} günü"
             return f"{s} {ne_z} {ne} bekleniyor."
     return s + (" Sonraki günlerde yağış görünmüyor." if son else "")
 
@@ -63,7 +65,7 @@ def ciz(S, g, tarih, yol, faz=0.0):
         lg = Image.open(S["logo"]).convert("RGBA"); lg = lg.resize((210, round(lg.height * 210 / lg.width)), Image.LANCZOS)
         img.paste(lg, (W - M - 210, 74), lg); d = ImageDraw.Draw(img, "RGBA"); en -= 230; bx = M + en / 2
     ad = ilce.replace("i", "İ").replace("ı", "I").upper()
-    yaz((bx, 70), "BUGÜN HAVA NASIL?", font("ExtraBold", 48), vurgu, 3, anchor="mt")
+    yaz((bx, 70), "YARIN HAVA NASIL?" if S.get("yarin") else "BUGÜN HAVA NASIL?", font("ExtraBold", 48), vurgu, 3, anchor="mt")
     yaz((bx, 134), ad, metni_sigdir(d, ad, "ExtraBold", 150, en), "white", 6, anchor="mt")
     tr = f"{tarih.day} {I.AYLAR[tarih.month]} {tarih.year}, {I.GUNLER[tarih.weekday()]}"
     ft = metni_sigdir(d, tr, "ExtraBold", 46, en - 116); w1 = d.textlength(tr, font=ft) + 116; x, y = bx - w1 / 2, 292
@@ -72,14 +74,14 @@ def ciz(S, g, tarih, yol, faz=0.0):
     takvim_ikon(d, x + 30, y + 17, 38, renk=vurgu + (255,)); d.text((x + 84, y + 35), tr, font=ft, fill="white", anchor="lm")
     # bugün: tam genişlikte büyük kart
     y, kh = 384, 292; cam([M, y, W - M, y + kh], 28); ikon(d, tp, M + 150, y + 150, 230)
-    d.text((M + 300, y + 24), f"BUGÜN · {I.GUNLER[tarih.weekday()]}", font=font("ExtraBold", 40), fill=vurgu)
+    d.text((M + 300, y + 24), f"{'YARIN' if S.get('yarin') else 'BUGÜN'} · {I.GUNLER[tarih.weekday()]}", font=font("ExtraBold", 40), fill=vurgu)
     fb = font("ExtraBold", 140); d.text((M + 294, y + 142), f"{b['max']}°", font=fb, fill="white", anchor="lm")
     xg = W - M - 34; d.text((xg, y + 112), "Gece en düşük", font=font("Bold", 32), fill=(255, 255, 255, 215), anchor="rm")
     d.text((xg, y + 168), f"{b['min']}°", font=font("ExtraBold", 72), fill="white", anchor="rm")
     d.text((M + 300, y + 248), mt, font=metni_sigdir(d, mt, "ExtraBold", 42, W - 2 * M - 334), fill="white", anchor="lm")
     y += kh + 20
     # yorum
-    metin = I.emojisiz(yorum(ilce, g, tarih))
+    metin = I.emojisiz(yorum(ilce, g, tarih, S.get("yarin")))
     for boy in (39, 37, 35, 33):
         f, sat, s = font("Bold", boy), [], ""
         for k in metin.split():
@@ -96,7 +98,7 @@ def ciz(S, g, tarih, yol, faz=0.0):
     sh = min(172, (1618 - y) / max(1, len(gun)) - 14)
     for i, (t, v) in enumerate(gun):
         yy = y + i * (sh + 14); c = yy + sh / 2; cam([M, yy, W - M, yy + sh], 20); mt, tp2 = tip(v)
-        d.text((M + 32, c - sh * .17), "Yarın" if i == 0 and (t - tarih).days == 1 else I.GUNLER[t.weekday()], font=font("ExtraBold", 40), fill="white", anchor="lm")
+        d.text((M + 32, c - sh * .17), "Yarın" if i == 0 and not S.get("yarin") and (t - tarih).days == 1 else I.GUNLER[t.weekday()], font=font("ExtraBold", 40), fill="white", anchor="lm")
         d.text((M + 32, c + sh * .20), f"{t.day} {I.AYLAR[t.month]}", font=font("Bold", 30), fill=vurgu, anchor="lm")
         ikon(d, tp2, M + 326, c, int(min(104, sh * .8)))
         fm = font("Bold", 38); wn = d.textlength(f"/{v['min']}°", font=fm); d.text((W - M - 30, c + 8), f"/{v['min']}°", font=fm, fill=(255, 255, 255, 210), anchor="rm")
@@ -128,14 +130,14 @@ def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
     shutil.copy(isler[0][3], yol); shutil.copy(isler[0][3], yol[:-4] + "_kapak.jpg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", f"{tmp}/k%03d.jpg", "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", "21", "-pix_fmt", "yuv420p", yol[:-4] + "_hareketli.mp4"], check=True); shutil.rmtree(tmp)
-    metin = yorum(S["ilce"], g, tarih); okunan = I.emojisiz(metin); ses, vs = None, 12
+    metin = yorum(S["ilce"], g, tarih, S.get("yarin")); okunan = I.emojisiz(metin); ses, vs = None, 12
     try:
         ses = ses_hazirla(okunan, yol[:-4] + "_yorum.mp3"); vs = gerekli_sure(ses[1]) if ses else 12
     except Exception as e: print("Sesli yorum hazırlanamadı:", e)
     mp4, _, sanatci = I.video(yol, sure=vs, buyuk=True)
     if ses: print(f"Sesli yorum ({ses[1]:.1f} sn konuşma, {vs} sn video):", sesli_ekle(mp4, okunan, hazir=ses))
     ilce = S["ilce"]
-    cap = (f"📍 {ilce} – bugün hava nasıl? Bugün ve önümüzdeki günler 👇\n\n🗣️ {metin}\n\n💬 Yorumlara \"{ilce}\" yaz, tahmini hemen gönderelim!\n"
+    cap = (f"📍 {ilce} – {'yarın' if S.get('yarin') else 'bugün'} hava nasıl? {'Yarın' if S.get('yarin') else 'Bugün'} ve önümüzdeki günler 👇\n\n🗣️ {metin}\n\n💬 Yorumlara \"{ilce}\" yaz, tahmini hemen gönderelim!\n"
            f"📤 {ilce}lı hemşehrilerine gönder, hazırlıklı olsunlar!\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n" + I.il_etiketleri(ilce, g[tarih.isoformat()]["hadise"]))
     open(yol[:-4] + ".txt", "w", encoding="utf-8").write(cap + (f"\n\n🎵 Müzik: {sanatci} (Pixabay)" if sanatci else "")); return mp4
 
@@ -143,4 +145,5 @@ def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--sayfa", required=True); ap.add_argument("--tarih"); ap.add_argument("--cikti", default="yayin/ilce_ozel"); a = ap.parse_args()
     t = datetime.date.fromisoformat(a.tarih) if a.tarih else datetime.datetime.now(I.TR).date(); S = SAYFALAR[a.sayfa]
-    g = veri(S["il"], S["ilce"]); print("MGM", json.dumps(g, ensure_ascii=False)); print("Video:", uret(a.sayfa, g, t, a.cikti))
+    if S.get("yarin") and not a.tarih: t += datetime.timedelta(days=1)
+    g = veri(S["il"], S["ilce"]); print("MGM", t, json.dumps(g, ensure_ascii=False)); print("Video:", uret(a.sayfa, g, t, a.cikti))
