@@ -4,7 +4,7 @@ Elle erken çalıştırılırsa sonsuza dek beklememek için 2 saatten uzak saat
 import datetime, sys, time
 
 TR = datetime.timezone(datetime.timedelta(hours=3))
-BASLANGIC = datetime.date(2026, 12, 27)  # 26 Aralık akşamı eski saatlerinde kaldı
+BASLANGIC = datetime.date(2026, 12, 26)  # 26 Aralık akşamı eski saatlerinde kaldı
 EN_COK = 2 * 3600
 
 
