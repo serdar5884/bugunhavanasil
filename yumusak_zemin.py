@@ -17,6 +17,7 @@ RENK = {
     "gokyuzu_sablon": ((20, 42, 84), (42, 94, 156), (92, 146, 202), (252, 224, 176), (255, 236, 110)),
     "krem_sablon":    ((58, 42, 38), (118, 84, 66), (192, 148, 112), (255, 224, 176), (255, 226, 176)),
     "turuncu38":      ((54, 24, 34), (122, 52, 40), (212, 116, 62), (255, 206, 140), (255, 244, 170)),
+    "sondakika38":    ((8, 5, 7), (44, 6, 10), (122, 10, 18), (255, 74, 60), (255, 200, 0)),
     "fisilti":        ((4, 44, 62), (0, 112, 136), (20, 184, 204), (236, 240, 200), (255, 236, 110)),
     "kayseri38":      ((4, 18, 40), (6, 40, 80), (176, 22, 40), (255, 206, 180), (255, 214, 90)),
     "adanahaberi":    ((8, 16, 46), (22, 34, 88), (178, 34, 52), (255, 210, 180), (255, 220, 110)),
@@ -195,8 +196,9 @@ def _taban(tema, sahne, W, H):
     return g
 
 
-def zemin(tema, sahne, faz, W=1080, H=1920, ek_yagmur=False, ek_kar=False):
-    """Döner: RGB görsel. sahne: hava_bot.baskin_sahne; ek_yagmur / ek_kar: karışık havada azı da görünür."""
+def zemin(tema, sahne, faz, W=1080, H=1920, ek_yagmur=False, ek_kar=False, ara=None):
+    """Döner: RGB görsel. sahne: hava_bot.baskin_sahne; ek_yagmur / ek_kar: karışık havada azı da görünür.
+    ara: zemine damla ve kardan önce uygulanacak işlem (RGB -> RGB)."""
     sahne = sahne if sahne in HAVA else "parcali"; hv = HAVA[sahne]; w, h = W // 4, H // 4; tau = 2 * math.pi
     taban = _onbellek(("taban", tema, sahne, W, H), lambda: _taban(tema, sahne, W, H))
     y, x = _onbellek(("ag", w, h), lambda: np.mgrid[0:h, 0:w].astype(np.float32))
@@ -233,6 +235,7 @@ def zemin(tema, sahne, faz, W=1080, H=1920, ek_yagmur=False, ek_kar=False):
     _bulutlar(img, sahne, faz, W, H)
     if sahne == "sisli": _sis(img, faz, W, H)
     img.alpha_composite(_onbellek(("golge", tema, W, H), lambda: _baslik_golge(tema, W, H)))
+    if ara: img = ara(img.convert("RGB")).convert("RGBA")  # damlalar kendi renginde kalsın
     yag, kar = sahne in ("yagmurlu", "firtinali"), sahne == "karli"
     if kar or ek_kar: _dus(img, _onbellek(("kar", kar), lambda: _kar_liste(W, H, not kar)), faz, W, H)
     if yag or ek_yagmur: _dus(img, _onbellek(("yag", yag), lambda: _yagmur_liste(W, H, not yag)), faz, W, H)

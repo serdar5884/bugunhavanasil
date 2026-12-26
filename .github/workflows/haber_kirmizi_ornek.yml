@@ -1,0 +1,24 @@
+name: Kırmızı siyah haber örneği (önizleme, paylaşmaz)
+on:
+  push:
+    branches: [haber-kirmizi]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+          python -u haber_kirmizi_ornek.py
+      - run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          rm -f cikti/*_ses*.mp3
+          git checkout -q --orphan haber-kirmizi-cikti && git rm -rfq --cached . && git add -f cikti && git commit -qm "Kırmızı siyah haber örneği" && git push -q -f origin haber-kirmizi-cikti
