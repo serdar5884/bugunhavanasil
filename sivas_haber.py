@@ -3,7 +3,6 @@ Kullanım: sivas_haber.py ornek klasor   (paylaşmaz: önümüzdeki günlerin il
 import datetime, json, os, sys
 import haber_kirmizi as hk
 from hava_bot import HADISE
-from genel_yorum import _bulunma
 
 KAR, YAGMUR = {"kar", "karla_yagmur"}, {"yagmur", "firtina"}
 tip = lambda v: HADISE.get((v or {}).get("hadise") or "", ("", "bulut"))[1]
@@ -15,8 +14,8 @@ def haber(tur, tarih, merkez, ilceler):
     k = KAR if tur == "kar" else YAGMUR; var = [a for a, v in iv.items() if tip(v) in k]
     if not m or not iv or len(var) < len(iv) / 2: return None
     g = "Yarın" if (tarih - datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date()).days == 1 else hk.GUNLER[tarih.weekday()]
-    gk = g.lower() if g == "Yarın" else g; ad = "kar" if tur == "kar" else "yağmur"; hepsi = len(var) == len(iv)
-    s = min(iv, key=lambda a: iv[a]["min"]); drm = HADISE.get(m["hadise"], ("bulutlu",))[0].lower()
+    gk = "yarın" if g == "Yarın" else g + " günü"; ad = "kar" if tur == "kar" else "yağmur"; hepsi = len(var) == len(iv)
+    s = min(iv, key=lambda a: iv[a]["min"]); drm = HADISE.get(m["hadise"], ("bulutlu",))[0].replace("İ", "i").replace("I", "ı").lower(); drm += "lu" if drm.endswith("yağmur") else ""
     nerede = "16 ilçenin hepsinde" if hepsi and len(iv) == 16 else f"{len(var)} ilçede"
     c = [f"Sivas'ta {gk} {nerede} {ad} bekleniyor.", f"Merkezde hava {drm}, sıcaklık {m['min']}° ile {m['max']}° arasında.",
          f"En soğuk ilçe {iv[s]['min']}° ile {s}. " + ("Yola çıkacaklar dikkat!" if tur == "kar" else "Şemsiyeyi unutmayın!")]
