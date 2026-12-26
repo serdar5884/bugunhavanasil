@@ -1,0 +1,24 @@
+name: Sivas haber örneği (paylaşmaz)
+on:
+  push:
+    branches: [sivas-haber]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+          python -u sivas_haber.py ornek cikti
+      - run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          rm -f cikti/*_ses*.mp3
+          git checkout -q --orphan sivas-haber-cikti && git rm -rfq --cached . && git add -f cikti && git commit -qm "Kırmızı siyah haber örneği" && git push -q -f origin sivas-haber-cikti

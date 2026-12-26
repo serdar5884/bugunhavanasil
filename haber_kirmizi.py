@@ -21,11 +21,12 @@ buyuk = lambda s: s.replace("i", "İ").replace("ı", "I").upper()
 
 class Haber:
     """o: baslik [satır, satır], serit, tarih (date), sahne, cumleler [..], vurgu [..], kutu_baslik,
-    kutular [dict(ad, ikon, alt)]; alt: '19° /6°' gibi iki parçalı ya da tek yazı"""
+    kutular [dict(ad, ikon, alt)]; alt: '19° /6°' gibi iki parçalı ya da tek yazı.
+    İsteğe bağlı (il sayfası için): logo, hesap, yorum, kapanis, yapi (kutuların altında ilin yapıları görünür)"""
 
     def __init__(self, o):
         self.o = o; self.im0 = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(self.im0); kat = self.im0
-        logo = Image.open(os.path.join(KOK, "logolar", "bugun.hava.nasil.png")).convert("RGBA").resize((LOGO_W, LOGO_W), Image.LANCZOS)
+        logo = Image.open(os.path.join(KOK, "logolar", o.get("logo", "bugun.hava.nasil.png"))).convert("RGBA").resize((LOGO_W, LOGO_W), Image.LANCZOS)
         sag = X1 - LOGO_W - 24; y = UST + 118 + 16
         kat.alpha_composite(logo, (X1 - LOGO_W, y + 6))
         # başlık: iki satır aynı boyda, ilk satır beyaz, ikincisi sarı
@@ -52,10 +53,15 @@ class Haber:
         y += 62
         # alttan yukarı: kaynak, takip bandı, yorum çağrısı, kutular; kalan yer haber metnine
         self.bant = (X0, 1512, X1, 1606); self.kaynak_y = 1618
-        yorum_cagrisi(d, X0 + 20, 1450, X1 - 20, 1502)
+        ku = o["kutular"]; alt_y, yer_h = 1436, 400
+        if o.get("yapi"):
+            import il_ozel
+            b = il_ozel.il_binalari(o["yapi"], X1 - X0); b = b.crop(b.getbbox()); bh = 190; b = b.resize((int(b.width * bh / b.height), bh), Image.LANCZOS)
+            kat.alpha_composite(yumusak_zemin.yapi_uyumu("sondakika38", o["sahne"], b), (int((X0 + X1 - b.width) / 2), 1474 - bh)); alt_y, yer_h = 1474 - bh - 4, 350
+        yorum_cagrisi(d, X0 + 20, 1450, X1 - 20, 1502, *([o["yorum"]] if o.get("yorum") else []))
         d.text((X0, self.kaynak_y), o.get("kaynak", "Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · il merkezi tahminleri"), font=font("SemiBold", 23), fill=(255, 255, 255, 210))
-        ku = o["kutular"]; sut = 2 if len(ku) <= 8 else 3; sat = (len(ku) + sut - 1) // sut; gap = 12
-        kh = min(98, (400 - gap * (sat - 1)) / sat if sat > 3 else 98); gy = 1436 - sat * kh - (sat - 1) * gap
+        sut = 2 if len(ku) <= 8 else 3 if len(ku) <= 12 else 4; sat = (len(ku) + sut - 1) // sut; gap = 12
+        kh = min(98, (yer_h - gap * (sat - 1)) / sat if sat > 3 else 98); gy = alt_y - sat * kh - (sat - 1) * gap
         fk = metni_sigdir(d, o["kutu_baslik"], "ExtraBold", 33, X1 - X0 - 60); ew = int(d.textlength(o["kutu_baslik"], font=fk)) + 48  # koyu eğik etiket: arkadan geçen damla yazıyı bozmaz
         kat.alpha_composite(sd._katla(ew + 10, 48, lambda dd, S, s: dd.polygon(S(sd._egik(0, 0, ew, 48)), fill=sd.KOYU + (240,))), (X0, int(gy - 58)))
         d.text((X0 + 26, gy - 34), o["kutu_baslik"], font=fk, fill=SARI, anchor="lm")
@@ -66,7 +72,7 @@ class Haber:
         d = ImageDraw.Draw(kat)
         self.ikonlar = []
         for k, (x, yy, x1, y1) in zip(ku, self.kutu):
-            s = kh * .86; tx = x + s + 14 if k.get("ikon") else x + 18; en = x1 - 12 - tx
+            s = kh * .86; tx = x + s + (14 if sut < 4 else 8) if k.get("ikon") else x + 18; en = x1 - (12 if sut < 4 else 8) - tx
             if k.get("ikon"): self.ikonlar.append((k["ikon"], x + 8 + s / 2, yy + kh / 2, s))
             if sut == 2:  # bölge: solda ad, sağda derece
                 p = k["alt"].split(" /"); a, b = p[0], (" /" + p[1] if len(p) > 1 else "")
@@ -75,9 +81,9 @@ class Haber:
                 d.text((tx, yy + kh / 2), k["ad"], font=metni_sigdir(d, k["ad"], "ExtraBold", 31, en - wa - wb - 10), fill="white" if not k.get("one") else SARI, anchor="lm")
             else:
                 p = k["alt"].split(" /"); a, b = p[0], (" /" + p[1] if len(p) > 1 else "")
-                d.text((tx, yy + kh * .31), k["ad"], font=metni_sigdir(d, k["ad"], "ExtraBold", 31, en), fill="white" if not k.get("one") else SARI, anchor="lm")
-                fa = metni_sigdir(d, a, "ExtraBold", 36, en); d.text((tx, yy + kh * .84), a, font=fa, fill="white", anchor="ls")
-                d.text((tx + d.textlength(a, font=fa), yy + kh * .84), b, font=font("Bold", 26), fill=(255, 226, 226), anchor="ls")
+                d.text((tx, yy + kh * .31), k["ad"], font=metni_sigdir(d, k["ad"], "ExtraBold", 31 if sut < 4 else 27, en), fill="white" if not k.get("one") else SARI, anchor="lm")
+                fa = metni_sigdir(d, a, "ExtraBold", 36 if sut < 4 else 32, en); d.text((tx, yy + kh * .84), a, font=fa, fill="white", anchor="ls")
+                d.text((tx + d.textlength(a, font=fa), yy + kh * .84), b, font=font("Bold", 26 if sut < 4 else 22), fill=(255, 226, 226), anchor="ls")
         # haber metni kartı
         ky0, ky1 = y, gy - 70
         for fs in range(50, 25, -1):
@@ -138,7 +144,7 @@ class Haber:
                         a = max(0, 1 - abs(i - j - .5) / 1.1); d.rounded_rectangle(self.kutu[j], radius=20, outline=SARI + (int(255 * a),), width=4)
         x0, y0, x1, y1 = self.bant; o = 1
         if t >= zaman["kapanis"]: o = 1 + .035 * math.sin((t - zaman["kapanis"]) * 7) ** 2
-        b = Image.new("RGBA", (x1 - x0, y1 - y0)); destek_bandi(ImageDraw.Draw(b), 0, 0, x1 - x0 - 1, y1 - y0 - 1)
+        b = Image.new("RGBA", (x1 - x0, y1 - y0)); destek_bandi(ImageDraw.Draw(b), 0, 0, x1 - x0 - 1, y1 - y0 - 1, **({"hesap": self.o["hesap"]} if self.o.get("hesap") else {}))
         if o > 1.001: b = b.resize((int(b.width * o), int(b.height * o)), Image.BICUBIC)
         img.paste(b, (int((x0 + x1 - b.width) / 2), int((y0 + y1 - b.height) / 2)), b)
         return img
@@ -164,7 +170,7 @@ def zamanla(sureler):
 def uret(o, yol, seslendir=True, kapak=None):
     if isinstance(o["tarih"], str): o = dict(o, tarih=datetime.date.fromisoformat(o["tarih"]))  # kuyruktan gelen kayıt
     from ses import KAPANIS, oku, okunur
-    metin = [o["anons"]] + o["cumleler"] + [KAPANIS]; yollar = []
+    metin = [o["anons"]] + o["cumleler"] + [o.get("kapanis", KAPANIS)]; yollar = []
     if seslendir:
         try: r = [oku(okunur(m), f"{yol[:-4]}_ses{i}.mp3") for i, m in enumerate(metin)]; yollar, sureler = [x[0] for x in r], [x[1] for x in r]
         except Exception as e: print("Sesli okuma yapılamadı, sessiz devam:", e, flush=True)
