@@ -59,8 +59,8 @@ def gorsel2(yol):
     baslik_ust(d)
     ortala(d, 150, "Bu sayfada neler var?", font("ExtraBold", 66))
     maddeler = [
-        ("gunes", "Her sabah 07:17", "Bugün hava nasıl? 7 bölge, 81 il"),
-        ("az_bulut", "Her akşam 20:13", "Yarının hava durumu"),
+        ("gunes", "Her sabah 07:30", "Bugün hava nasıl? 7 bölge, 81 il"),
+        ("az_bulut", "Her akşam 21:00", "Yarının hava durumu"),
         ("kar", "Her gün 17:00", "Yarın kar ve yağmur yağacak iller listesi"),
         ("bulut", "Her Cuma 17:47", "Hafta sonu hava durumu"),
         ("firtina", "Anında", "MGM turuncu ve kırmızı kodlu uyarılar"),
@@ -153,8 +153,8 @@ if __name__ == "__main__":
         "İlinin adını yorumlara yaz, Meteoroloji Genel Müdürlüğü (MGM) verisiyle hemen cevaplayalım! 💬\n"
         "İl, ilçe ya da gün yazabilirsin: \"İzmir 5 günlük\", \"Zara yarın\", \"Sivas cumartesi\"\n\n"
         "📍 Bu sayfada:\n"
-        "☀️ Her sabah 07:17 – Bugün hava nasıl? (7 bölge, 81 il)\n"
-        "🌙 Her akşam 20:13 – Yarının hava durumu\n"
+        "☀️ Her sabah 07:30 – Bugün hava nasıl? (7 bölge, 81 il)\n"
+        "🌙 Her akşam 21:00 – Yarının hava durumu\n"
         "📋 Her gün 17:00 – Yarın kar ve yağmur yağacak iller listesi\n"
         "📅 Her Cuma 17:47 – Hafta sonu hava durumu\n"
         "⚠️ MGM turuncu ve kırmızı kodlu uyarılar\n"
