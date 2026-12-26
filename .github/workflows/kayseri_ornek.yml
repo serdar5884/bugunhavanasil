@@ -1,0 +1,23 @@
+name: Kayseri örnek videosu (önizleme, paylaşmaz)
+on:
+  push:
+    branches: [kayseri-ornek]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+          mkdir -p cikti && python -u il_ozel.py --il Kayseri --gun 1 --video --varyant 3 --cikti cikti
+      - run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          git checkout -q --orphan kayseri-ornek-cikti && git rm -rfq --cached . && git add -f cikti && git commit -qm "Kayseri örnek" && git push -q -f origin kayseri-ornek-cikti
