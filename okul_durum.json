@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-26T20:01:38.341967+03:00",
+ "_son_tarama": "2026-12-26T20:31:41.288178+03:00",
  "2026-12-23": {
   "iller": {
    "Van": "Google Haberler: Bakan Çiftçi: Van'ın 2 ilçesinde eğitime ara verildi; Valiliğin hesabına On milyon Türk li"
@@ -49,5 +49,34 @@
    }
   },
   "sayi": 1
+ },
+ "2026-12-27": {
+  "iller": {
+   "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Muradiye"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Cumhuriyet"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:4"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   }
+  }
  }
 }
