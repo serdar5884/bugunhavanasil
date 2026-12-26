@@ -32,13 +32,11 @@ def vurgu_rengi(): return VURGU_MT if _MT else LACI
 
 
 def sahne_mt(veri, tarih, tur=None):
-    """Mavi tema zemini: merkezin havası; ilçelerde kar/yağmur varsa azı da görünür. Döner: (sahne, ek_yagmur, ek_kar)"""
-    ts = tarih.isoformat(); tipler = [HADISE.get(v[ts].get("hadise") or "", ("", ""))[1] for v in veri["ilceler"].values() if ts in v]
-    tip = HADISE.get(veri["merkez"].get(ts, {}).get("hadise") or "", ("", "bulut"))[1]; tipler.append(tip)
-    if tur: tip = tur; tipler = [tur]
+    """Mavi tema zemini: kar/yağmur efekti yalnız merkezin havası (Serdar, 26 Ara); ilçeler kendi kartında. Döner: (sahne, ek_yagmur, ek_kar)"""
+    tip = tur or HADISE.get(veri["merkez"].get(tarih.isoformat(), {}).get("hadise") or "", ("", "bulut"))[1]
     sahne = {"gunes": "gunesli", "az_bulut": "parcali", "bulut": "bulutlu", "yagmur": "yagmurlu", "karla_yagmur": "karli", "kar": "karli",
              "firtina": "firtinali", "sis": "sisli"}.get(tip, "bulutlu")
-    return sahne, any(x in ("yagmur", "firtina", "karla_yagmur") for x in tipler), any(x in ("kar", "karla_yagmur") for x in tipler)
+    return sahne, tip in ("yagmur", "firtina", "karla_yagmur"), tip in ("kar", "karla_yagmur")
 
 # yerleşim
 Y_TARIH, Y_MK, H_MK = 322, 372, 196
