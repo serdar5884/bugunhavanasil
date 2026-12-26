@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-26T21:31:53.638224+03:00",
+ "_son_tarama": "2026-12-26T22:01:21.283168+03:00",
  "2026-12-23": {
   "iller": {
    "Van": "Google Haberler: Bakan Çiftçi: Van'ın 2 ilçesinde eğitime ara verildi; Valiliğin hesabına On milyon Türk li"
@@ -68,9 +68,10 @@
      "Cumhuriyet",
      "Yeni Şafak",
      "CNN Türk",
-     "A Haber"
+     "A Haber",
+     "Habertürk"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:4"
@@ -83,9 +84,9 @@
      "dogru": false,
      "kapsam": "yok",
      "ilceler": [],
-     "kaynak": "https://www.ahaber.com.tr/gundem/2026/12/26/vanda-deprem-sonrasi-egitime-ara-uzatildi-muradiyede-okullar-4-gun-daha-tatil",
-     "not": "Muradiye Kaymakamlığı okulları 28-31 Aralık için tatil etti (AA aktarımı). 27 Aralık Pazar günü için ayrı bir tatil kararı yok. Pazar zaten hafta sonu. Van Valiliği il geneli için de bir karar açıklamadı.",
-     "zaman": "2026-12-26T21:01:20.813120+03:00"
+     "kaynak": "https://www.cnnturk.com/turkiye/van-muradiyede-deprem-nedeniyle-okullara-4-gun-ara-verildi-3513997",
+     "not": "Muradiye Kaymakamlığı okulları 28-31 Aralık için tatil etti. 27 Aralık Pazar için ayrı bir tatil kararı yok. O gün zaten hafta sonu. Van Valiliği il geneli için tatil duyurmadı.",
+     "zaman": "2026-12-26T22:01:21.283168+03:00"
     }
    }
   }
