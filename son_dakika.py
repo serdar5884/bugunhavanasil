@@ -103,6 +103,8 @@ def baslik(img, il, soru, tarih_yazi, logo, faz, x0, x1, y):
     kat.alpha_composite(yz, (int(x0 + (bx1 - x0 - yz.width) / 2), int(y + 6 + (bh - 6 - yz.height) / 2) + 2))
     sr = round(yanma(faz) * 12)
     kat.alpha_composite(_on(("siren", sr), lambda: siren(sb, sr / 12)), (x1 - sb + 4, y - 22))
+    if il is None:  # yalnız bant ve siren
+        img.alpha_composite(kat); return
     # sağda sayfanın logosu, solda il adı + siyah şerit + tarih
     lw = 214
     if logo is not None:
@@ -125,3 +127,8 @@ def baslik(img, il, soru, tarih_yazi, logo, faz, x0, x1, y):
     f = metni_sigdir(d, tarih_yazi, "ExtraBold", 42, en - 70)
     takvim_ikon(d, x0 + 4, yt + 4, 38, renk=SARI + (255,)); d.text((x0 + 60 + 2, yt + 25 + 3), tarih_yazi, font=f, fill=(0, 0, 0, 150), anchor="lm")
     d.text((x0 + 60, yt + 25), tarih_yazi, font=f, fill="white", anchor="lm")
+
+
+def bant_ciz(img, faz, x0, x1, y):
+    """Yalnız SON DAKİKA bandı, parıltı ve siren (img: RGBA)"""
+    baslik(img, None, None, None, None, faz, x0, x1, y)
