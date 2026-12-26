@@ -42,6 +42,9 @@ TEMALAR = [
     dict(ad="turuncu38", ton=((255, 176, 72), (196, 64, 36)), oran=.62, vurgu=(255, 244, 170), kart=((200, 86, 40), (140, 42, 28)),
          baslik="orta", logo="logolar/kayseri_guncelhaber38.png", logo_orta=240, ilk=["Yeşilhisar", "Yahyalı", "Develi"]),
     # @kayseri.guncelhaber38: turuncu, sayfanın logosu başlığın sağında, istedikleri üç ilçe başta
+    dict(ad="sondakika38", ton=((120, 8, 16), (8, 5, 7)), oran=.62, vurgu=(255, 200, 0), kart=((38, 14, 17), (12, 8, 10)), opak=228,
+         son_dakika=True, logo="logolar/kayseri_guncelhaber38.png", ilk=["Yeşilhisar", "Yahyalı", "Develi"]),
+    # @kayseri.guncelhaber38 için kırmızı siyah "Son Dakika" düzeni (son_dakika.py)
     dict(ad="fisilti", ton=((90, 220, 235), (0, 80, 108)), oran=.62, vurgu=(255, 236, 110), kart=((0, 132, 158), (0, 80, 108)),
          baslik="orta", logo="logolar/kayseri_fisilti.png", logo_orta=240),  # @kayseri_fisilti: turkuaz (Serdar seçti), logosu başlığın sağında
     dict(ad="adanahaberi", ton=((170, 40, 56), (14, 30, 74)), oran=.62, vurgu=(255, 220, 110), kart=((30, 62, 128), (14, 32, 80)),
@@ -50,7 +53,7 @@ TEMALAR = [
          baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["gokyuzu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "turuncu38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
+IL_TEMA = {"Adana": ["gokyuzu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "sondakika38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
 # 25 Ara'da listeden çıkanlar (Serdar: daveti kabul etmiyorlar; geri eklerken ortaklar.json'daki sırasına temasını da ekle):
 # Adana @saricam_burada_0101 zumrut, @adanahabersondakika turuncu; Adıyaman @adiyamanhaberinolsun gunbatimi; Sivas @sivashaberajansi (4. tasarım, elektrik)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -358,6 +361,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
         raise RuntimeError(f"{il} için {t} tahmini yok")
     T = TEMALAR[tema % len(TEMALAR)]
     ilce_v = [{"il": ad, **d[t]} for ad, d in sorted(ilceler.items(), key=ilce_sirasi(T)) if t in d]
+    if T.get("son_dakika"): import son_dakika
     eski_h = hava_bot.H
     hava_bot.H = H2
     try:
@@ -367,7 +371,8 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
             tipler = [HADISE.get(v["hadise"] or "", ("", ""))[1] for v in [m]]
             img = yumusak_zemin.zemin(T["ad"], sahne, hava_bot_faz(), W2, H2,
                                       ek_yagmur=any(x in ("yagmur", "firtina", "karla_yagmur") for x in tipler),
-                                      ek_kar=any(x in ("kar", "karla_yagmur") for x in tipler))
+                                      ek_kar=any(x in ("kar", "karla_yagmur") for x in tipler),
+                                      ara=(lambda z: son_dakika.zemin_dokusu(z, hava_bot_faz())) if T.get("son_dakika") else None)
         else:
             img = foto_sahne(sahne, tarih, W2, H2, m.get("max")) if FOTO_ZEMIN else sahne_ciz(sahne, il)
     finally:
@@ -403,7 +408,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     def yaz(xy, s_, f, fill, o=4, **kw):
         d.text((xy[0] + o // 2, xy[1] + o), s_, font=f, fill=golge, **kw)
         d.text(xy, s_, font=f, fill=fill, **kw)
-    if T.get("logo") and os.path.exists(T["logo"]):  # ortak sayfanın kendi logosu (isteğiyle), sağ üst
+    if T.get("logo") and os.path.exists(T["logo"]) and not T.get("son_dakika"):  # ortak sayfanın kendi logosu (isteğiyle), sağ üst
         lg = Image.open(T["logo"]).convert("RGBA")
         lw = T.get("logo_orta") or 190
         lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
@@ -415,28 +420,33 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     if T.get("logo_orta") and os.path.exists(T["logo"]):
         bas_en -= T["logo_orta"] + 20; bx = M2 + bas_en / 2
     gun_k = {1: "BUGÜN", 2: "YARIN"}.get(gun_no) or GUNLER[tarih.weekday()].replace("i", "İ").upper()
-    yaz((bx, UST2), f"{gun_k} HAVA NASIL?", font("ExtraBold", 48), bas_vurgu, o=3, anchor="mt")
     il_b = il.replace("i", "İ").replace("ı", "I").upper()
-    yaz((bx, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, bas_en), bas_renk, o=6, anchor="mt")
     tr = f"{tarih.day} {AYLAR[tarih.month]} {tarih.year}, {GUNLER[tarih.weekday()]}"
-    rozet = bas_vurgu if YUMUSAK_ZEMIN else vurgu
-    # tarih: koyu rozet içinde büyük ve kalın (Serdar, 22 Ara: üstteki tarih belirgin ve büyük olsun)
-    fd = metni_sigdir(d, tr, "ExtraBold", 46, bas_en - 116)
-    tw = d.textlength(tr, font=fd); rw = tw + 52 + 64; rx = bx - rw / 2; ry, rh = UST2 + 222, 70
-    kat = Image.new("RGBA", (W2, H2), (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
-    kd.rounded_rectangle([rx, ry + 5, rx + rw, ry + rh + 5], radius=rh // 2, fill=(0, 0, 0, 70))
-    kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=(14, 26, 52, 225), outline=rozet, width=3)
-    if img.mode == "RGBA": img.alpha_composite(kat)
-    else: img.paste(kat, (0, 0), kat)
-    d = ImageDraw.Draw(img, "RGBA")
-    takvim_ikon(d, rx + 30, ry + rh / 2 - 18, 38, renk=tuple(rozet[:3]) + (255,))
-    d.text((rx + 84, ry + rh / 2), tr, font=fd, fill="white", anchor="lm")
+    if T.get("son_dakika"):
+        son_dakika.baslik(img, il_b, f"{gun_k} HAVA NASIL?", tr, Image.open(T["logo"]).convert("RGBA") if os.path.exists(T["logo"]) else None,
+                          hava_bot_faz(), M2, W2 - M2, UST2 - 8)
+        d = ImageDraw.Draw(img, "RGBA")
+    else:
+        yaz((bx, UST2), f"{gun_k} HAVA NASIL?", font("ExtraBold", 48), bas_vurgu, o=3, anchor="mt")
+        yaz((bx, UST2 + 64), il_b, metni_sigdir(d, il_b, "ExtraBold", 150, bas_en), bas_renk, o=6, anchor="mt")
+        rozet = bas_vurgu if YUMUSAK_ZEMIN else vurgu
+        # tarih: koyu rozet içinde büyük ve kalın (Serdar, 22 Ara: üstteki tarih belirgin ve büyük olsun)
+        fd = metni_sigdir(d, tr, "ExtraBold", 46, bas_en - 116)
+        tw = d.textlength(tr, font=fd); rw = tw + 52 + 64; rx = bx - rw / 2; ry, rh = UST2 + 222, 70
+        kat = Image.new("RGBA", (W2, H2), (0, 0, 0, 0)); kd = ImageDraw.Draw(kat)
+        kd.rounded_rectangle([rx, ry + 5, rx + rw, ry + rh + 5], radius=rh // 2, fill=(0, 0, 0, 70))
+        kd.rounded_rectangle([rx, ry, rx + rw, ry + rh], radius=rh // 2, fill=(14, 26, 52, 225), outline=rozet, width=3)
+        if img.mode == "RGBA": img.alpha_composite(kat)
+        else: img.paste(kat, (0, 0), kat)
+        d = ImageDraw.Draw(img, "RGBA")
+        takvim_ikon(d, rx + 30, ry + rh / 2 - 18, 38, renk=tuple(rozet[:3]) + (255,))
+        d.text((rx + 84, ry + rh / 2), tr, font=fd, fill="white", anchor="lm")
     # merkez: iki gün yan yana
     yarin = tarih + datetime.timedelta(days=1)
     gunler2 = [(tarih, {1: "BUGÜN", 2: "YARIN"}.get(gun_no, GUN_KISA[tarih.weekday()].upper()))]
     if merkez.get(yarin.isoformat()):
         gunler2.append((yarin, {1: "YARIN", 2: "ÖBÜR GÜN"}.get(gun_no, GUN_KISA[yarin.weekday()].upper())))
-    yk, kh = UST2 + 300, 230
+    yk, kh = UST2 + (son_dakika.BASLIK_ALT if T.get("son_dakika") else 300), 230
     kw = (W2 - 2 * M2 - 20 * (len(gunler2) - 1)) / len(gunler2)
     for i, (dt, etk) in enumerate(gunler2):
         v = merkez[dt.isoformat()]
@@ -467,7 +477,7 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
                 else:
                     s_ = (s_ + " " + k_).strip()
             sat.append(s_)
-            if len(sat) <= 4:
+            if len(sat) <= (3 if T.get("son_dakika") else 4):
                 break
         sat = sat[:4]
         sa = int(boy * 1.33)
@@ -483,6 +493,11 @@ def gorsel_buyuk(il, merkez, ilceler, tarih, yol, gun_no=1, tema=0):
     yaz((M2, y0 - 52), f"İlçeler · {etk}", font("ExtraBold", 36), bas_vurgu, o=2)
     n = min(len(ilce_v), 24)
     bina = il_binalari(il, W2)  # ile özgü yapılar (varsa) alttaki bantların arkasında görünür
+    if bina and T.get("son_dakika"):  # başlık yüksek: yapılar biraz küçülür, ilçe kartlarına yer kalır
+        if ("kucuk", il) not in _BINA:
+            kb = bina.resize((int(bina.width * .8), int(bina.height * .8)), Image.LANCZOS)
+            _BINA["kucuk", il] = Image.new("RGBA", (W2, kb.height), (0, 0, 0, 0)); _BINA["kucuk", il].paste(kb, ((W2 - kb.width) // 2, 0))
+        bina = _BINA["kucuk", il]
     sut = 4 if n > 18 or (bina and n > 6) else 3 if n > 4 else 2
     gap = 14
     satir = max(1, (n + sut - 1) // sut)
@@ -739,6 +754,7 @@ def main():
             kod = hazir and hazir_tasarim.ayar(a.il, k).get("kod")  # bu sayfa için kodla çizilen tema (ör. "acik")
             if not kod and a.il in IL_TEMA and k < len(IL_TEMA[a.il]):
                 kod = IL_TEMA[a.il][k]
+                if kod == "sondakika38" and tarih < datetime.date(2026, 12, 28): kod = "turuncu38"  # yeni tasarım 28 Aralık'ta başlar
             tema_k = next((i for i, x in enumerate(TEMALAR) if x["ad"] == kod), k) if kod else k
             if kod and TEMALAR[tema_k].get("ilk"):  # seslendirme ve açıklama da karttaki ilçe sırasıyla
                 ilceler = dict(sorted(tum_ilceler.items(), key=ilce_sirasi(TEMALAR[tema_k])))
