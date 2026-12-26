@@ -32,6 +32,10 @@
   "global.sivas.haber": {
    "durum": "paylasildi",
    "saat": "06:23"
+  },
+  "adana.haberi": {
+   "durum": "deneniyor",
+   "an": 1798255530
   }
  },
  "basladi": "05:31"
