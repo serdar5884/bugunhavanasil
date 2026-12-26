@@ -1,12 +1,8 @@
 name: Tek seferlik karlı gece Reels'i (26 Aralık 12:00)
 # Dosyalar tek-karli-gece dalında. Yalnız "schedule" paylaşır; push ve elle çalıştırma denemedir, yayınlamaz.
 on:
-  schedule:  # UTC; ilk başlayan 12:00'yi (TR) bekler, diğerleri yedek (paylaşılmışsa bir şey yapmaz)
-    - cron: "17,37,52 8 26 12 *"
-    - cron: "7,22 9 26 12 *"
   push:
     branches: [tek-karli-gece]
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -19,7 +15,7 @@ jobs:
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
-      DENEME: ${{ github.event_name == 'schedule' && '0' || '1' }}
+      DENEME: '0'  # 26 Aralık 12:33 onayı: şimdi, bir kez
     steps:
       - uses: actions/checkout@v4
         with: {ref: tek-karli-gece}

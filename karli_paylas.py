@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hava_bot as hb
 
 TR = datetime.timezone(datetime.timedelta(hours=3)); simdi = lambda: datetime.datetime.now(TR)
-SAAT = datetime.datetime(2026, 12, 26, 12, 0, tzinfo=TR); SON = SAAT + datetime.timedelta(minutes=60)
+SAAT = datetime.datetime(2026, 12, 26, 12, 0, tzinfo=TR); SON = SAAT + datetime.timedelta(minutes=120)
 HESAP, K = "bugun.hava.nasil", "yayin/tek_karli_gece"
 VIDEO = {  # videoda ve açıklamada söylenenler
     "2026-12-28": {"kar": "Erzurum Kars Ardahan Ağrı Iğdır Erzincan", "karla karışık": "Van Hakkari Bitlis Muş Bingöl Tunceli Elazığ Malatya Bayburt"},
