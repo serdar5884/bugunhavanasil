@@ -208,7 +208,7 @@ def genel_haber(tum, tarih, gun):
         if vs: kutu.append(dict(ad="Güneydoğu" if b.startswith("Güneydoğu") else b, ikon=SAHNE_IKON[baskin_sahne(vs)], alt=f"{max(v['max'] for v in vs)}° /{min(v['min'] for v in vs)}°"))
     s = min(hepsi, key=lambda v: v["min"]); kutu.append(dict(ad=f"En soğuk {s['il']}", alt=f"{s['min']}°", one=True))
     sahne = baskin_sahne(hepsi); g = " ".join(c)
-    return dict(baslik=bol(baslik), serit=f"{kim} {len(kar)} İLDE KAR VAR" if len(kar) >= 3 else f"{kim} {len(yag)} İLDE YAĞMUR VAR" if len(yag) >= 3 else f"{kim} TÜRKİYE'DE HAVA",
+    return dict(baslik=bol(baslik), serit=f"{kim} TÜRKİYE'DE HAVA NASIL?" if re.search(r"\d", baslik) else f"{kim} {len(kar)} İLDE KAR VAR" if len(kar) >= 3 else f"{kim} {len(yag)} İLDE YAĞMUR VAR" if len(yag) >= 3 else f"{kim} TÜRKİYE'DE HAVA",
                 anons=re.sub(r"\s+", " ", baslik.replace("İ", "i").replace("I", "ı").lower()), tarih=tarih, sahne=sahne, ek_kar=bool(kar) and sahne != "karli", ek_yagmur=False,
                 cumleler=c, vurgu=[i for i in NUFUS if i in g] + re.findall(r"\d+", g), kutu_baslik=f"Bölgeler · {"Bugün" if gun == 1 else "Yarın"} (en yüksek / en düşük)", kutular=kutu)
 
