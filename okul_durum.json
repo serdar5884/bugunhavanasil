@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-26T22:31:10.172809+03:00",
+ "_son_tarama": "2026-12-26T23:01:19.750131+03:00",
  "2026-12-23": {
   "iller": {
    "Van": "Google Haberler: Bakan Çiftçi: Van'ın 2 ilçesinde eğitime ara verildi; Valiliğin hesabına On milyon Türk li"
@@ -71,12 +71,14 @@
      "A Haber",
      "Habertürk",
      "Ensonhaber",
-     "T24"
+     "T24",
+     "Hürriyet"
     ],
-    "kaynak_say": 42,
+    "kaynak_say": 58,
     "tasimali_kaynak": false,
     "notlar": [
-     "gun:4"
+     "gun:4",
+     "gun:5"
     ],
     "linkler": [],
     "tam_kaynak": true,
