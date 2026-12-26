@@ -375,9 +375,16 @@ def genel(klasor):
     if ef is None:  # özet yoksa yorumdan
         cl = cap.lower()
         ef = "kar" if "kar yağış" in cl else "yagmur" if "yağmur" in cl else None
+    mp4 = None
+    try:  # kırmızı siyah "SON DAKİKA" tasarımı (Serdar, 27 Ara 2026); olmazsa önceki hareketli yazı
+        import haber_kirmizi
+        mp4 = haber_kirmizi.genel_video(klasor, jpg[:-4] + "_kirmizi.mp4")
+    except Exception as e:
+        print("::warning::Kırmızı siyah tasarım üretilemedi, önceki tasarım kullanılıyor:", e, flush=True)
+    kirmizi = bool(mp4)
     try:  # hareketli haber yazısı (sayaç, daktilo, karaoke, çarpma); olmazsa eski sabit kart
         from yazi_anim import genel_video
-        mp4 = genel_video(klasor, jpg[:-4] + "_yazi.mp4")
+        mp4 = mp4 or genel_video(klasor, jpg[:-4] + "_yazi.mp4")
     except Exception as e:
         print("Hareketli yazı üretilemedi, sabit kart:", e, flush=True)
         mp4 = hareketlendir(jpg, ef, jpg[:-4] + "_8sn.mp4", sure=8, soluk=[(0, .2, 1, .85)])
@@ -386,7 +393,8 @@ def genel(klasor):
         mp4, sanatci = m
         cap += f"\n\n🎵 Müzik: {sanatci} (Pixabay)"
     cap = cap.replace("bölge bölge hava durumu", "hava durumu yorumu", 1) + "\n\n👉 Bölge bölge kartlar profilde!"
-    veri = {"media_type": "REELS", "video_url": url(mp4), "caption": cap, "share_to_feed": "true", "cover_url": url(jpg)}
+    veri = {"media_type": "REELS", "video_url": url(mp4), "caption": cap, "share_to_feed": "true",
+            **({"thumb_offset": "0"} if kirmizi else {"cover_url": url(jpg)})}  # yeni tasarımda ilk kare dolu, kapak o
     cid = istek(f"{USER}/media", veri)["id"]
     hazir_bekle(cid, deneme=60)
     mid = istek(f"{USER}/media_publish", {"creation_id": cid})["id"]
@@ -478,13 +486,24 @@ def uyari(klasor):
         p["deneme"] = p.get("deneme", 0) + 1
         kaydet()
         try:
-            mp4 = None
+            mp4, yeni_tasarim = None, False
+            if p.get("haber"):  # kar / yağmur haberi: kırmızı siyah "SON DAKİKA" tasarımı, sesi ve il listesi içinde
+                try:
+                    import haber_kirmizi
+                    mp4 = haber_kirmizi.uret(p["haber"], p["gorsel"][:-4] + "_kirmizi.mp4")
+                    yeni_tasarim = True
+                except Exception as e:
+                    print("::warning::Kırmızı siyah tasarım üretilemedi, önceki tasarım kullanılıyor:", e)
+                    mp4 = None
             try:
+                if yeni_tasarim: raise StopIteration
                 # efekt türü kaydın kendisinden (ör. KAR -> kar); yoksa başlık satırından tahmin
                 tur = p["hareket"] if "hareket" in p else tur_bul(p.get("caption", "").split("\n")[0])
                 # yazı panellerinde (kartın alt yarısı) kar/yağmur soluk: yazı okunur kalsın
                 mp4 = hareketlendir(p["gorsel"], tur, sure=p.get("ilk_sure", 6), soluk=p.get("soluk", [(0, .4, 1, .9)]))
                 guvenli_alan(mp4)  # hikâye ve Reels tam ekranda kırpılmasın
+            except StopIteration:
+                pass
             except Exception as e:
                 print("Hareketli kart üretilemedi:", e)
                 try:  # sade (yakınlaşan) video
@@ -493,7 +512,7 @@ def uyari(klasor):
                 except Exception as e:
                     print("Video üretilemedi:", e)
                     mp4 = None
-            ekler = p.get("ek") or []
+            ekler = [] if yeni_tasarim else p.get("ek") or []
             ekler = [ekler] if isinstance(ekler, str) else ekler
             ekler = [e for e in ekler if os.path.exists(e)]
             anim = None
@@ -530,7 +549,7 @@ def uyari(klasor):
                     mp4 = birlesik
                 except Exception as e:
                     print("İl listesi sayfası eklenemedi:", e)
-            if mp4 and p.get("anons"):  # kısa sesli anons (ilk kartın üstünde); olmazsa sessiz devam
+            if mp4 and p.get("anons") and not yeni_tasarim:  # kısa sesli anons (ilk kartın üstünde); olmazsa sessiz devam
                 try:
                     from ses import oku, okunur, seslendir, kapanis_ekle
                     sy, dd = oku(okunur(p["anons"]), mp4[:-4] + "_anons.mp3")  # hızlandırılmaz: süre konuşmaya göre uzar
@@ -578,7 +597,7 @@ def uyari(klasor):
             if reels_ister:
                 if not mp4:
                     raise RuntimeError("video yok, Reels sonra tekrar denenecek")
-                g = istek(f"{USER}/media", {"media_type": "REELS", "video_url": url(mp4), "cover_url": url(p["gorsel"]),
+                g = istek(f"{USER}/media", {"media_type": "REELS", "video_url": url(mp4), **({"thumb_offset": "0"} if yeni_tasarim else {"cover_url": url(p["gorsel"])}),
                                             "caption": caption, "share_to_feed": "true"})["id"]
                 hazir_bekle(g, deneme=60)
                 print("Reels:", yayinla(g))

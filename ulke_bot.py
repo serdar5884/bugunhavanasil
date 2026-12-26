@@ -749,6 +749,12 @@ def main():
                 dikey(p, h2)
                 ekler.append(h2)
             kayit["ek"] = ekler
+        if o["tur"] in ("KAR", "YAGMUR", "YAGIS"):  # Reels'i kırmızı siyah "SON DAKİKA" tasarımıyla çıkar (haber_kirmizi.py)
+            try:
+                import haber_kirmizi
+                kayit["haber"] = dict(haber_kirmizi.ulke_haber(o, veri), tarih=o["tarih"].isoformat())
+            except Exception as e:
+                print("Kırmızı siyah haber hazırlanamadı, önceki tasarım:", e)
         paylasim.append({**kayit, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": caption(o), "anons": anons(o),
                          "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])})
         if len(paylasim) >= 3:  # bir seferde en fazla 3 gelişme
