@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-26T20:31:41.288178+03:00",
+ "_son_tarama": "2026-12-26T21:01:20.813120+03:00",
  "2026-12-23": {
   "iller": {
    "Van": "Google Haberler: Bakan Çiftçi: Van'ın 2 ilçesinde eğitime ara verildi; Valiliğin hesabına On milyon Türk li"
@@ -65,9 +65,12 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Cumhuriyet"
+     "Cumhuriyet",
+     "Yeni Şafak",
+     "CNN Türk",
+     "A Haber"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:4"
@@ -75,7 +78,15 @@
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": false,
+     "kapsam": "yok",
+     "ilceler": [],
+     "kaynak": "https://www.ahaber.com.tr/gundem/2026/12/26/vanda-deprem-sonrasi-egitime-ara-uzatildi-muradiyede-okullar-4-gun-daha-tatil",
+     "not": "Muradiye Kaymakamlığı okulları 28-31 Aralık için tatil etti (AA aktarımı). 27 Aralık Pazar günü için ayrı bir tatil kararı yok. Pazar zaten hafta sonu. Van Valiliği il geneli için de bir karar açıklamadı.",
+     "zaman": "2026-12-26T21:01:20.813120+03:00"
+    }
    }
   }
  }
