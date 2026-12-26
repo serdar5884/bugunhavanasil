@@ -13,6 +13,7 @@ TR = datetime.timezone(datetime.timedelta(hours=3))
 DURUM = "ortak_durum.json"
 IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
 SAAT = {"asdagulbeldesi19": "07:00"}  # sayfanın kendi isteği: bu saatten önce paylaşılmaz (ötekiler sırayla)
+IZGARASIZ = ("bizimelbistan", "asdagulbeldesi19")  # Serdar: @bugun.hava.nasil ana ızgarasında görünmesin (Reels sekmesinde ve ortak sayfada kalır)
 BOLGE_VIDEO = ("kayseri38haber",)     # il_bolge_video.py ile haritalı video
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
 DENEME = "--deneme" in sys.argv
@@ -157,7 +158,7 @@ def tek_paylas(ip, il, k, sayfa):
     import re
     g = gorsel(il, k); mp4 = g[:-4] + ".mp4"
     v = {"media_type": "REELS", "video_url": ip.url(mp4), "cover_url": ip.url(g[:-4] + "_kapak.jpg"),
-         "caption": open(g[:-4] + ".txt", encoding="utf-8").read(), "share_to_feed": "true" if k == 0 else "false",
+         "caption": open(g[:-4] + ".txt", encoding="utf-8").read(), "share_to_feed": "true" if k == 0 and sayfa not in IZGARASIZ else "false",
          "collaborators": json.dumps([sayfa])}
     if k:
         yeni = ip.muzik_degistir(mp4, k)
