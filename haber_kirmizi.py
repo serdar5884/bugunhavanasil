@@ -210,7 +210,7 @@ def genel_haber(tum, tarih, gun):
     sahne = baskin_sahne(hepsi); g = " ".join(c)
     return dict(baslik=bol(baslik), serit=f"{kim} {len(kar)} İLDE KAR VAR" if len(kar) >= 3 else f"{kim} {len(yag)} İLDE YAĞMUR VAR" if len(yag) >= 3 else f"{kim} TÜRKİYE'DE HAVA",
                 anons=re.sub(r"\s+", " ", baslik.replace("İ", "i").replace("I", "ı").lower()), tarih=tarih, sahne=sahne, ek_kar=bool(kar) and sahne != "karli", ek_yagmur=False,
-                cumleler=c, vurgu=[i for i in NUFUS if i in g] + re.findall(r"\d+", g), kutu_baslik=f"Bölgeler · {kim.capitalize()} (en yüksek / en düşük)", kutular=kutu)
+                cumleler=c, vurgu=[i for i in NUFUS if i in g] + re.findall(r"\d+", g), kutu_baslik=f"Bölgeler · {"Bugün" if gun == 1 else "Yarın"} (en yüksek / en düşük)", kutular=kutu)
 
 
 def ulke_haber(o, veri):
@@ -224,4 +224,4 @@ def ulke_haber(o, veri):
     if n > 12: ks.append(dict(ad="ve", alt=f"{n - 11} il daha", one=True))
     metin = " ".join(c)
     return dict(baslik=bol(o["baslik"]), serit=f"{buyuk(g)} {n} İLDE {ne} BEKLENİYOR", anons=f"{g} {n} ilde {o['baslik'].replace('İ', 'i').replace('I', 'ı').lower()}", tarih=o["tarih"], sahne=o["sahne"],
-                cumleler=c, vurgu=[i for i in ub.IL_BOLGE if i in metin] + [str(n)], kutu_baslik=f"{ne.capitalize() if ne != 'YAĞMUR' else 'Yağmur'} beklenen iller · {g}", kutular=ks)
+                cumleler=c, vurgu=[i for i in ub.IL_BOLGE if i in metin] + [str(n)], kutu_baslik=f"{ {'KAR': 'Kar', 'YAGMUR': 'Yağmur', 'YAGIS': 'Kuvvetli yağış'}[o['tur']] } beklenen iller · {g}", kutular=ks)
