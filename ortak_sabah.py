@@ -12,7 +12,9 @@ import datetime, json, os, subprocess, sys, tempfile, time
 TR = datetime.timezone(datetime.timedelta(hours=3))
 DURUM = "ortak_durum.json"
 IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
-SAAT = {"asdagulbeldesi19": "07:00"}  # sayfanın kendi isteği: bu saatten önce paylaşılmaz (ötekiler sırayla)
+SAAT = {"adanahaber_tv": "06:30", "kayseritelgraf": "07:00",  # ana ızgarada görünenler yarım saat arayla (Sivas 06:00; Serdar, 26 Ara)
+        "asdagulbeldesi19": "07:00"}  # sayfanın kendi isteği. Bu saatlerden önce paylaşılmaz, ötekiler aralara sırayla girer
+PAY = 120                          # bir paylaşımın kendi süresi (sn): saatli sayfanın önü bu kadar daha boş bırakılır
 IZGARASIZ = ("bizimelbistan", "asdagulbeldesi19")  # Serdar: @bugun.hava.nasil ana ızgarasında görünmesin (Reels sekmesinde ve ortak sayfada kalır)
 BOLGE_VIDEO = ("kayseri38haber",)     # il_bolge_video.py ile haritalı video
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
@@ -188,9 +190,15 @@ def paylas(saat=None):
     enerken = {x: simdi().replace(hour=int(s[:2]), minute=int(s[3:]), second=0, microsecond=0).timestamp() for x, s in SAAT.items()}
     while L:
         # sırası gelen ilk sayfa; ili 10 dk dolmadıysa sıradaki il öne geçer
-        t = time.time(); acik = lambda x: max(son_il.get(x[0], 0) + IL_ARASI, (son or 0) + SAYFA_ARASI, enerken.get(x[2], 0))
-        x = min(L, key=lambda y: (max(acik(y), t), L.index(y))); L.remove(x); il, k, sayfa = x
-        bek = acik(x) - t
+        t = time.time()
+        def acik(x):
+            a = max(son_il.get(x[0], 0) + IL_ARASI, (son or 0) + SAYFA_ARASI, enerken.get(x[2], 0), t)
+            if x[2] not in enerken:  # saatli sayfanın hemen önüne girip onu geciktirme
+                for y in sorted((y for y in L if y[2] in enerken), key=lambda y: enerken[y[2]]):
+                    s = enerken[y[2]]
+                    if s - PAY - (IL_ARASI if y[0] == x[0] else SAYFA_ARASI) < a < s: a = s + 1
+            return a
+        x = min(L, key=lambda y: (acik(y), L.index(y))); bek = acik(x) - t; L.remove(x); il, k, sayfa = x
         if DENEME:
             tazele(ip, il); print(f"DENEME {il} {k + 1}. sayfa @{sayfa}", "video var" if os.path.exists(gorsel(il, k)[:-4] + ".mp4") else "VİDEO YOK"); continue
         if not os.path.exists(gorsel(il, k)[:-4] + ".mp4"):
