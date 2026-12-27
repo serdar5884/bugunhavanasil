@@ -10,7 +10,9 @@ from okul_anim import ease, buyuk
 from sivas_yarin_kart import AksamVideo, Efekt, TEMA, AY, GUN, W, H, zemin, altin_rozet, cam_panel, tur_bul
 
 KOK = os.path.dirname(os.path.abspath(__file__)); FPS = 24
-SAYFA = {"kayseri38haber": dict(il="Kayseri", logo="logolar/kayseri38haber.png")}
+# logo_yer: (sol, üst, boy). Küçük logo sol üstte tek başına durur, başlık altında tek satır olur
+SAYFA = {"kayseri38haber": dict(il="Kayseri", logo="logolar/kayseri38haber.png"),
+         "gastepress": dict(il="Kayseri", logo="logolar/gastepress.png", logo_yer=(50, 146, 80))}  # Serdar, 27 Ara: kendi gönderilerindeki yer ve boy
 GRUP = {"Kayseri": [("Merkez ilçeler", ["Kocasinan", "Melikgazi", "Talas", "Hacılar", "İncesu"]),
                     ("Kuzey ilçeleri", ["Felahiye", "Özvatan", "Sarıoğlan", "Akkışla", "Bünyan"]),
                     ("Doğu ilçeleri", ["Pınarbaşı", "Sarız", "Tomarza"]),
@@ -21,7 +23,7 @@ KART_M, PY0, PY1, PY1_GENIS, Y_KART, Y_DUR, Y_BANT = (50, 444, W - 50, 656), 700
 
 
 class IlBolge(AksamVideo):
-    def __init__(self, il, veri, tarih, logo, gun_ad="BUGÜN", kapak=False):
+    def __init__(self, il, veri, tarih, logo, gun_ad="BUGÜN", kapak=False, logo_yer=None):
         from il_harita import Harita, norm
         self.il, self.veri, self.tarih, self.t, self.grp = il, veri, tarih, tarih.isoformat(), GRUP[il]
         self.m = veri["merkez"][self.t]; self.tur = tur_bul(self.m.get("hadise")); self.efekt = Efekt(self.tur)
@@ -31,12 +33,14 @@ class IlBolge(AksamVideo):
         img = zemin()
         if kapak: img = img.crop(self.KAPAK_YER).resize((W, H), Image.LANCZOS)
         d = ImageDraw.Draw(img)
-        lg = Image.open(os.path.join(KOK, logo)).convert("RGBA").resize((236, 236), Image.LANCZOS)
-        g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([794, 158, 1030, 394], fill=(0, 0, 20, 130))
-        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(12))); img.alpha_composite(lg, (794, 148)); self.logo = lg; d = ImageDraw.Draw(img)
+        lx, ly, lb = logo_yer or (794, 148, 236); self.logo_xy = (lx, ly)
+        lg = Image.open(os.path.join(KOK, logo)).convert("RGBA").resize((lb, lb), Image.LANCZOS)
+        g = Image.new("RGBA", img.size, (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([lx, ly + lb // 23, lx + lb, ly + lb + lb // 23], fill=(0, 0, 20, 130))
+        img.alpha_composite(g.filter(ImageFilter.GaussianBlur(12 if lb > 150 else 6))); img.alpha_composite(lg, (lx, ly)); self.logo = lg; d = ImageDraw.Draw(img)
         from il_harita import ekle_eki
-        for k, s in enumerate((buyuk(ekle_eki(il)), "HAVA NASIL?")):
-            f = metni_sigdir(d, s, "Black", 92, 710); y = 196 + k * 92
+        satir = [(buyuk(ekle_eki(il)) + " HAVA NASIL?", 92, W - 120, 284)] if logo_yer else [(buyuk(ekle_eki(il)), 92, 710, 196), ("HAVA NASIL?", 92, 710, 288)]
+        for s, p, gen, y in satir:
+            f = metni_sigdir(d, s, "Black", p, gen)
             d.text((63, y + 6), s, font=f, fill=(0, 0, 30), anchor="lm"); d.text((60, y), s, font=f, fill="white", anchor="lm")
         s = f"{gun_ad} • {tarih.day} {buyuk(AY[tarih.month])} {buyuk(GUN[tarih.weekday()])}"
         f = metni_sigdir(d, s, "Black", 44, 640); w = int(d.textlength(s, font=f)) + 72
@@ -119,7 +123,7 @@ class IlBolge(AksamVideo):
             for v, x, y in yer: ikon(ImageDraw.Draw(img), HADISE.get(v.get("hadise") or "", ("", "bulut"))[1], x, y - 14, 48)
             d = ImageDraw.Draw(img)
             for v, x, y in yer: d.text((x, y + 20), f"{v['max']}°", font=font("Black", 26), fill=(20, 34, 80), anchor="mm", stroke_width=4, stroke_fill="white")
-        if efekt: self.efekt.ciz(img, t); img.alpha_composite(self.logo, (794, 148))  # kar/yağmur logonun üstünden geçmesin
+        if efekt: self.efekt.ciz(img, t); img.alpha_composite(self.logo, self.logo_xy)  # kar/yağmur logonun üstünden geçmesin
         hava_bot.FAZ = None
         return img.convert("RGB")
 
@@ -172,12 +176,12 @@ def main():
     a = ap.parse_args()
     import bolge_bot as bb, il_harita as ih
     from ses import okunur
-    tarih = datetime.datetime.now(ih.TR).date() + datetime.timedelta(days=a.gun - 1); logo = SAYFA[a.sayfa]["logo"]
+    tarih = datetime.datetime.now(ih.TR).date() + datetime.timedelta(days=a.gun - 1); logo, yer = SAYFA[a.sayfa]["logo"], SAYFA[a.sayfa].get("logo_yer")
     if a.veri: iv = json.load(open(a.veri, encoding="utf-8")); tarih = datetime.date.fromisoformat(iv.get("tarih") or tarih.isoformat())
     else:
         from il_ozel import veri_cek
         m, ilc = veri_cek(a.il); iv = {"merkez": m, "ilceler": ilc}
-    gun_ad = {1: "BUGÜN", 2: "YARIN"}[a.gun]; av = IlBolge(a.il, iv, tarih, logo, gun_ad); grp = av.grp
+    gun_ad = {1: "BUGÜN", 2: "YARIN"}[a.gun]; av = IlBolge(a.il, iv, tarih, logo, gun_ad, logo_yer=yer); grp = av.grp
     eksik = [x for x, v in av.v.items() if not v]
     if eksik: raise SystemExit(f"tahmini olmayan ilçe: {eksik}")
     durum = {x: dict(v, kat=ih.kategori(v.get("hadise"))) for x, v in {M_: av.m, **av.v}.items()}
@@ -197,7 +201,7 @@ def main():
     sl = [sur[0], *sur[1], sur[2]] if sur else [3.4, 3.0] + [4.5] * len(grp) + [3.6]
     av.video(gec, sl)
     if sur: bb.sesi_ekle(gec, sur, sesler)
-    IlBolge(a.il, iv, tarih, logo, gun_ad, kapak=True).kapak(kok + "_kapak_yeni.jpg")
+    IlBolge(a.il, iv, tarih, logo, gun_ad, kapak=True, logo_yer=yer).kapak(kok + "_kapak_yeni.jpg")
     if sur: shutil.copy(gec, kok + "_konusma_yeni.mp4")
     ih.muzik_ekle(gec, tmp, tarih, sesli=bool(sur))
     # hepsi hazır: kartlı videonun yerine geç
