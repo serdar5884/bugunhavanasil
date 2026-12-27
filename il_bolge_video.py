@@ -12,7 +12,7 @@ from sivas_yarin_kart import AksamVideo, Efekt, TEMA, AY, GUN, W, H, zemin, alti
 KOK = os.path.dirname(os.path.abspath(__file__)); FPS = 24
 # logo_yer: (sol, üst, boy). Küçük logo sol üstte tek başına durur, başlık altında tek satır olur
 SAYFA = {"kayseri38haber": dict(il="Kayseri", logo="logolar/kayseri38haber.png"),
-         "gastepress": dict(il="Kayseri", logo="logolar/gastepress.png", logo_yer=(50, 146, 80))}  # Serdar, 27 Ara: kendi gönderilerindeki yer ve boy
+         "gastepress": dict(il="Kayseri", logo="logolar/gastepress.png", logo_yer=(50, 146, 80), renk="fume")}  # Serdar, 27 Ara: "Füme kırmızı"; logo kendi gönderilerindeki boyda
 # renk: None = özgün lacivert-mavi. zemin (üst, orta, alt), isik (sağ üst, sol alt), harita dolgusu, rozet ve bant (üst, alt, yazı), vurgu (il adı), ikinci (küçük yazı), ad (haritadaki yazı)
 RENK = {
     "fume": dict(zemin=((12, 12, 15), (36, 38, 45), (86, 90, 102)), isik=((190, 60, 70), (170, 176, 196)), harita=(206, 212, 224),
