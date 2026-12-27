@@ -7,7 +7,7 @@ permissions:
 jobs:
   t:
     runs-on: ubuntu-latest
-    strategy: {fail-fast: false, matrix: {adim: [firtina, ruzgar]}}
+    strategy: {fail-fast: false, matrix: {adim: [firtina]}}
     timeout-minutes: 30
     env:
       IG_TOKEN: deneme

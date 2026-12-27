@@ -7,7 +7,7 @@ ig.istek = istek; ig.url = lambda f: f; ig.hazir_bekle = lambda *a, **k: None; i
 ig._simdi = lambda: datetime.datetime.now(hb.TR).replace(hour=12)
 adim = sys.argv[1]; s = datetime.datetime.now(hb.TR); K = "yayin/dnm_" + adim; os.makedirs(K); os.makedirs("cikti", exist_ok=True); g = f"{K}/k.jpg"
 if adim == "firtina":
-    x = dict(il="İzmir", olay="FIRTINA", tahmin=True, baslik="İzmir için fırtına uyarısı", kaynak="AA", tarih=s, yogun=False)
+    x = dict(il="İzmir", olay="FIRTINA", tahmin=True, baslik="İzmir için fırtına uyarısı", kaynak="AA", tarih=s, yogun=False, renk=(80, 90, 140))
     hb.haber_gorseli(x, g); h = hk.olay_haberi(x, hb.haber_cumlesi(x), "firtina", s); cap = "⚠️ HAVA UYARISI | İzmir'de fırtına bekleniyor."
 else:
     il = ["Çanakkale", "Balıkesir", "İzmir", "Edirne", "Tekirdağ", "İstanbul", "Kocaeli", "Bursa", "Yalova", "Manisa", "Aydın"]
