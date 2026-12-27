@@ -56,17 +56,16 @@ jobs:
           git add yayin/il_ozel 2>/dev/null; git add $KLASOR yayin/ulke ulke_durum.json 2>/dev/null; git add $KLASOR; [ -f yayin/bolge/caption.txt ] && git add yayin/bolge/caption.txt; [ -d yayin/bolge/karusel ] && git add yayin/bolge/karusel; [ -f konu.json ] && git add konu.json
           git commit -m "Hava görselleri ($KLASOR) $(date +%F)" || echo "değişiklik yok"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
-      # Paylaşımlar yarım saat arayla (Serdar, 26 Ara 2026; bekle.py). Yurt geneli gelişmeler beklemez, en başta çıkar.
-      - name: Yurt geneli gelişmeleri hemen paylaş
+      # Paylaşımlar yarım saat arayla (Serdar, 26 Ara 2026; bekle.py). Haberler (kar, yağmur, ayaz) burada yalnız sıraya girer; uyarilar.yml en az 30 dk arayla paylaşır (haber_sira.py).
+      - name: Yurt geneli haberleri sıraya al
         continue-on-error: true  # burada hata olsa da saatli paylaşımlar çıksın
         if: ${{ env.IG_TOKEN != '' }}
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: |
-          if [ "$(TZ=Europe/Istanbul date +%Y%m%d)" -ge 20261227 ]; then echo "YENI_SAAT=1" >> $GITHUB_ENV; else exit 0; fi
-          if [ "$GUN" != "hs" ]; then python -u instagram_paylas.py uyari yayin/ulke || echo "Yurt geneli paylaşılamadı"; fi
-          for f in yayin/ulke/kuyruk.json yayin/ulke/akis.json; do [ -f $f ] && git add $f; done; true
+          if [ "$GUN" != "hs" ]; then python -u instagram_paylas.py uyari yayin/ulke || echo "Yurt geneli haberler sıraya alınamadı"; fi
+          for f in yayin/ulke/kuyruk.json yayin/ulke/paylasim.json; do [ -f $f ] && git add $f; done; true
           git commit -qm "Yurt geneli kuyruğu $(date +%F_%H%M)" || echo "kuyruk değişmedi"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Instagram'a paylaş
@@ -91,10 +90,9 @@ jobs:
           if [ "$GUN" = "1" ]; then python -u ortak_sabah.py paylas || echo "Ortak Reels paylaşılamadı"; fi
           if [ "${{ inputs.karusel }}" != "hayır" ] && [ -f $KLASOR/genel_reels.jpg ]; then python -u bekle.py $SGENEL; python -u instagram_paylas.py genel $KLASOR || echo "Genel yorum Reels paylaşılamadı"; fi
           if [ "$GUN" = "1" ] && [ -f $KLASOR/reels.mp4 ]; then python -u bekle.py $S3; python -u instagram_paylas.py reels $KLASOR || echo "Reels paylaşılamadı"; fi
-          if [ "$GUN" != "hs" ] && [ -z "$YENI_SAAT" ]; then python -u instagram_paylas.py uyari yayin/ulke || echo "Yurt geneli paylaşılamadı"; fi
       - name: Kuyruğu kaydet
         if: always()
         run: |
-          for f in yayin/ulke/kuyruk.json yayin/ulke/akis.json konu.json; do [ -f $f ] && git add $f; done; true
+          for f in konu.json; do [ -f $f ] && git add $f; done; true
           git commit -qm "Yurt geneli kuyruğu $(date +%F_%H%M)" || echo "kuyruk değişmedi"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done

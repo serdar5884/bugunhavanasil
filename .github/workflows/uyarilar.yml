@@ -115,3 +115,13 @@ jobs:
           if [ "$SAAT" -ge "$([[ "$BUGUN" < 2026-12-27 ]] && echo 20 || echo 19)" ] && [ "$SAAT" -lt 23 ] && [ "$SSON" != "$BUGUN" ]; then
             gh workflow run soguk.yml --ref main && echo "Bu gece donacak iller tetiklendi"
           else echo "Soğuk liste zamanı değil ($SAAT son=$SSON)"; fi
+      # Kar, yağmur, ayaz gibi haberler: her çalışmada en fazla bir tane, aralarında en az 30 dakika (Serdar, 27 Ara 2026). Beklediği için en sonda.
+      - name: Sıradaki haberi paylaş
+        if: ${{ !cancelled() && env.IG_TOKEN != '' }}
+        run: python -u haber_sira.py || echo "::warning::Haber sırası hata verdi"
+      - name: Haber kuyruğunu kaydet
+        if: ${{ !cancelled() }}
+        run: |
+          for f in yayin/uyari/kuyruk.json yayin/uyari/akis.json yayin/ozel/kuyruk.json yayin/ozel/akis.json yayin/ulke/akis.json; do [ -f $f ] && git add $f; done; true
+          git commit -qm "Haber kuyruğu $(date +%F_%H%M)" || echo "kuyruk değişmedi"
+          for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
