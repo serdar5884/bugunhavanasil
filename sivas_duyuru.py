@@ -150,7 +150,7 @@ def okul_ogeleri(simdi):
         ust = f"{on} • {g}".upper() if on else g.upper()
         ilc = [i for i in k.get("ilceler", [])]
         sade = [re.sub(r"\s*\(.*?\)", "", i) for i in ilc]
-        gun_soz = on.capitalize() if on else g
+        gun_soz = {"YARIN": "Yarın", "BUGÜN": "Bugün"}.get(on) or g
         if k.get("tasimali"):
             tey = k.get("teyit") or {}
             iz = (str(tey.get("not", "")) + " " + str(tey.get("kaynak", "")) + " " + " ".join(k.get("linkler", []))).lower()
@@ -192,7 +192,7 @@ def okul_ogeleri(simdi):
         cap = (f"🏫 {ses}\n\n" + "\n".join("• " + m for m in mad) +
                "\n\nKaynak: Sivas Valiliği\n\nOkulu olan yakınlarınla paylaş! Takip et: @sivasta.hava.nasil\n\n"
                "#Sivas #sivasokultatili #okultatili #sivashava #sivashavadurumu")
-        cikti.append({"anahtar": "okul-" + ts + "-" + re.sub(r"\W+", "", "-".join(et))[:60], "o": o, "ses": ses, "caption": cap})
+        cikti.append({"anahtar": "okul-" + ts + "-" + re.sub(r"\W+", "", "-".join(et))[:60], "o": o, "ses": ses, "caption": cap, "tarih": t})
     return cikti
 
 
@@ -241,7 +241,7 @@ def uyari_ogeleri(simdi, demo=False):
                "\n\nTedbirli ol, gelişmeleri takip et.\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"
                "📤 Uyarıdan haberi olmayan yakınlarınla paylaş. Takip et: @sivasta.hava.nasil\n\n"
                f"#Sivas #sivashava #sivashavadurumu #meteorolojikuyarı #{ad.replace('I', 'ı').lower()}kod")
-        cikti.append({"anahtar": u["id"], "o": o, "ses": ses, "caption": cap})
+        cikti.append({"anahtar": u["id"], "o": o, "ses": ses, "caption": cap, "tarih": b.date() if b else simdi.date()})
     return cikti
 
 
@@ -330,6 +330,13 @@ def yol_ogeleri(simdi, demo=False):
 def uret(oge, klasor):
     os.makedirs(klasor, exist_ok=True)
     mp4 = os.path.join(klasor, "reels.mp4")
+    try:  # kırmızı siyah "SON DAKİKA" tasarımı (Serdar, 27 Ara 2026); olmazsa önceki gökyüzü tasarımı
+        import haber_kirmizi, sivas_haber
+        haber_kirmizi.uret(oge.get("haber") or sivas_haber.duyuru(oge, datetime.datetime.now(SAAT_DILIMI)), mp4, kapak=os.path.join(klasor, "reels_kapak.jpg"))
+        return _bitir(oge, klasor)
+    except Exception as e:
+        if oge.get("haber"): raise  # kar / yağmur haberinin eski tasarımı yok
+        print("::warning::Kırmızı siyah tasarım üretilemedi, önceki tasarım kullanılıyor:", e)
     okunacak = oge["ses"] + " Takip etmeyi ve paylaşmayı unutmayın."
     hazir, sure = None, 12
     try:
@@ -342,6 +349,10 @@ def uret(oge, klasor):
     if hazir: print("Ses:", sesli_ekle(mp4, okunacak, sure=sure, hazir=hazir))
     g = Gokyuzu(oge["o"]["gok"]).kare(1.5); g.alpha_composite(guvenli(kare(oge["o"])))
     g.convert("RGB").save(os.path.join(klasor, "reels_kapak.jpg"), quality=92)
+    _bitir(oge, klasor)
+
+
+def _bitir(oge, klasor):
     shutil.copy(os.path.join(klasor, "reels_kapak.jpg"), os.path.join(klasor, "hikaye.jpg"))
     open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(oge["caption"])
     for f in os.listdir(klasor):  # ara dosyalar paylaşılmasın
@@ -360,6 +371,13 @@ def kontrol(out, demo=False):
             ogeler += f(simdi, demo) if f is not okul_ogeleri else f(simdi)
         except Exception as e:
             print("Kontrol hatası:", f.__name__, e)
+    bakildi = None
+    if not demo:
+        try:  # yarının kar / yağmur / ayaz haberi (günde en çok bir)
+            import sivas_haber
+            hv, bakildi = sivas_haber.hava_ogeleri(simdi, gorulen); ogeler += hv
+        except Exception as e:
+            print("Kontrol hatası: hava_ogeleri", e)
     yeni = [x for x in ogeler if (any(k not in gorulen for k in x["ek_anahtar"]) if x.get("ek_anahtar") else x["anahtar"] not in gorulen)]
     if os.path.isdir(out): shutil.rmtree(out)
     os.makedirs(out, exist_ok=True)
@@ -367,14 +385,17 @@ def kontrol(out, demo=False):
         print("Yeni Sivas duyurusu:", x["anahtar"], x["o"]["buyuk"])
         ad = x["anahtar"].translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
         kl = os.path.join(out, f"{i + 1:02d}_" + re.sub(r"[^A-Za-z0-9]+", "_", ad)[:40])  # URL'de Türkçe harf olmasın
-        uret(x, kl)
         try:
-            ana_sayfa_hikayesi(kl)
+            uret(x, kl)
+        except Exception as e:  # biri üretilemezse öbür duyurular kalmasın; sonraki kontrolde yeniden denenir
+            print("::warning::Sivas duyurusu üretilemedi:", x["anahtar"], e); shutil.rmtree(kl, ignore_errors=True); x["olmadi"] = True; continue
+        try:
+            if x.get("ana_hikaye", True): ana_sayfa_hikayesi(kl)
         except Exception as e:
             print("Ana sayfa tanıtım hikâyesi üretilemedi:", e)
         open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(" ".join([x["anahtar"]] + x.get("ek_anahtar", [])))
     if not demo:
-        durum["gorulen"] = (list(gorulen) + [k for x in yeni for k in [x["anahtar"]] + x.get("ek_anahtar", [])])[-800:]
+        durum["gorulen"] = (list(gorulen) + [k for x in yeni if not x.get("olmadi") for k in [x["anahtar"]] + x.get("ek_anahtar", [])] + ([bakildi] if bakildi else []))[-800:]
         json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Sivas sayfası: {len(yeni)} yeni duyuru")
 

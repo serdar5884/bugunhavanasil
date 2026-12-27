@@ -320,6 +320,12 @@ def main():
                  "caption": (f"⚠️ HAVA UYARISI | {bulunma(x['il'])} {tahmin_ifadesi(x)}.\nHaber kaynağı: {x['kaynak']}"
                              if x.get("tahmin") else
                              f"🔴 SON DAKİKA | {x['il']}: {x['olay'].capitalize()}\nHaber kaynağı: {x['kaynak']}")}
+        if not x.get("can_kaybi"):  # kırmızı siyah "SON DAKİKA" tasarımı; can kaybı haberleri sade kartta kalır
+            try:
+                import haber_kirmizi
+                h = haber_kirmizi.olay_haberi(x, haber_cumlesi(x), kayit["hareket"], datetime.datetime.now(TR)); kayit["haber"] = dict(h, tarih=h["tarih"].isoformat())
+            except Exception as e:
+                print("Kırmızı siyah haber hazırlanamadı, önceki tasarım:", e)
         if x.get("can_kaybi"):
             kayit["tur"] = "hikaye+gonderi"
             kayit["gonderi_gorsel"] = gonderi_surumu(dosya)

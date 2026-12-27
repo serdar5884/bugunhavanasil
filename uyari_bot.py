@@ -334,6 +334,11 @@ def main():
                  "caption": uyari_caption(u), "soluk": kurumsal_uyari.SOLUK}
         if hk:
             kayit["hareket"] = hk
+        try:  # Reels / hikâye kırmızı siyah "SON DAKİKA" tasarımıyla çıkar; olmazsa kurumsal kart
+            import haber_kirmizi
+            h = haber_kirmizi.uyari_haber(u, hk); kayit["haber"] = dict(h, tarih=h["tarih"].isoformat())
+        except Exception as e:
+            print("Kırmızı siyah uyarı hazırlanamadı, önceki tasarım:", e)
         if "gonderi" in kayit["tur"]:  # 4:5 gönderi aynı tasarımla doğrudan çizilir
             kayit["gonderi_gorsel"] = kurumsal_kart.kart(yol=p.replace(".jpg", "_gonderi.jpg"), **k)
         paylasim.append(kayit)

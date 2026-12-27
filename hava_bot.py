@@ -362,7 +362,7 @@ def zil_ikon(d, x, y, s, renk):
     d.ellipse([x + s * .38, y + s * .86, x + s * .62, y + s * 1.08], fill=renk)
 
 
-def destek_bandi(d, x0, y0, x1, y1, ust="Takip edip bildirimleri açarak destek ol!"):
+def destek_bandi(d, x0, y0, x1, y1, ust="Takip edip bildirimleri açarak destek ol!", hesap=HESAP):
     """Büyük sarı bant: takip + bildirim + paylaş çağrısı. ust: ilk satır (Reels'te 'aşağıdaki Takip et'e dokun')."""
     lacivert = (18, 30, 55)
     h = y1 - y0
@@ -373,7 +373,7 @@ def destek_bandi(d, x0, y0, x1, y1, ust="Takip edip bildirimleri açarak destek 
     maxw = x1 - tx - h * .25
     f1 = metni_sigdir(d, ust, "ExtraBold", int(h * .32), maxw)
     d.text((tx, y0 + h * .13), ust, font=f1, fill=lacivert)
-    alt = f"{PAYLAS_METIN}  ·  {HESAP}"
+    alt = f"{PAYLAS_METIN}  ·  {hesap}"
     f2 = metni_sigdir(d, alt, "Bold", int(h * .27), maxw)
     d.text((tx, y0 + h * .56), alt, font=f2, fill=(60, 50, 0))
 
@@ -381,7 +381,7 @@ def destek_bandi(d, x0, y0, x1, y1, ust="Takip edip bildirimleri açarak destek 
 YORUM_METIN = "Yoruma il ya da ilçe yaz, tahmini hemen al!"
 
 
-def yorum_cagrisi(d, x0, y0, x1, y1):
+def yorum_cagrisi(d, x0, y0, x1, y1, metin=YORUM_METIN):
     """Beyaz şerit: konuşma balonu + YORUM_METIN"""
     h = y1 - y0
     d.rounded_rectangle([x0, y0, x1, y1], radius=h / 2, fill=(255, 255, 255, 235))
@@ -393,8 +393,8 @@ def yorum_cagrisi(d, x0, y0, x1, y1):
         cx = bx + bs * (.32 + i * .3)
         d.ellipse([cx - bs * .07, by + bs * .33, cx + bs * .07, by + bs * .47], fill=(255, 205, 0))
     tx = bx + bs * 1.25 + h * .3
-    f = metni_sigdir(d, YORUM_METIN, "ExtraBold", int(h * .5), x1 - tx - h * .4)
-    d.text((tx, y0 + (h - f.size) / 2 - h * .05), YORUM_METIN, font=f, fill=lac)
+    f = metni_sigdir(d, metin, "ExtraBold", int(h * .5), x1 - tx - h * .4)
+    d.text((tx, y0 + (h - f.size) / 2 - h * .05), metin, font=f, fill=lac)
 
 
 def metni_sigdir(d, metin, f_stil, boyut, max_w):

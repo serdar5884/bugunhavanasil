@@ -825,6 +825,11 @@ def main():
                          "anons": anons_metni(yeni_liste, tarih_yazi),
                          # 2., 3. ... sayfalar: iller tek tek beliren hareketli liste (ilk sayfa kurumsal kart kalır)
                          "okul_anim": {"iller": yeni_liste, "gun": gun_s, "simdi": simdi.isoformat()}, "liste_ek": liste_ek})
+        try:  # kırmızı siyah "SON DAKİKA" tasarımı (okul_kirmizi.py); olmazsa kurumsal kart + hareketli liste
+            import okul_kirmizi
+            paylasim[-1]["haber"] = dict(okul_kirmizi.haber(yeni_liste, gun, simdi, paylasim[-1]["anons"], o["paragraf"]), tarih=gun_s)
+        except Exception as e:
+            print("Kırmızı siyah okul kartı hazırlanamadı, önceki tasarım:", e)
         d["paylasilan"] = tum
         d["son"] = simdi.isoformat()
         d["sayi"] = sayi + 1

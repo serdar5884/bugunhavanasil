@@ -479,7 +479,7 @@ def uyari(klasor):
         kaydet()
         try:
             mp4, yeni_tasarim = None, False
-            if p.get("haber"):  # kar / yağmur haberi: kırmızı siyah "SON DAKİKA" tasarımı, sesi ve il listesi içinde
+            if p.get("haber"):  # haber (kar, ayaz, uyarı, okul tatili ...): kırmızı siyah "SON DAKİKA" tasarımı, sesi ve il listesi içinde
                 try:
                     import haber_kirmizi
                     mp4 = haber_kirmizi.uret(p["haber"], p["gorsel"][:-4] + "_kirmizi.mp4")

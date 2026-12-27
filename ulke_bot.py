@@ -749,7 +749,7 @@ def main():
                 dikey(p, h2)
                 ekler.append(h2)
             kayit["ek"] = ekler
-        if o["tur"] in ("KAR", "YAGMUR", "YAGIS"):  # Reels'i kırmızı siyah "SON DAKİKA" tasarımıyla çıkar (haber_kirmizi.py)
+        if o["tur"] in ("KAR", "YAGMUR", "YAGIS", "AYAZ", "SOGUK", "SICAK", "SIS", "RUZGAR", "GUNES"):  # Reels'i kırmızı siyah "SON DAKİKA" tasarımıyla çıkar (haber_kirmizi.py)
             try:
                 import haber_kirmizi
                 kayit["haber"] = dict(haber_kirmizi.ulke_haber(o, veri), tarih=o["tarih"].isoformat())
