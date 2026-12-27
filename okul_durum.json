@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-27T07:31:17.795457+03:00",
+ "_son_tarama": "2026-12-27T08:01:28.687624+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -25,7 +25,7 @@
      "Hürriyet",
      "Milli Gazete"
     ],
-    "kaynak_say": 160,
+    "kaynak_say": 172,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:4",
@@ -39,9 +39,9 @@
      "dogru": false,
      "kapsam": "yok",
      "ilceler": [],
-     "kaynak": "https://www.cnnturk.com/turkiye/van-muradiyede-deprem-nedeniyle-okullara-4-gun-ara-verildi-3513997",
-     "not": "Muradiye Kaymakamlığı okulları 28, 29, 30, 31 Aralık (CNN Türk'e göre 1 Ocak da) için tatil etti. 27 Aralık Pazar bu kararın kapsamında değil. Pazar günü zaten hafta sonudur. Van il geneli için de bir tatil kararı bulunamadı.",
-     "zaman": "2026-12-27T06:31:31.797518+03:00"
+     "kaynak": "https://www.aksam.com.tr/guncel/vanda-deprem-sonrasi-egitime-ara-muradiyede-okullar-4-gun-tatil-edildi/haber-1725613",
+     "not": "Muradiye Kaymakamlığı tatili 28, 29, 30 ve 31 Aralık için duyurdu (CNN Türk 1 Ocak'ı da sayıyor). 27 Aralık Pazar bu tarihlerin içinde değil. Bu yüzden 27 Aralık için tatil kararı teyit edilmedi.",
+     "zaman": "2026-12-27T08:01:28.687624+03:00"
     }
    }
   }
