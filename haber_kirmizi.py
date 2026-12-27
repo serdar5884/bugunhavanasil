@@ -226,6 +226,8 @@ def uret(o, yol, seslendir=True, kapak=None):
         fc = "".join(f"[{i + 1}:a]adelay={int(b * 1000)}|{int(b * 1000)}[s{i}];" for i, b in enumerate(z["bas"])) + "".join(f"[s{i}]" for i in range(len(yollar))) + f"amix=inputs={len(yollar)}:normalize=0,apad[a]"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sessiz, *g, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac",
                         "-b:a", "160k", "-t", f"{n / FPS:.2f}", "-movflags", "+faststart", yol], check=True); os.remove(sessiz)
+        for y in yollar:  # ara sesler depoya girmesin
+            if os.path.exists(y): os.remove(y)
     else: os.replace(sessiz, yol)
     return yol
 
