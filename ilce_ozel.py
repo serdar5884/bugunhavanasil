@@ -5,7 +5,7 @@ Kullanım: python ilce_ozel.py --sayfa bizimelbistan [--tarih YYYY-MM-DD] --cikt
 import argparse, datetime, json, multiprocessing, os, shutil, subprocess, tempfile, urllib.parse
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw
-import hava_bot, il_ozel as I, yumusak_zemin
+import hava_bot, il_ozel as I, renk_sirasi, yumusak_zemin
 from hava_bot import HADISE, mgm_get, baskin_sahne, font, ikon, metni_sigdir, destek_bandi, yorum_cagrisi
 from tasarim import cam_kart, takvim_ikon
 
@@ -137,7 +137,10 @@ def _kare(a): ciz(*a)
 def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
     """<Sayfa ilçesi>_<tarih>.mp4/.txt/_kapak.jpg (sesli, müzikli); döner: mp4 yolu"""
     from ses import ses_hazirla, gerekli_sure, sesli_ekle
-    S = SAYFALAR[sayfa]; os.makedirs(cikti, exist_ok=True); yol = os.path.join(cikti, f"{S['ilce'].translate(ASCII)}_{tarih:%Y%m%d}.jpg")
+    S = SAYFALAR[sayfa]; ort = json.load(open("ortaklar.json", encoding="utf-8")).get(S["ilce"], [])
+    r = renk_sirasi.renk(sayfa, ort, tarih)  # renk her gün sırayla döner; sırada olmayan (teklif örneği) kendi renginde kalır
+    if r: S = renk_sirasi.ilce_tema(S, r); print(f"@{sayfa}: {r}")
+    os.makedirs(cikti, exist_ok=True); yol = os.path.join(cikti, f"{S['ilce'].translate(ASCII)}_{tarih:%Y%m%d}.jpg")
     tmp = tempfile.mkdtemp(); n = sure * fps; isler = [(S, g, tarih, f"{tmp}/k{i:03d}.jpg", i / n) for i in range(n)]
     with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1), mp_context=multiprocessing.get_context("fork")) as ex: list(ex.map(_kare, isler, chunksize=6))
     shutil.copy(isler[0][3], yol); shutil.copy(isler[0][3], yol[:-4] + "_kapak.jpg")

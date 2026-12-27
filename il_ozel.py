@@ -756,6 +756,12 @@ def main():
                 kod = IL_TEMA[a.il][k]
                 if kod == "sondakika38" and tarih < datetime.date(2026, 12, 28): kod = "turuncu38"  # yeni tasarım 28 Aralık'ta başlar
             tema_k = next((i for i, x in enumerate(TEMALAR) if x["ad"] == kod), k) if kod else k
+            if kod and k < len(ort):  # renk her gün sırayla döner; düzen ve logo sayfanınki kalır
+                import renk_sirasi
+                r_ = renk_sirasi.renk(ort[k], ort, tarih)
+                if r_:
+                    TEMALAR.append(renk_sirasi.tema(TEMALAR[tema_k], r_)); tema_k = len(TEMALAR) - 1
+                    print(f"@{ort[k]}: {r_}")
             if kod and TEMALAR[tema_k].get("ilk"):  # seslendirme ve açıklama da karttaki ilçe sırasıyla
                 ilceler = dict(sorted(tum_ilceler.items(), key=ilce_sirasi(TEMALAR[tema_k])))
             else:
