@@ -1,0 +1,9 @@
+Ses: Bugün, 28 Aralık Pazartesi, Kayseri'de hava nasıl?
+Ses: Kayseri merkezde yağmur bekleniyor. En yüksek 6 derece, en düşük 3 derece.
+Ses: Merkez ilçeler. Tüm ilçelerde yağmur bekleniyor. En soğuk Hacılar, 2 derece.
+Ses: Kuzey ilçeleri. Tüm ilçelerde yağmur bekleniyor. En soğuk Sarıoğlan, 0 derece.
+Ses: Doğu ilçeleri. Pınarbaşı, Sarız ve Tomarza'da yağmur bekleniyor. En soğuk Sarız, eksi 2 derece.
+Ses: Güney ilçeleri. Develi, Yeşilhisar ve Yahyalı'da yağmur bekleniyor. En soğuk Develi, 2 derece.
+Ses: Senin ilçende hava nasıl? Yorumlara yaz, Kayseri'deki yakınlarına da gönder!
+Müzik: 02_atlasaudio-acoustic-acoustic-music.mp3
+Bölge videosu hazır (40.0 sn): /tmp/c/gastepress.mp4

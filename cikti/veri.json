@@ -1,0 +1,549 @@
+{
+ "merkez": {
+  "2026-12-28": {
+   "hadise": "Y",
+   "max": 6,
+   "min": 3,
+   "ruzgar": -9999
+  },
+  "2026-12-29": {
+   "hadise": "Y",
+   "max": 5,
+   "min": 2,
+   "ruzgar": -9999
+  },
+  "2026-12-30": {
+   "hadise": "HKY",
+   "max": 4,
+   "min": 0,
+   "ruzgar": -9999
+  },
+  "2026-12-31": {
+   "hadise": "PB",
+   "max": 4,
+   "min": -3,
+   "ruzgar": -9999
+  },
+  "2027-01-01": {
+   "hadise": "PB",
+   "max": 8,
+   "min": -3,
+   "ruzgar": -9999
+  }
+ },
+ "ilceler": {
+  "Akkışla": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 6,
+    "min": 1,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 4,
+    "min": 1,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 2,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 2,
+    "min": -6,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -3,
+    "ruzgar": -9999
+   }
+  },
+  "Bünyan": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 7,
+    "min": 3,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 5,
+    "min": 1,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 2,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 4,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 7,
+    "min": -5,
+    "ruzgar": -9999
+   }
+  },
+  "Develi": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 7,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 6,
+    "min": 1,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 2,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 3,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 7,
+    "min": -2,
+    "ruzgar": -9999
+   }
+  },
+  "Felahiye": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 7,
+    "min": 1,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 3,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 2,
+    "min": -2,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 3,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 7,
+    "min": -4,
+    "ruzgar": -9999
+   }
+  },
+  "Hacılar": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 5,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 4,
+    "min": 1,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -1,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 4,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -2,
+    "ruzgar": -9999
+   }
+  },
+  "Kocasinan": {
+   "2026-12-28": {
+    "hadise": "Y",
+    "max": 6,
+    "min": 3,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "Y",
+    "max": 5,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "HKY",
+    "max": 4,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -3,
+    "ruzgar": -9999
+   }
+  },
+  "Melikgazi": {
+   "2026-12-28": {
+    "hadise": "Y",
+    "max": 6,
+    "min": 3,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "Y",
+    "max": 5,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "HKY",
+    "max": 4,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -3,
+    "ruzgar": -9999
+   }
+  },
+  "Pınarbaşı": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 4,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "K",
+    "max": 3,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 1,
+    "min": -5,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 1,
+    "min": -9,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -6,
+    "ruzgar": -9999
+   }
+  },
+  "Sarıoğlan": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 7,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 3,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 2,
+    "min": -1,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 2,
+    "min": -5,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 5,
+    "min": -6,
+    "ruzgar": -9999
+   }
+  },
+  "Sarız": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 2,
+    "min": -2,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "K",
+    "max": 2,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 1,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 1,
+    "min": -11,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -8,
+    "ruzgar": -9999
+   }
+  },
+  "Talas": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 7,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 6,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 4,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 4,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -2,
+    "ruzgar": -9999
+   }
+  },
+  "Tomarza": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 4,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "K",
+    "max": 2,
+    "min": -1,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 0,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 2,
+    "min": -9,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 4,
+    "min": -8,
+    "ruzgar": -9999
+   }
+  },
+  "Yahyalı": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 7,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 6,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 5,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 5,
+    "min": -4,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -3,
+    "ruzgar": -9999
+   }
+  },
+  "Yeşilhisar": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 9,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 7,
+    "min": 2,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 6,
+    "min": -1,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 6,
+    "min": -2,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -3,
+    "ruzgar": -9999
+   }
+  },
+  "Özvatan": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 5,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 2,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 2,
+    "min": -3,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 2,
+    "min": -5,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 7,
+    "min": -4,
+    "ruzgar": -9999
+   }
+  },
+  "İncesu": {
+   "2026-12-28": {
+    "hadise": "HY",
+    "max": 8,
+    "min": 3,
+    "ruzgar": -9999
+   },
+   "2026-12-29": {
+    "hadise": "KKY",
+    "max": 7,
+    "min": 3,
+    "ruzgar": -9999
+   },
+   "2026-12-30": {
+    "hadise": "PB",
+    "max": 4,
+    "min": 0,
+    "ruzgar": -9999
+   },
+   "2026-12-31": {
+    "hadise": "AB",
+    "max": 5,
+    "min": -2,
+    "ruzgar": -9999
+   },
+   "2027-01-01": {
+    "hadise": "PB",
+    "max": 8,
+    "min": -1,
+    "ruzgar": -9999
+   }
+  }
+ },
+ "tarih": "2026-12-28"
+}
