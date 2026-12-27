@@ -375,16 +375,9 @@ def genel(klasor):
     if ef is None:  # özet yoksa yorumdan
         cl = cap.lower()
         ef = "kar" if "kar yağış" in cl else "yagmur" if "yağmur" in cl else None
-    mp4 = None
-    try:  # kırmızı siyah "SON DAKİKA" tasarımı (Serdar, 27 Ara 2026); olmazsa önceki hareketli yazı
-        import haber_kirmizi
-        mp4 = haber_kirmizi.genel_video(klasor, jpg[:-4] + "_kirmizi.mp4")
-    except Exception as e:
-        print("::warning::Kırmızı siyah tasarım üretilemedi, önceki tasarım kullanılıyor:", e, flush=True)
-    kirmizi = bool(mp4)
     try:  # hareketli haber yazısı (sayaç, daktilo, karaoke, çarpma); olmazsa eski sabit kart
         from yazi_anim import genel_video
-        mp4 = mp4 or genel_video(klasor, jpg[:-4] + "_yazi.mp4")
+        mp4 = genel_video(klasor, jpg[:-4] + "_yazi.mp4")
     except Exception as e:
         print("Hareketli yazı üretilemedi, sabit kart:", e, flush=True)
         mp4 = hareketlendir(jpg, ef, jpg[:-4] + "_8sn.mp4", sure=8, soluk=[(0, .2, 1, .85)])
@@ -393,8 +386,7 @@ def genel(klasor):
         mp4, sanatci = m
         cap += f"\n\n🎵 Müzik: {sanatci} (Pixabay)"
     cap = cap.replace("bölge bölge hava durumu", "hava durumu yorumu", 1) + "\n\n👉 Bölge bölge kartlar profilde!"
-    veri = {"media_type": "REELS", "video_url": url(mp4), "caption": cap, "share_to_feed": "true",
-            **({"thumb_offset": "0"} if kirmizi else {"cover_url": url(jpg)})}  # yeni tasarımda ilk kare dolu, kapak o
+    veri = {"media_type": "REELS", "video_url": url(mp4), "caption": cap, "share_to_feed": "true", "cover_url": url(jpg)}
     cid = istek(f"{USER}/media", veri)["id"]
     hazir_bekle(cid, deneme=60)
     mid = istek(f"{USER}/media_publish", {"creation_id": cid})["id"]
