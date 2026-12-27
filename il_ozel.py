@@ -51,9 +51,12 @@ TEMALAR = [
          logo="logolar/adana.haberi.png", logo_orta=240),  # @adana.haberi ortak Reels'i: logosunun laciverti ve kırmızısı
     dict(ad="kayseri38", ton=((20, 60, 110), (4, 20, 42)), oran=.62, vurgu=(255, 214, 90), kart=((12, 56, 104), (5, 32, 64)),
          baslik="orta", logo="logolar/kayseri38haber.png", logo_orta=240),  # @kayseri38haber: logosunun laciverti ve kırmızısı
+    dict(ad="telgraf", ton=((135, 205, 255), (45, 135, 225)), oran=.6, vurgu=(255, 236, 110),
+         kart=((80, 160, 235), (45, 115, 205)), logo="logolar/kayseritelgraf.png", logo_orta=300),
+    # @kayseritelgraf: gökyüzü düzeni, sayfanın logosu başlığın sağında (Serdar, 27 Ara); renk her gün döner
 ]
 # ile göre ortak sayfaların sabit temaları (ortaklar.json sırasıyla); yoksa sıra numarası kadar tema
-IL_TEMA = {"Adana": ["gokyuzu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["gokyuzu", "zumrut", "sondakika38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
+IL_TEMA = {"Adana": ["gokyuzu", "radar", "adanahaberi", "lacivert"], "Adıyaman": ["gunbatimi"], "Kayseri": ["telgraf", "zumrut", "sondakika38", "fisilti", "kayseri38"]}  # Adana'nın sonuncusu: @adana.haberi'nin günlük hikâyesi
 # 25 Ara'da listeden çıkanlar (Serdar: daveti kabul etmiyorlar; geri eklerken ortaklar.json'daki sırasına temasını da ekle):
 # Adana @saricam_burada_0101 zumrut, @adanahabersondakika turuncu; Adıyaman @adiyamanhaberinolsun gunbatimi; Sivas @sivashaberajansi (4. tasarım, elektrik)
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
