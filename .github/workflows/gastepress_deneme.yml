@@ -1,0 +1,32 @@
+name: Gastepress haritalı video denemesi (paylaşmaz)
+on:
+  push:
+    branches: [gastepress-harita-deneme]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+      - run: |
+          mkdir -p /tmp/c
+          python -u -c "
+          import json, datetime
+          from il_ozel import veri_cek
+          m, i = veri_cek('Kayseri'); t = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date() + datetime.timedelta(days=1)
+          json.dump({'merkez': m, 'ilceler': i, 'tarih': t.isoformat()}, open('/tmp/c/veri.json', 'w'), ensure_ascii=False, indent=1)"
+          python -u il_bolge_video.py --il Kayseri --sayfa gastepress --yol /tmp/c/gastepress.mp4 --veri /tmp/c/veri.json | tee /tmp/c/ses.txt
+          ls -la /tmp/c
+      - run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          D=gastepress-harita-cikti; rm -f /tmp/c/*_konusma.mp4
+          git checkout -q --orphan $D && git rm -rfq --cached . && rm -rf cikti && cp -r /tmp/c cikti && git add -f cikti && git commit -qm "Gastepress denemesi" && git push -q -f origin $D
