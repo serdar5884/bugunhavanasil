@@ -36,6 +36,10 @@
   "adanahaber_tv": {
    "durum": "paylasildi",
    "saat": "06:30"
+  },
+  "kayseri_fisilti": {
+   "durum": "deneniyor",
+   "an": 1798342371
   }
  },
  "basladi": "05:31"
