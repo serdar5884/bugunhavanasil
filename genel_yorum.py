@@ -25,7 +25,7 @@ def _bulunma(ad):
 
 def bolge_yorumu(vs):
     """Bölge için rakamsız kısa yorum: 'Karlı ve dondurucu, yollar buzlu olabilir'"""
-    s = baskin_sahne(vs)
+    s = baskin_sahne(vs, False)
     mx = sorted(v["max"] for v in vs)[len(vs) // 2]  # ortanca
     his = "sıcak" if mx >= 28 else "ılık" if mx >= 18 else "serin" if mx >= 10 else "soğuk" if mx >= 2 else "dondurucu soğuk"
     tavsiye = {"karli": "yollar buzlu olabilir", "yagmurlu": "şemsiyeyi unutma", "firtinali": "sağanağa dikkat",
@@ -37,12 +37,13 @@ def bolge_yorumu(vs):
 def turkiye_yorumu(tum, gun=1):
     """Döner: (başlık, [cümleler]). tum: {bölge: [{il, hadise, max, min, ...}]}"""
     kim = {1: "Bugün", 2: "Yarın", "hs": "Hafta sonu"}.get(gun, "Bugün")
-    sahne = {b: baskin_sahne([v for v in vs if v.get("hadise")]) for b, vs in tum.items() if vs}
+    sahne = {b: baskin_sahne([v for v in vs if v.get("hadise")], False) for b, vs in tum.items() if vs}
     hepsi = [v for vs in tum.values() for v in vs if v.get("max") is not None]
     tip = lambda v: HADISE.get(v.get("hadise") or "", ("", ""))[1]
     from okul_tatil import NUFUS  # tanınan (kalabalık) iller önce yazılsın
     sira = lambda xs: sorted(xs, key=lambda i: NUFUS.index(i) if i in NUFUS else 99)
-    kar = sira(v["il"] for v in hepsi if tip(v) in ("kar", "karla_yagmur"))
+    kar = sira(v["il"] for v in hepsi if tip(v) == "kar")
+    karma = sira(v["il"] for v in hepsi if tip(v) == "karla_yagmur")  # karla karışık yağmur ayrı sayılır (Serdar, 27 Ara 2026)
     yag = sira(v["il"] for v in hepsi if tip(v) in ("yagmur", "firtina"))
     soguk_b = [b for b, s in sahne.items() if s in ("karli", "yagmurlu", "firtinali")]
     acik_b = [b for b, s in sahne.items() if s in ("gunesli", "parcali")]
@@ -61,8 +62,8 @@ def turkiye_yorumu(tum, gun=1):
                       "HANGİ BÖLGEDE HAVA NASIL?"])
     elif len(kar) >= 3:
         baslik = sec([f"{len(kar)} İLDE KAR VAR!", f"{len(kar)} İLDE KAR BEKLENİYOR!", f"{len(kar)} İL BEYAZA BÜRÜNÜYOR!"])
-    elif len(yag) >= 10:
-        baslik = sec(["ŞEMSİYELER HAZIR!", f"{len(yag)} İLDE YAĞIŞ VAR!", "YAĞMURA HAZIRLIKLI OLUN!"])
+    elif len(yag) + len(karma) >= 10:
+        baslik = sec(["ŞEMSİYELER HAZIR!", f"{len(yag) + len(karma)} İLDE YAĞIŞ VAR!", "YAĞMURA HAZIRLIKLI OLUN!"])
     elif len(acik_b) >= 5:
         baslik = sec(["GÜNEŞ YÜZÜNÜ GÖSTERDİ!", "GÜNEŞLİ BİR GÜN!", f"{KIM} HAVA YÜZ GÜLDÜRÜYOR!"])
     else:
@@ -74,11 +75,14 @@ def turkiye_yorumu(tum, gun=1):
                  f"{SAHNE_AD[sahne[soguk_b[0]]]}, {_liste([KISA[b] for b in acik_b])} tarafında ise güneş yüzünü gösteriyor.")
     else:
         c.append(f"{kim} Türkiye'nin büyük bölümünde hava {SAHNE_AD[max(sahne.values(), key=list(sahne.values()).count)]}.")
+    kk = f", {len(karma)} ilde karla karışık yağmur"
     if kar:
-        c.append(f"{_liste(kar)}{' başta olmak üzere ' + str(len(kar)) + ' ilde' if len(kar) > 3 else ''} kar yağışı bekleniyor, "
+        c.append(f"{_liste(kar)}{' başta olmak üzere ' + str(len(kar)) + ' ilde' if len(kar) > 3 else ''} {'kar' + kk if karma else 'kar yağışı'} bekleniyor, "
                  "yola çıkacaklar dikkat!")
     elif len(yag) >= 3:
-        c.append(f"{_liste(yag)}{' dahil ' + str(len(yag)) + ' ilde' if len(yag) > 3 else ''} yağmur var, şemsiyeyi unutmayın.")
+        c.append(f"{_liste(yag)}{' dahil ' + str(len(yag)) + ' ilde' if len(yag) > 3 else ''} yağmur{kk if karma else ''} var, şemsiyeyi unutmayın.")
+    elif karma:
+        c.append(f"{_liste(karma)}{' başta olmak üzere ' + str(len(karma)) + ' ilde' if len(karma) > 3 else ''} karla karışık yağmur bekleniyor, yola çıkacaklar dikkat!")
     if sicak and soguk:
         c.append(f"Günün en sıcak ili {sicak['max']}° ile {sicak['il']}, en soğuğu {soguk['min']}° ile {soguk['il']}.")
     c.append("Senin bölgende durum ne? Kaydır, kendi ilini bul!")
@@ -103,7 +107,7 @@ def _klasik_kart(tum, tarih, yol, gun=1, H=1350):
     hava_bot.H = H
     try:
         hepsi = [v for vs in tum.values() for v in vs]
-        img = sahne_ciz(baskin_sahne([v for v in hepsi if v.get("hadise")]), "Türkiye").convert("RGBA")
+        img = sahne_ciz(baskin_sahne([v for v in hepsi if v.get("hadise")], False), "Türkiye").convert("RGBA")
     finally:
         hava_bot.H = eski
     from tasarim import cam_kart
@@ -157,7 +161,7 @@ def _klasik_kart(tum, tarih, yol, gun=1, H=1350):
         yy = y + i * (kh + 10)
         cam_kart(img, [M, yy, W - M, yy + kh], 20, renk=((40, 80, 150), (20, 45, 100)), opak=170)
         d = ImageDraw.Draw(img, "RGBA")
-        s = baskin_sahne(vs)
+        s = baskin_sahne(vs, False)
         ikon(d, SAHNE_IKON[s], M + 46, yy + kh / 2, int(min(kh * .7, 60)))
         d.text((M + 92, yy + kh / 2), KISA[b], font=font("ExtraBold", 30), fill=(255, 205, 0), anchor="lm")
         yz = bolge_yorumu(vs)

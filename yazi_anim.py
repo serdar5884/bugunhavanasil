@@ -209,7 +209,7 @@ def genel_video(klasor, mp4, sesli=None):
         metin += [m.group(1) + ",", m.group(2)] if m else [c]
     if len(metin) > 3:
         metin = metin[:1] + [" ".join(metin[1:-1])] + metin[-1:]
-    sahne = baskin_sahne([v for vs in tum.values() for v in vs if v.get("hadise")])
+    sahne = baskin_sahne([v for vs in tum.values() for v in vs if v.get("hadise")], False)
     from okul_tatil import NUFUS
     govde = " ".join(metin)
     vurgu = [il for il in NUFUS if il in govde] + re.findall(r"\d+", govde)

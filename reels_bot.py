@@ -90,7 +90,7 @@ def kanca(klasor):
     else:
         tarih = f"{t.day} {aylar[t.month]} {t.year}"
     tipler = {"kar": set(), "firtina": set(), "yagmur": set()}
-    sicak, soguk, ruzgarli = [], [], set()
+    sicak, soguk, ruzgarli, karma = [], [], set(), set()
     if os.path.exists(veri_yol):
         for vs in json.load(open(veri_yol, encoding="utf-8")).values():
             for v in vs:
@@ -98,7 +98,8 @@ def kanca(klasor):
                     if not x or not x.get("hadise"):
                         continue
                     tip = HADISE.get(x["hadise"], ("", ""))[1]
-                    tip = "kar" if tip == "karla_yagmur" else tip
+                    if tip == "karla_yagmur":  # ayrı sayılır (Serdar, 27 Ara 2026)
+                        karma.add(v["il"])
                     if tip in tipler:
                         tipler[tip].add(v["il"])
                     if (x.get("ruzgar") or 0) >= 40:
@@ -114,15 +115,17 @@ def kanca(klasor):
     import konu
     kim = {1: "Bugün", 2: "Yarın", "hs": "Hafta sonu"}.get(gun, "Bugün")
     n_kar, n_fir, n_yag = len(tipler["kar"]), len(tipler["firtina"]), len(tipler["yagmur"])
+    karma -= tipler["kar"]; kk = f", {len(karma)} ilde karla karışık yağmur" if karma else ""
     if n_kar >= 3 and not konu.dolu_mu("kar"):  # aynı konu gün içinde en fazla 2 kez
         KANCA_TUR, KANCA_ILLER = "kar", sira(tipler["kar"])
-        return ust, f"{n_kar} İLDE\nKAR VAR!", "Senin ilin\nlistede mi?", f"❄️ {kim} {n_kar} ilde kar yağışı var! Senin ilin listede mi?", tarih
+        return ust, f"{n_kar} İLDE\nKAR VAR!", "Senin ilin\nlistede mi?", f"❄️ {kim} {n_kar} ilde kar{kk or ' yağışı'} var! Senin ilin listede mi?", tarih
     if n_fir >= 3 and not konu.dolu_mu("firtina"):  # aynı konu gün içinde en fazla 2 kez
         KANCA_TUR, KANCA_ILLER = "firtina", sira(tipler["firtina"])
         return ust, f"{n_fir} İLDE\nFIRTINA!", "Gök gürültülü sağanak\nbekleniyor", f"⛈️ {kim} {n_fir} ilde gök gürültülü sağanak bekleniyor!", tarih
+    n_yag = len(tipler["yagmur"] | karma)
     if n_yag + n_fir >= 10 and not konu.dolu_mu("yagmur"):  # aynı konu gün içinde en fazla 2 kez
-        n = n_yag + n_fir
-        KANCA_TUR, KANCA_ILLER = "yagmur", sira(tipler["yagmur"] | tipler["firtina"])
+        n = len(tipler["yagmur"] | tipler["firtina"] | karma)
+        KANCA_TUR, KANCA_ILLER = "yagmur", sira(tipler["yagmur"] | tipler["firtina"] | karma)
         return ust, f"{n} İLDE\nYAĞMUR VAR!", "Şemsiyeni\nunutma!", f"☔ {kim} {n} ilde yağmur var! Şemsiyeni unutma.", tarih
     if len(ruzgarli) >= 8 and not konu.dolu_mu("ruzgar"):  # aynı konu gün içinde en fazla 2 kez
         KANCA_TUR, KANCA_ILLER = "ruzgar", sira(ruzgarli)

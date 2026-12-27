@@ -254,13 +254,13 @@ def genel_haber(tum, tarih, gun):
     from okul_tatil import NUFUS
     baslik, c = turkiye_yorumu(tum, gun); c = [x for x in c if not x.startswith(("Günün en sıcak", "Senin bölgende"))]
     hepsi = [v for vs in tum.values() for v in vs if v.get("max") is not None]; kim = "BUGÜN" if gun == 1 else "YARIN"
-    kar = [v for v in hepsi if _tip(v) in ("kar", "karla_yagmur")]; yag = [v for v in hepsi if _tip(v) in ("yagmur", "firtina")]
+    kar = [v for v in hepsi if _tip(v) == "kar"]; yag = [v for v in hepsi if _tip(v) in ("yagmur", "firtina")]
     kutu = []
     for b, vs in tum.items():
         vs = [v for v in vs if v.get("max") is not None]
-        if vs: kutu.append(dict(ad="Güneydoğu" if b.startswith("Güneydoğu") else b, ikon=SAHNE_IKON[baskin_sahne(vs)], alt=f"{max(v['max'] for v in vs)}° /{min(v['min'] for v in vs)}°"))
+        if vs: kutu.append(dict(ad="Güneydoğu" if b.startswith("Güneydoğu") else b, ikon=SAHNE_IKON[baskin_sahne(vs, False)], alt=f"{max(v['max'] for v in vs)}° /{min(v['min'] for v in vs)}°"))
     s = min(hepsi, key=lambda v: v["min"]); kutu.append(dict(ad=f"En soğuk {s['il']}", alt=f"{s['min']}°", one=True))
-    sahne = baskin_sahne(hepsi); g = " ".join(c)
+    sahne = baskin_sahne(hepsi, False); g = " ".join(c)
     return dict(baslik=bol(baslik), serit=f"{kim} TÜRKİYE'DE HAVA NASIL?" if re.search(r"\d", baslik) else f"{kim} {len(kar)} İLDE KAR VAR" if len(kar) >= 3 else f"{kim} {len(yag)} İLDE YAĞMUR VAR" if len(yag) >= 3 else f"{kim} TÜRKİYE'DE HAVA",
                 anons=re.sub(r"\s+", " ", baslik.replace("İ", "i").replace("I", "ı").lower()), tarih=tarih, sahne=sahne, ek_kar=bool(kar) and sahne != "karli", ek_yagmur=False,
                 cumleler=c, vurgu=[i for i in NUFUS if i in g] + re.findall(r"\d+", g), kutu_baslik=f"Bölgeler · {"Bugün" if gun == 1 else "Yarın"} (en yüksek / en düşük)", kutular=kutu)

@@ -45,7 +45,7 @@ TAHMIN = r"bekleniyor|beklenen|uyarı|alarm|risk|tehlike|geliyor|kapıda|\b\w+(a
 SORU = r"\?|\bm[ıiuü](\b|sın|yız|dır)|\bne zaman\b|\bolur mu\b"
 # "Bekleniyor" türü haberler MGM tahmininde (bugün + 2 gün) aynı hadise yoksa paylaşılmaz
 MGM_TEYIT = {
-    "KAR": {"HKY", "K", "YKY", "KKY"},
+    "KAR": {"HKY", "K", "YKY"},
     "YAĞIŞ": {"Y", "KY", "SY", "KSY", "GSY", "KGY", "HHY"},
     "SİS": {"SIS"},
     "DOLU": {"DY"},

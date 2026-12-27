@@ -19,7 +19,7 @@ PANEL = (50, 652, W - 50, 1112)        # harita paneli
 KART_Y, KOL, KW, KH, ARA = 1132, 4, (W - 100 - 3 * 12) // 4, 96, 12
 Y_DUR, Y_BANT = 1460, 1524
 DOLGU = (150, 205, 245)
-KAR_TIP, YAG_TIP = ("kar", "karla_yagmur"), ("yagmur", "firtina")
+KAR_TIP, KARMA_TIP, YAG_TIP = ("kar",), ("karla_yagmur",), ("yagmur", "firtina")  # karla karışık yağmur ayrı sayılır (Serdar, 27 Ara 2026)
 
 
 def tip(v):
@@ -29,7 +29,7 @@ def tip(v):
 def sahne_turu(veri, iller):
     t = [tip(veri.get(i)) for i in iller if veri.get(i)]
     if not t: return "gunes"
-    k = sum(x in KAR_TIP for x in t) / len(t); y = sum(x in YAG_TIP for x in t) / len(t)
+    k = sum(x in KAR_TIP for x in t) / len(t); y = sum(x in YAG_TIP + KARMA_TIP for x in t) / len(t)
     if k >= .25: return "kar"
     if y >= .25 or k + y >= .35: return "yagmur"
     return "gunes"
@@ -45,19 +45,19 @@ class KoyuBolgeVideo:
         self.bol = list(BOLGELER); self.yarin = yarin
         tum = [i for b in self.bol for i in BOLGELER[b]]
         say = lambda tips: sum(1 for i in tum if tip(veri.get(i)) in tips)
-        n_kar, n_yag = say(KAR_TIP), say(YAG_TIP)
+        n_kar, n_karma, n_yag = say(KAR_TIP), say(KARMA_TIP), say(YAG_TIP)
         sic = [(veri[i]["max"], veri[i]["min"], i) for i in tum if veri.get(i) and veri[i].get("max") is not None]
         soguk = min(sic, key=lambda x: x[1]); sicak = max(sic, key=lambda x: x[0])
         self.efekt = {k: Efekt(k) for k in ("kar", "yagmur", "gunes")}
         self.tur = {None: sahne_turu(veri, tum), **{b: sahne_turu(veri, BOLGELER[b]) for b in self.bol}}
         # baskın ikon (özet kartı)
         if n_kar >= 8: self.ozet_tip = "kar"
-        elif n_yag + n_kar >= 15: self.ozet_tip = "yagmur"
+        elif n_yag + n_karma + n_kar >= 15: self.ozet_tip = "yagmur"
         else:
             sayim = {}
             for i in tum: sayim[tip(veri.get(i))] = sayim.get(tip(veri.get(i)), 0) + 1
             self.ozet_tip = max(sayim, key=sayim.get)
-        parca = [f"{n} ilde {ad}" for n, ad in ((n_kar, "kar"), (n_yag, "yağmur")) if n]
+        parca = [f"{n} ilde {ad}" for n, ad in ((n_kar, "kar"), (n_karma, "karla karışık"), (n_yag, "yağmur")) if n]
         self.ozet_metin = (", ".join(parca) if parca else "Yağış beklenmiyor")
         self.ozet_metin = self.ozet_metin[0].upper() + self.ozet_metin[1:]
 

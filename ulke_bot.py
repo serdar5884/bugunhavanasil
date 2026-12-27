@@ -25,7 +25,7 @@ SARI = (255, 205, 0)
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 IL_BOLGE = {il: b for b, iller in BOLGELER.items() for il in iller}
-KAR = {"K", "HKY", "YKY", "KKY"}
+KAR, KARMA = {"K", "HKY", "YKY"}, {"KKY"}  # karla karışık yağmur ayrı sayılır, kar diye geçmez (Serdar, 27 Ara 2026)
 KUVVETLI_YAGIS = {"KY", "KSY", "KGY"}  # sadece MGM'nin "kuvvetli" kodları
 YAGISLI = {"HY", "Y", "KY", "HSY", "SY", "KSY", "MSY", "GSY", "KGY", "KKY", "HHY"}
 RUZGAR = {"GKR", "KKR", "R"}
@@ -85,20 +85,22 @@ def tespit(veri):
         kar = say(KAR)
         if len(kar) >= 5:
             en_soguk = min(kar, key=lambda il: g[il]["min"] if g[il]["min"] is not None else 99)
-            olaylar.append({"tur": "KAR", "baslik": "KAR GELİYOR!", "sahne": "karli", "iller": kar, "tarih": tarih,
-                            "ek": f"En düşük sıcaklık {bulunma(en_soguk)} {g[en_soguk]['min']}°C olacak."})
+            karma = say(KARMA)
+            olaylar.append({"tur": "KAR", "baslik": "KAR GELİYOR!", "sahne": "karli", "iller": kar, "karma": karma, "tarih": tarih,
+                            "ek": (f"Ayrıca {len(karma)} ilde karla karışık yağmur bekleniyor. " if karma else "") + f"En düşük sıcaklık {bulunma(en_soguk)} {g[en_soguk]['min']}°C olacak."})
         yagis = say(KUVVETLI_YAGIS)
         if len(yagis) >= 8:
             olaylar.append({"tur": "YAGIS", "baslik": "KUVVETLİ YAĞIŞ GELİYOR!", "sahne": "firtinali", "iller": yagis, "tarih": tarih,
                             "ek": "Sel ve su baskınlarına karşı dikkatli olun."})
         # Yağışlı havaya geçiş: bir önceki gün az ilde yağış varken bu gün çok ilde
         yagisli, onceki_yagisli = say(YAGISLI), [il for il, d in veri.items() if onceki in d and d[onceki]["hadise"] in YAGISLI]
+        karma_not = f"Bunların {len(say(KARMA))} ilinde yağmur karla karışık olacak. " if say(KARMA) else ""
         if len(yagisli) >= 40 and len(onceki_yagisli) <= 20:
             olaylar.append({"tur": "YAGMUR", "baslik": "YAĞMURLU HAVA GELİYOR!", "sahne": "yagmurlu", "iller": yagisli, "tarih": tarih,
-                            "ek": "Şemsiyenizi yanınıza almayı unutmayın."})
+                            "ek": karma_not + "Şemsiyenizi yanınıza almayı unutmayın."})
         elif len(yagisli) >= 25:  # yağışlı hava sürüyor: yine de çok ili ilgilendiren gün
             olaylar.append({"tur": "YAGMUR", "baslik": "YAĞMUR DEVAM EDİYOR!", "sahne": "yagmurlu", "iller": yagisli, "tarih": tarih,
-                            "ek": "Şemsiyenizi yanınıza almayı unutmayın."})
+                            "ek": karma_not + "Şemsiyenizi yanınıza almayı unutmayın."})
         # Güneşli havaya dönüş: önceki gün çok ilde yağış, bu gün çok ilde açık/az bulutlu
         acik = say({"A", "AB"})
         if len(acik) >= 40 and len(onceki_yagisli) >= 20:
@@ -673,7 +675,8 @@ def caption(o):
           "SOGUK": "#soğukhava #soğukhavadalgası", "SICAK": "#sıcakhava #havaısınıyor",
           "GUNES": "#güneşlihava #havaaçıyor", "AYAZ": "#ayaz #don #buzlanma", "SIS": "#sis #trafik"}[o["tur"]]
     return (f"⚠️ {o['baslik']}\n\n{paragraf(o)}\n\n"
-            f"📍 {len(o['iller'])} il: {', '.join(o['iller'])}\n\n"
+            f"📍 {'Kar beklenen ' if o.get('karma') else ''}{len(o['iller'])} il: {', '.join(o['iller'])}\n\n"
+            + (f"🌨️ Karla karışık yağmur beklenen {len(o['karma'])} il: {', '.join(o['karma'])}\n\n" if o.get("karma") else "") +
             "💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n"
             "🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n"
             f"👉 {HESAP}\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm {et}")

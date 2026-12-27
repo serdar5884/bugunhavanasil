@@ -15,9 +15,9 @@ H = 1350
 
 def _ctx(tum, tarih, gun):
     hepsi = [v for vs in tum.values() for v in vs]
-    sahne = baskin_sahne([v for v in hepsi if v.get("hadise")])
+    sahne = baskin_sahne([v for v in hepsi if v.get("hadise")], False)
     bolgeler = [b for b in tum if any(v.get("max") is not None for v in tum[b])]
-    sah = {b: baskin_sahne([v for v in tum[b] if v.get("max") is not None]) for b in bolgeler}
+    sah = {b: baskin_sahne([v for v in tum[b] if v.get("max") is not None], False) for b in bolgeler}
     baslik, cumle = turkiye_yorumu(tum, gun)
     kim = {1: "BUGÜN", 2: "YARIN", "hs": "HAFTA SONU"}.get(gun, "BUGÜN")
     return dict(tum=tum, tarih=tarih, gun=gun, hepsi=hepsi, sahne=sahne, bolgeler=bolgeler, sah=sah, baslik=baslik,
@@ -99,14 +99,17 @@ def sohbet(c):
     d.text((60, 70), f"{c['kim']} HAVA", font=font("ExtraBold", 50), fill=Y)
     d.text((60, 130), f"{c['tarih_s']} {c['tarih'].year} • herkes soruyor", font=font("Medium", 32), fill=(255, 255, 255, 220))
     tip = lambda v: __import__("hava_bot").HADISE.get(v.get("hadise") or "", ("", ""))[1]
-    kar = [v["il"] for v in c["hepsi"] if tip(v) in ("kar", "karla_yagmur")]
+    kar = [v["il"] for v in c["hepsi"] if tip(v) == "kar"]
+    karma = [v["il"] for v in c["hepsi"] if tip(v) == "karla_yagmur"]
     yag = [v["il"] for v in c["hepsi"] if tip(v) in ("yagmur", "firtina")]
-    gun_s = c["kim"].capitalize() if c["kim"] != "HAFTA SONU" else "Hafta sonu"
+    gun_s = {"YARIN": "Yarın", "BUGÜN": "Bugün"}.get(c["kim"], "Hafta sonu")
     a1 = c["cumle"][0] if c["cumle"] and len(c["cumle"][0]) < 48 else f"Çoğu yerde hava {SAHNE_AD[c['sahne']]}"
     if kar:
         q2, a2 = "Kar nerelerde yağacak?", f"{_liste(kar, 3)} başta {len(kar)} ilde" if len(kar) > 3 else f"{_liste(kar)} ilinde"
     elif yag:
         q2, a2 = "Yağmur var mı?", f"{_liste(yag, 3)} başta {len(yag)} ilde" if len(yag) > 3 else f"{_liste(yag)} ilinde"
+    elif karma:
+        q2, a2 = "Kar yağacak mı?", f"{len(karma)} ilde karla karışık yağmur var"
     else:
         q2, a2 = "Yağış var mı?", "Büyük bölümde yağış yok!"
     ist = next((v for v in c["tum"].get("Marmara", []) if v.get("il") == "İstanbul" and v.get("max") is not None), None)

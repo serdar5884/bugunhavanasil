@@ -43,15 +43,16 @@ def veri_al(demo=False):
 def konu_sec(veri, tarih):
     """Döner: dict(tur, kapak, baslik, satirlar=[(il, hadise, max, min)], acilis, hareket)"""
     tip = lambda v: HADISE.get(v["hadise"], ("", ""))[1]
-    kar = [v for v in veri if tip(v) in ("kar", "karla_yagmur")]
-    yagis = [v for v in veri if tip(v) in ("yagmur", "firtina")]
+    kar = [v for v in veri if tip(v) == "kar"]
+    karma = sum(tip(v) == "karla_yagmur" for v in veri)  # karla karışık yağmur ayrı sayılır (Serdar, 27 Ara 2026)
+    yagis = [v for v in veri if tip(v) in ("yagmur", "firtina", "karla_yagmur")]
     if len(kar) >= 3:
         s = sorted(kar, key=lambda v: (v["min"], v["max"]))[:14]
         return dict(tur="kar", kapak="KAR YAĞACAK\nİLLER", baslik=f"Kar yağışı beklenen {len(kar)} il",
                     satirlar=s, hareket="kar", fazla=len(kar) - len(s),
-                    acilis=f"❄️ Yarın {len(kar)} ilde kar yağışı bekleniyor! Senin ilin listede mi?")
+                    acilis=f"❄️ Yarın {len(kar)} ilde kar{f', {karma} ilde karla karışık yağmur' if karma else ' yağışı'} bekleniyor! Senin ilin listede mi?")
     if len(yagis) >= 6:
-        oncelik = {"KGY": 0, "GSY": 1, "KSY": 2, "KY": 3, "SY": 4, "Y": 5, "MSY": 6, "HSY": 7, "HY": 8}
+        oncelik = {"KGY": 0, "GSY": 1, "KSY": 2, "KY": 3, "SY": 4, "Y": 5, "KKY": 5, "MSY": 6, "HSY": 7, "HY": 8}
         s = sorted(yagis, key=lambda v: oncelik.get(v["hadise"], 9))[:14]
         return dict(tur="yagmur", kapak="YAĞMUR YAĞACAK\nİLLER", baslik=f"Yağış beklenen {len(yagis)} il",
                     satirlar=s, hareket="yagmur", fazla=len(yagis) - len(s),

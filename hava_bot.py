@@ -165,17 +165,18 @@ SAHNE_GRUP = {"gunes": "gunesli", "az_bulut": "parcali", "bulut": "bulutlu", "ya
               "firtina": "firtinali", "kar": "karli", "karla_yagmur": "karli", "sis": "sisli"}
 
 
-def baskin_sahne(veriler):
-    """Bölgedeki illerin çoğunluğuna göre sahne seçer. Yağış/kar az ilde olsa da öne çıkar."""
+def baskin_sahne(veriler, karma_kar=True):
+    """Bölgedeki illerin çoğunluğuna göre sahne seçer. Yağış/kar az ilde olsa da öne çıkar.
+    karma_kar=False: karla karışık yağmur kar sayılmaz, yağış sayılır (ana sayfanın Türkiye paylaşımları; Serdar, 27 Ara 2026)"""
     say = {}
     for v in veriler:
         tip = HADISE.get(v["hadise"] or "", ("", "bulut"))[1]
-        g = SAHNE_GRUP[tip]
+        g = "yagmurlu" if tip == "karla_yagmur" and not karma_kar else SAHNE_GRUP[tip]
         say[g] = say.get(g, 0) + 1
     n = max(1, len(veriler))
     if say.get("karli", 0) / n >= 0.3:
         return "karli"
-    yagis = say.get("yagmurlu", 0) + say.get("firtinali", 0)
+    yagis = say.get("yagmurlu", 0) + say.get("firtinali", 0) + (0 if karma_kar else say.get("karli", 0))
     if yagis / n >= 0.35:
         return "firtinali" if say.get("firtinali", 0) >= say.get("yagmurlu", 0) else "yagmurlu"
     if say.get("sisli", 0) / n >= 0.4:
@@ -423,7 +424,7 @@ def kart_illeri(veriler):
 
 def bolge_gorseli(bolge, veriler, tarih, cikti, gun_no=1):
     veriler = kart_illeri(veriler)
-    sahne = baskin_sahne(veriler)
+    sahne = baskin_sahne(veriler, False)
     kart_dolgu = {"yagmurlu": (255, 255, 255, 34), "firtinali": (255, 255, 255, 34),
                   "karli": (25, 45, 80, 175)}.get(sahne, (15, 30, 55, 85))
     img = sahne_ciz(sahne, bolge)
@@ -560,8 +561,8 @@ def etiketler(tum):
         iller.append(max(hepsi, key=lambda v: v["max"])["il"])
         iller.append(min(hepsi, key=lambda v: v["min"] if v["min"] is not None else 99)["il"])
     tipler = {v["il"]: HADISE.get(v["hadise"] or "", ("", ""))[1] for v in hepsi}
-    karli = [il for il, t in tipler.items() if t in ("kar", "karla_yagmur")]
-    yagisli = [il for il, t in tipler.items() if t in ("yagmur", "firtina")]
+    karli = [il for il, t in tipler.items() if t == "kar"]
+    yagisli = [il for il, t in tipler.items() if t in ("yagmur", "firtina", "karla_yagmur")]
     iller += karli[:3] + yagisli[:2]
     iller += ["İstanbul", "Ankara", "İzmir"]
     tekil = list(dict.fromkeys(iller))[:8]
@@ -650,7 +651,7 @@ def main():
         print("HATA – MGM verisi alınamayan iller, paylaşım yapılmıyor:\n  " + "\n  ".join(hatalar[-len(eksik):] or eksik))
         sys.exit(1)
     for bolge in BOLGELER:
-        print(bolge, baskin_sahne(tum[bolge]), "->", bolge_gorseli(bolge, tum[bolge], tarih, a.cikti, gun_no), flush=True)
+        print(bolge, baskin_sahne(tum[bolge], False), "->", bolge_gorseli(bolge, tum[bolge], tarih, a.cikti, gun_no), flush=True)
     # Türkiye geneli yorum kartı: gönderide ilk kart (00_Genel), Reels'te açılıştan sonra (genel_reels)
     try:
         import genel_yorum
@@ -659,7 +660,7 @@ def main():
         print("Genel yorum kartı:", g1, flush=True)
         if a.animasyon:
             from hareket import hareketlendir
-            s = baskin_sahne([v for vs in tum.values() for v in vs if v.get("hadise")])
+            s = baskin_sahne([v for vs in tum.values() for v in vs if v.get("hadise")], False)
             ef = {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina"}.get(s)
             hareketlendir(g1, ef, soluk=[(0, .2, 1, .85)])
             hareketlendir(g2, ef, sure=5, soluk=[(0, .2, 1, .85)])

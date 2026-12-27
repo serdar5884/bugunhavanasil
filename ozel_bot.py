@@ -33,7 +33,7 @@ TATILLER = [
 ]
 
 RISK = {  # tatil yolculuğu için riskli hadiseler
-    "KAR": ub.KAR, "YAGIS": ub.KUVVETLI_YAGIS, "SIS": {"SIS", "PUS"}, "RUZGAR": ub.RUZGAR, "FIRTINA": {"GSY", "GKR", "KGY"},
+    "KAR": ub.KAR, "KARMA": ub.KARMA, "YAGIS": ub.KUVVETLI_YAGIS, "SIS": {"SIS", "PUS"}, "RUZGAR": ub.RUZGAR, "FIRTINA": {"GSY", "GKR", "KGY"},
 }
 
 
@@ -104,22 +104,22 @@ def olcum(demo=False):
 def gun_ozeti(g):
     """Bir günün tüm illerdeki tahmininden kısa özet."""
     tip = Counter(HADISE.get(x.get("hadise"), ("", ""))[1] for x in g)
-    kar = tip["kar"] + tip["karla_yagmur"]
+    kar, karma = tip["kar"], tip["karla_yagmur"]  # karla karışık yağmur ayrı sayılır (Serdar, 27 Ara 2026)
     yag = tip["yagmur"] + tip["firtina"]
     acik = tip["gunes"] + tip["az_bulut"]
     maks = [x["max"] for x in g if x.get("max") is not None]
     ort = round(sum(maks) / len(maks)) if maks else None
     if kar >= 5:
-        etiket, metin = "Karlı", f"{kar} ilde kar" + (f", {yag} ilde yağmur" if yag >= 5 else "")
-    elif yag >= 25:
-        etiket, metin = "Yağmurlu", f"{yag} ilde yağmur"
-    elif yag >= 8:
-        etiket, metin = "Yer yer yağışlı", f"{yag} ilde yağış"
+        etiket, metin = "Karlı", f"{kar} ilde kar" + (f", {karma} ilde karla karışık yağmur" if karma >= 5 else "") + (f", {yag} ilde yağmur" if yag >= 5 else "")
+    elif yag + karma >= 25:
+        etiket, metin = "Yağmurlu", f"{yag} ilde yağmur" + (f", {karma} ilde karla karışık yağmur" if karma >= 5 else "")
+    elif yag + karma >= 8:
+        etiket, metin = "Yer yer yağışlı", f"{yag + karma} ilde yağış"
     elif acik >= 45:
         etiket, metin = "Güneşli", f"{acik} ilde açık hava"
     else:
         etiket, metin = "Parçalı bulutlu", "genelde parçalı bulutlu"
-    return etiket, metin, ort, kar, yag
+    return etiket, metin, ort, kar, yag + karma
 
 
 def haftalik(veri):
@@ -170,7 +170,7 @@ def tatil(veri, ad, bas, son):
             for tur, kodlar in RISK.items():
                 if h in kodlar:
                     riskli.setdefault(il, set()).add(tur)
-    adlar = {"KAR": "kar", "YAGIS": "kuvvetli yağış", "SIS": "sis", "RUZGAR": "kuvvetli rüzgar", "FIRTINA": "gök gürültülü sağanak"}
+    adlar = {"KAR": "kar", "KARMA": "karla karışık yağmur", "YAGIS": "kuvvetli yağış", "SIS": "sis", "RUZGAR": "kuvvetli rüzgar", "FIRTINA": "gök gürültülü sağanak"}
     say = Counter(t for s in riskli.values() for t in s)
     aralik = f"{bas.day}-{son.day} {AYLAR[son.month]}" if bas.month == son.month else f"{bas.day} {AYLAR[bas.month]} - {son.day} {AYLAR[son.month]}"
     if riskli:

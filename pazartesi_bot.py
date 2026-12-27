@@ -13,7 +13,7 @@ from okul_anim import zemin, ease, yazi, buyuk, W, H, FPS, SARI, BEYAZ, KIRMIZI,
 TR = datetime.timezone(datetime.timedelta(hours=3))
 AY_ADI = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 GUN_ADI = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
-KAR = {k for k, v in OLAY_ETIKET.items() if v == "kar"}
+KAR = {k for k, v in OLAY_ETIKET.items() if v == "kar"} - {"KKY"}  # karla karışık yağmur kar sayılmaz
 EKRAN = 7
 
 
@@ -28,7 +28,7 @@ def pop(t, t0):
 
 
 def kar_illeri(gun, simdi):
-    """MGM günlük tahmininde 'gun' tarihinde kar (hafif/yoğun/karla karışık) beklenen iller, en soğuktan."""
+    """MGM günlük tahmininde 'gun' tarihinde kar (hafif/yoğun) beklenen iller, en soğuktan."""
     no = (gun - simdi.date()).days + 1
     def al(il):
         for i in range(3):

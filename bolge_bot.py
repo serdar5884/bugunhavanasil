@@ -283,7 +283,7 @@ def video(veri, gunler, yol, sadece_kare=None, sureler=None, yarin=False, karuse
     g1 = gunler[0]
     gtar = f"{g1.day} {AYLAR[g1.month]}"
     tarih_rozet = gtar
-    kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
+    kar_var = any(v in ("yk", "k") for gun in veri for v in gun.values())
     say = {k: sum(1 for v in veri[0].values() if v == k) for k in SIRA}
     n_kar, n_kk, n_yag = say["yk"] + say["k"], say["kk"], say["y"]
     def ana_baslik_f(o=1.0):  # sayılı başlık: "12 İLDE KAR, 9 İLDE YAĞMUR!" (o<1: sayılar sayarak artar)
@@ -550,7 +550,7 @@ def aciklama(veri, gunler):
             ad = kucuk(KAT[k][0])
             parca.append(f"{', '.join(il[:-1]) + ' ve ' if len(il) > 1 else ''}{ekle_eki(il[-1])} {ad}" if len(il) <= 4 else f"{len(il)} ilde {ad}")
         sat.append(f"📍 {g.day} {AY_ADI[g.month]} {GUN_ADI[g.weekday()]}: " + ("; ".join(parca) if parca else "yağış beklenmiyor") + ".")
-    kar_var = any(v in ("yk", "k", "kk") for gun in veri for v in gun.values())
+    kar_var = any(v in ("yk", "k") for gun in veri for v in gun.values())
     bas = "❄️ KAR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN" if kar_var else "🌧️ YAĞMUR NEREYE YAĞACAK? BÖLGE BÖLGE TAHMİN"
     return (f"{bas}\n\nMGM tahminlerine göre{' önümüzdeki iki gün' if len(gunler) > 1 else ''}:\n" + "\n".join(sat) +
             "\n\nSenin ilinde ne yağacak? İlini yorumlara yaz! 👇\n\nKaynak: MGM\n\n"
@@ -563,7 +563,7 @@ SOZ = {"yk": "yoğun kar", "k": "kar", "kk": "karla karışık yağmur", "y": "y
 def seslendirme_metinleri(veri, gun, yarin=True):
     """Giriş, 7 bölge ve kapanış için okunacak cümleler (ekranda görünenler)."""
     v = veri[0]
-    kar_var = any(x in ("yk", "k", "kk") for x in v.values())
+    kar_var = any(x in ("yk", "k") for x in v.values())
     ne = "kar" if kar_var else "yağmur"
     kim = "Yarın" if yarin else "Bugün"
     out = [f"{kim}, {gun.day} {AY_ADI[gun.month]} {GUN_ADI[gun.weekday()]}, {ne} nereye yağacak? Bölge bölge bakalım."]
