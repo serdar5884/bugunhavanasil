@@ -313,3 +313,59 @@ def olay_haberi(x, cumle, hareket, simdi):
     return dict(baslik=[buyuk(bulunma(x["il"])), f"{x['olay']} {'BEKLENİYOR!' if tah else 'HABERİ!'}"], serit="HAVA UYARISI" if tah else "HAVA HABERİ", anons="Hava uyarısı!" if tah else "Son dakika!",
                 tarih=t.date(), sahne=SAHNE.get(hareket, "bulutlu"), cumleler=[cumle, "Bölgedeyseniz resmi kurumların uyarılarını takip edin."], vurgu=[x["il"]], kutu_baslik="", kutular=[],
                 ikon={"kar": "kar", "yagmur": "yagmur", "firtina": "firtina", "sis": "sis"}.get(hareket, "bulut"), kaynak=f"Haber kaynağı: {x['kaynak']} · {t:%d.%m.%Y %H:%M}")
+
+
+def soguk_haber(tum, tarih, gun=1):
+    """08:30 Reels'i "en soğuk il" konulu olduğunda -> haber. tum: [{il, hadise, max, min}]"""
+    from ulke_bot import tr_sira
+    kim = "Bugün" if gun == 1 else "Yarın"; s = sorted((v for v in tum if v.get("min") is not None and v.get("max") is not None), key=lambda v: (v["min"], tr_sira(v["il"])))
+    ilk, iki, uc = s[:3]; n = sum(v["min"] < 0 for v in s)
+    c = [f"{kim} Türkiye'nin en soğuk ili {ilk['min']}° ile {ilk['il']}.",
+         f"Ardından {iki['min']}° ile {iki['il']} ve {uc['il']} geliyor." if iki["min"] == uc["min"] else f"Ardından {iki['min']}° ile {iki['il']}, {uc['min']}° ile {uc['il']} geliyor.",
+         f"{n} ilde gece sıcaklığı sıfırın altında, buzlanmaya ve dona dikkat!"]
+    return dict(baslik=[f"{buyuk(ilk['il'])} {ilk['min']}°", "EN SOĞUK İL!"], serit=f"{buyuk(kim)} TÜRKİYE'NİN EN SOĞUK İLLERİ", anons=f"{kim} en soğuk il {ilk['il']}!", tarih=tarih, sahne="bulutlu", cumleler=c,
+                vurgu=[ilk["il"], iki["il"], uc["il"], str(n)], kutu_baslik=f"En soğuk 8 il · {kim} (gece en düşük)", kutular=[dict(ad=v["il"], ikon=_tip(v) or "bulut", alt=f"{v['min']}°") for v in s[:8]])
+
+
+def olcum_haberi(sirali, bugun):
+    """Kış sabahı MGM istasyonlarında ölçülen en düşük sıcaklıklar (ozel_bot.olcum) -> haber. sirali: [{il, ilce, deger}] en soğuktan"""
+    der = lambda x: f"{x['deger']:.1f}".replace(".", ",") + "°"; yer = lambda x: x.get("ilce") if x.get("ilce") and x["ilce"] != x["il"] else x["il"]
+    tam = lambda x: x["il"] if yer(x) == x["il"] else f"{x['il']} {yer(x)}"; ilk = sirali[0]; n = sum(x["deger"] < 0 for x in sirali)
+    c = [f"Bu sabah Türkiye'nin en soğuk yeri {der(ilk)} ile {tam(ilk)} oldu."]
+    if len(sirali) > 2: c.append(f"Ardından {der(sirali[1])} ile {tam(sirali[1])}, {der(sirali[2])} ile {tam(sirali[2])} geldi.")
+    c.append(f"{n} ilde sıcaklık sıfırın altına düştü, buzlanmaya ve dona dikkat!")
+    return dict(baslik=[f"{buyuk(ilk['il'])} {der(ilk)}", "ÖLÇÜLDÜ!"], serit="BU SABAH EN SOĞUK YERLER", anons=f"Bu sabah {ilk['il']} {der(ilk)} ölçüldü!", tarih=bugun, sahne="bulutlu", cumleler=c,
+                vurgu=[x["il"] for x in sirali[:3]] + [str(n)], kutu_baslik="Bu sabah ölçülen en düşük sıcaklıklar", kutular=[dict(ad=x["il"], alt=der(x)) for x in sirali[:8]],
+                kaynak="Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · istasyon ölçümleri")
+
+
+class DonListesi(Haber):
+    """"Bu gece donacak iller" sayfası (soguk_liste.py): iki sütunda sıralı iller. o["satirlar"]: [(no, il, derece)]; hareketsiz görsel"""
+    SATIR = 7
+
+    def govde(self, y):
+        o = self.o; d = ImageDraw.Draw(self.im0); gap = 12; y += 62; self.etiket(d, y, o["kutu_baslik"]); kw = (X1 - X0 - gap) / 2; kh = (1436 - y - gap * (self.SATIR - 1)) / self.SATIR
+        for i, (no, il, der) in enumerate(o["satirlar"]):
+            x, yy = X0 + (i // self.SATIR) * (kw + gap), y + (i % self.SATIR) * (kh + gap); cam_kart(self.im0, (x, yy, x + kw, yy + kh), 20, renk=KART, opak=228)
+            d = ImageDraw.Draw(self.im0); m = yy + kh / 2; fd = font("ExtraBold", 44); s = f"{der}°"; w = d.textlength(s, font=fd)
+            d.text((x + 38, m), str(no), font=font("ExtraBold", 34), fill=SARI, anchor="mm"); d.text((x + kw - 18, m), s, font=fd, fill="white", anchor="rm")
+            d.text((x + 70, m), il, font=metni_sigdir(d, il, "ExtraBold", 38, kw - 70 - 18 - w - 14), fill="white", anchor="lm")
+
+    def gorsel(self, yol, dikey=False):
+        """dikey: 1080x1920 hikâye; değilse 1080x1350 kaydırmalı gönderi sayfası (yazılar aynı, zemin kırpılır)"""
+        z = yumusak_zemin.zemin("sondakika38", self.o["sahne"], .3, W, H, ara=lambda i: sd.zemin_dokusu(i, .3)).convert("RGBA"); kat = Image.new("RGBA", (W, H)); sd.bant_ciz(kat, .02, X0, X1, UST); kat.alpha_composite(self.im0)
+        destek_bandi(ImageDraw.Draw(kat), *self.bant)
+        if not dikey:
+            z = z.crop((0, 0, W, 1350)); k = kat.crop((X0 - 40, UST - 22, X1 + 40, 1656)); o = 1330 / k.height; k = k.resize((int(k.width * o), 1330), Image.LANCZOS); kat = Image.new("RGBA", z.size); kat.alpha_composite(k, ((W - k.width) // 2, 12))
+        z.alpha_composite(kat); z.convert("RGB").save(yol, quality=93); return yol
+
+
+def don_listesi(donan, tarih, klasor):
+    """donan: [{il, min}] en soğuktan; döner: sayfa yolları (soguk_1.jpg ...) ve hikaye.jpg"""
+    b = 2 * DonListesi.SATIR; sf = [donan[i:i + b] for i in range(0, len(donan), b)][:9]; yollar = []
+    for i, s in enumerate(sf):
+        h = DonListesi(dict(baslik=["BU GECE", "DONACAK İLLER!"], serit=f"{len(donan)} İLDE SIFIR VE ALTI", tarih=tarih, sahne="bulutlu", kutular=[], cumleler=[], vurgu=[], satirlar=[(i * b + j + 1, v["il"], v["min"]) for j, v in enumerate(s)],
+                            kutu_baslik="Gece en düşük sıcaklık" + (f" · {i + 1}/{len(sf)}" if len(sf) > 1 else "") + (" · devamı sonraki sayfada »" if i < len(sf) - 1 else "")))
+        yollar.append(h.gorsel(os.path.join(klasor, f"soguk_{i + 1}.jpg")))
+        if i == 0: h.gorsel(os.path.join(klasor, "hikaye.jpg"), dikey=True)
+    return yollar

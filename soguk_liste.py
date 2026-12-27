@@ -137,6 +137,15 @@ def aciklama(donan, tarih):
             f"#havadurumu #soğukhava #meteoroloji #don #kış")
 
 
+def eski_kartlar(donan, tarih, klasor):
+    ks = SATIR * SUTUN
+    for f in os.listdir(klasor):  # yarım kalan yeni sayfalar karışmasın
+        if f.endswith(".jpg"): os.remove(os.path.join(klasor, f))
+    sayfalar = [donan[i:i + ks] for i in range(0, len(donan), ks)][:EN_FAZLA_SAYFA]
+    return [sayfa([(v["il"], v["min"]) for v in sy], i * ks + 1, len(donan), tarih, i + 1, len(sayfalar),
+                  os.path.join(klasor, f"soguk_{i + 1}.jpg")) for i, sy in enumerate(sayfalar)]
+
+
 def uret(klasor, demo=False):
     import json
     os.makedirs(klasor, exist_ok=True)
@@ -161,16 +170,18 @@ def uret(klasor, demo=False):
     print(f"{len(veri)} il verisi, sıfır ve altı: {len(donan)} il")
     if len(donan) < EN_AZ_IL and not demo:
         print("Donacak il sayısı az, kart üretilmedi"); return []
-    ks = SATIR * SUTUN
-    sayfalar = [donan[i:i + ks] for i in range(0, len(donan), ks)][:EN_FAZLA_SAYFA]
-    yollar = []
-    for i, sy in enumerate(sayfalar):
-        yollar.append(sayfa([(v["il"], v["min"]) for v in sy], i * ks + 1, len(donan), tarih, i + 1, len(sayfalar),
-                            os.path.join(klasor, f"soguk_{i + 1}.jpg")))
+    yeni = False
+    try:  # kırmızı siyah "SON DAKİKA" tasarımı (Serdar, 27 Ara 2026); olmazsa önceki mavi kartlar
+        import haber_kirmizi
+        yollar = haber_kirmizi.don_listesi(donan, tarih, klasor); yeni = True
+    except Exception as e:
+        print("::warning::Kırmızı siyah liste üretilemedi, önceki tasarım kullanılıyor:", e)
+        yollar = eski_kartlar(donan, tarih, klasor)
     open(os.path.join(klasor, "caption.txt"), "w", encoding="utf-8").write(aciklama(donan, tarih))
     try:  # hikâye: ilk sayfa dikey
-        import ulke_bot as ub
-        ub.dikey(yollar[0], os.path.join(klasor, "hikaye.jpg"))
+        if not yeni:
+            import ulke_bot as ub
+            ub.dikey(yollar[0], os.path.join(klasor, "hikaye.jpg"))
     except Exception as e:
         print("Hikâye görseli üretilemedi:", e)
     if not demo:

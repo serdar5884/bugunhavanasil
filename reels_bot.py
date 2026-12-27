@@ -206,6 +206,16 @@ def main(klasor):
         except Exception as e:
             print("Açılış hareketlendirilemedi:", e)
     open(os.path.join(klasor, "kanca.txt"), "w", encoding="utf-8").write(satir or "")
+    if KANCA_TUR == "soguk":  # en soğuk il: kırmızı siyah "SON DAKİKA" tasarımı (Serdar, 27 Ara 2026); olmazsa önceki tasarım
+        try:
+            import haber_kirmizi
+            oz = json.load(open(os.path.join(klasor, "ozet.json"), encoding="utf-8")); tum = [v for vs in json.load(open(os.path.join(klasor, "veri.json"), encoding="utf-8")).values() for v in vs]
+            if oz.get("gun", 1) in (1, 2):
+                haber_kirmizi.uret(haber_kirmizi.soguk_haber(tum, datetime.date.fromisoformat(oz["tarih"]), oz.get("gun", 1)), os.path.join(klasor, "reels.mp4"), kapak=os.path.join(klasor, "reels_kapak.jpg"))
+                if os.path.exists(os.path.join(klasor, "muzik.txt")): os.remove(os.path.join(klasor, "muzik.txt"))
+                return print("Reels hazır (en soğuk il, kırmızı siyah)")
+        except Exception as e:
+            print("::warning::Kırmızı siyah en soğuk il Reels'i üretilemedi, önceki tasarım kullanılıyor:", e)
     hareketli_kare = {}  # kare sırası -> hareketli mp4 (tam ekran ya da bölge kartı)
     if os.path.exists(kareler[0][:-4] + ".mp4"):
         hareketli_kare[0] = ("tam", kareler[0][:-4] + ".mp4")

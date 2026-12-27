@@ -55,6 +55,7 @@ def kayit(o, klasor, ad):
             h2 = p.replace(".jpg", "_hikaye.jpg")
             ub.dikey(p, h2)
             ek["ek"].append(h2)
+    if o.get("haber"): ek["haber"] = o["haber"]  # Reels kırmızı siyah "SON DAKİKA" tasarımıyla çıkar (haber_kirmizi.py)
     return {**ek, "gorsel": h, "gonderi_gorsel": g, "tur": "hikaye+gonderi", "caption": o["caption"],
             "hareket": {"karli": "kar", "yagmurlu": "yagmur", "firtinali": "firtina", "ruzgarli": "ruzgar", "sisli": "sis"}.get(o["sahne"])}
 
@@ -97,6 +98,11 @@ def olcum(demo=False):
                     "🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n"
                     "👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM) ölçümleri\n\n"
                     "#havadurumu #soğukhava #ayaz #don #enSoğuk #mgm")
+    try:
+        import haber_kirmizi
+        o["haber"] = dict(haber_kirmizi.olcum_haberi(sirali, bugun), tarih=bugun.isoformat())
+    except Exception as e:
+        print("Kırmızı siyah ölçüm haberi hazırlanamadı, önceki tasarım:", e)
     return o
 
 
