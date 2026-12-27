@@ -426,16 +426,21 @@ def akis_say(klasor):
     json.dump(d, open(yol, "w", encoding="utf-8"))
 
 
-def uyari(klasor):
+def uyari(klasor, yalniz=None, basla=None):
     """Uyarı / son dakika / yurt geneli kartları kuyruğa girer; her çalışmada kuyruk paylaşılır:
     hikâye hareketli müzikli video, akışa Reels (günde en fazla AKIS_SINIRI). Gece sessiz saatlerde beklenir,
-    hata olursa sonraki çalışmada tekrar denenir (en fazla 3 kez)."""
+    hata olursa sonraki çalışmada tekrar denenir (en fazla 3 kez).
+    Haberler (kar, yağmur, ayaz ...) burada yalnız kuyruğa girer; haber_sira.py onları en az 30 dakika arayla tek tek
+    paylaştırır (yalniz: o haberin görseli, basla: yayından hemen önce çağrılır). Döner: "tam", "hikaye" (Reels'i sonra yeniden denenecek)
+    ya da None (hiçbir şey çıkmadı)."""
+    import haber_sira
+    cikti = None
     from hareket import hareketlendir, tur_bul, guvenli_alan
     kyol = os.path.join(klasor, "kuyruk.json")
     kuyruk = json.load(open(kyol, encoding="utf-8")) if os.path.exists(kyol) else []
     yol = os.path.join(klasor, "paylasim.json")
     simdi = _simdi()
-    if os.path.exists(yol):
+    if os.path.exists(yol) and not yalniz:
         mevcut = {p["gorsel"] for p in kuyruk}
         for p in json.load(open(yol, encoding="utf-8")):
             if p.get("paylasildi") or p["gorsel"] in mevcut:
@@ -443,10 +448,21 @@ def uyari(klasor):
             if "kapali_yollar" in p["gorsel"]:  # kapalı yollar: sadece en güncel liste beklesin
                 kuyruk = [q for q in kuyruk if "kapali_yollar" not in q["gorsel"]]
             kuyruk.append(dict(p, eklendi=simdi.timestamp(), deneme=0))
-    kuyruk = [p for p in kuyruk if simdi.timestamp() - p.get("eklendi", 0) < KUYRUK_OMRU and p.get("deneme", 0) < 3]
+        json.dump([], open(yol, "w", encoding="utf-8"))  # kuyruğa alındı: aynı kart sonraki çalışmada yeniden eklenmesin
+    omur = lambda p: 20 * 3600 if haber_sira.haber_mi(p) else KUYRUK_OMRU
+    kuyruk = [p for p in kuyruk if simdi.timestamp() - p.get("eklendi", 0) < omur(p) and p.get("deneme", 0) < 3]
+    if kuyruk:  # çıkan haberler haber_durum.json'da da yazılı (yayin/ulke kuyruğunu yalnız gunluk_hava.yml değiştirir)
+        try:
+            cikan = haber_sira.oku()["haber"]
+            kuyruk = [p for p in kuyruk if cikan.get(p["gorsel"], {}).get("durum") not in ("cikti", "deneniyor")]
+            for p in kuyruk:
+                if cikan.get(p["gorsel"], {}).get("hikaye_ok"): p["hikaye_ok"] = True
+        except Exception as e:
+            print("Haber sırası okunamadı:", e)
     kuyruk = [q for q in kuyruk if "kapali_yollar" not in q["gorsel"]]  # kapalı yol paylaşımları kaldırıldı
 
     def kaydet():
+        if yalniz and klasor == "yayin/ulke": return
         json.dump(kuyruk, open(kyol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     kaydet()
     if not kuyruk:
@@ -455,6 +471,9 @@ def uyari(klasor):
     gece = sa >= SESSIZ[0] or sa < SESSIZ[1]
     sayac = 0
     for p in list(kuyruk):
+        if yalniz and p["gorsel"] != yalniz: continue
+        if not yalniz and haber_sira.haber_mi(p):
+            print("Haber sırasına girdi:", os.path.basename(p["gorsel"])); continue
         kirmizi = "_red" in p["gorsel"] or "KIRMIZI" in p.get("caption", "").upper()
         if p.get("acil"):  # okul tatili gibi zamanı geçince anlamsızlaşan haberler: gece de, sınırsız paylaşılır
             gece, kirmizi = False, True
@@ -472,7 +491,7 @@ def uyari(klasor):
                 reels_ister = False
         if p.get("hikaye_ok") and not reels_ister:
             if not gece:
-                kuyruk.remove(p)
+                kuyruk.remove(p); cikti = "tam" if yalniz else cikti
             kaydet()
             continue
         p["deneme"] = p.get("deneme", 0) + 1
@@ -572,6 +591,7 @@ def uyari(klasor):
                     mp4 = yeni[0]
                     if "🎵" not in caption:
                         caption += f"\n\n🎵 Müzik: {yeni[1]} (Pixabay)"
+            if basla: url(mp4 or p["gorsel"]); basla()  # video yüklendi, saati gelince yayınlanır
             if not p.get("hikaye_ok"):
                 hik = None
                 if mp4:
@@ -584,7 +604,7 @@ def uyari(klasor):
                 if not hik:
                     hik = istek(f"{USER}/media", {"image_url": url(p["gorsel"]), "media_type": "STORIES"})["id"]
                 print("Hikâye:", yayinla(hik))
-                p["hikaye_ok"] = True
+                p["hikaye_ok"] = True; cikti = "hikaye"
                 kaydet()
             if reels_ister:
                 if not mp4:
@@ -592,14 +612,20 @@ def uyari(klasor):
                 g = istek(f"{USER}/media", {"media_type": "REELS", "video_url": url(mp4), **({"thumb_offset": "0"} if yeni_tasarim else {"cover_url": url(p["gorsel"])}),
                                             "caption": caption, "share_to_feed": "true"})["id"]
                 hazir_bekle(g, deneme=60)
-                print("Reels:", yayinla(g))
-                p["reels_ok"] = True
+                try:
+                    print("Reels:", yayinla(g))
+                except Exception as e:
+                    if not yalniz: raise
+                    print("::warning::Reels yayın sonucu belirsiz, iki kez çıkmasın diye yeniden denenmeyecek:", e)
+                p["reels_ok"] = True; cikti = "tam"
                 akis_say(klasor)
             if not (gece and p.get("tur") != "hikaye" and not p.get("reels_ok")):
-                kuyruk.remove(p)
+                kuyruk.remove(p); cikti = "tam"
         except Exception as e:
             print("Paylaşılamadı, sonraki çalışmada tekrar denenecek:", os.path.basename(p["gorsel"]), e)
         kaydet()
+    if cikti and not yalniz: haber_sira.haber_cikti()
+    return cikti
 
 
 def ozel(gorsel_yolu, il, sadece=None):
