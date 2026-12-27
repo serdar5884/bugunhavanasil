@@ -26,11 +26,12 @@ RENKLER = {
 }
 # dönüşüme girmeyen sayfalar ve ilde tuttukları renk (o ilin sırasından çıkar, yanlarında ikinci kez görünmesin)
 SABIT = {"kayseri.guncelhaber38": "kirmizi",  # kırmızı siyah "Son Dakika" (Serdar, 27 Ara: "bundan sonra böyle gönder")
-         "kayseri38haber": "mavi"}            # haritalı video (il_bolge_video.py)
+         "kayseri38haber": "mavi",            # haritalı video (il_bolge_video.py)
+         "kayseri_fisilti": "turkuaz", "sivaskulishaberr": "kirmizi"}  # Serdar, 27 Ara: turkuaz ve bordo kalsın (il_ozel.TEMALAR'daki hâlleri)
 BAS = datetime.date(2026, 12, 28)
 # sayfanın ilk gündeki yeri (27 Ara'daki rengiyle aynı düşmesin diye); burada olmayan sayfa ilinde boş kalan ilk yeri alır
 YER = {"adanahaber_tv": 1, "adana.radar": 2, "adana.haberi": 3,
-       "kayseritelgraf": 3, "gastepress": 1, "kayseri_fisilti": 0, "bizimelbistan": 3}
+       "kayseritelgraf": 2, "gastepress": 1, "bizimelbistan": 3}
 
 
 def renk(sayfa, sayfalar, tarih):
