@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-27T22:31:15.067105+03:00",
+ "_son_tarama": "2026-12-27T23:28:34.597891+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -65,11 +65,14 @@
     "ilce_sayi": 0,
     "siteler": [
      "Habertürk",
-     "Anadolu Ajansı"
+     "Anadolu Ajansı",
+     "Milliyet"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 19,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [
      "https://www.aa.com.tr/tr/gundem/ispartanin-sutculer-ilcesinde-iki-koyde-egitime-ara-verildi/4172679"
     ],
@@ -95,17 +98,31 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Anadolu Ajansı",
+     "Milliyet"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.haber7.com/guncel/haber/3688486-son-dakika-2-ilimizden-kar-tatili-haberi"
+    ],
     "tam_kaynak": true,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Derebucak"
+     ],
+     "kaynak": "https://www.haber7.com/guncel/haber/3688486-son-dakika-2-ilimizden-kar-tatili-haberi",
+     "not": "Derebucak Kaymakamlığı 28 Aralık 2026 Pazartesi için ilçedeki resmî ve özel tüm örgün ve yaygın eğitim kurumlarını tatil etti. Haber7, Yeni Şafak ve Milli Gazete de bunu aktardı. Konya genelinde (il geneli) valilik kararı yok. Hüyük ve Taşkent için de kaymakamlık kararı haberleri var ama bunlar yalnızca yerel kaynaklarda geçtiği için listeye eklenmedi.",
+     "zaman": "2026-12-27T23:28:34.597891+03:00"
+    }
    }
   },
   "sayi": 1
