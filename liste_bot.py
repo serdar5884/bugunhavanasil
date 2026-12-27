@@ -58,7 +58,8 @@ def konu_sec(veri, tarih):
                     satirlar=s, hareket="yagmur", fazla=len(yagis) - len(s),
                     acilis=f"☔ Yarın {len(yagis)} ilde yağış bekleniyor! Şemsiyeni almayı unutma, senin ilin listede mi?")
     if tarih.month in (11, 12, 1, 2, 3):
-        s = sorted(veri, key=lambda v: v["min"])[:10]
+        from ulke_bot import tr_sira
+        s = sorted(veri, key=lambda v: (v["min"], tr_sira(v["il"])))[:10]
         return dict(tur="soguk", kapak="EN SOĞUK\n10 İL", baslik="Gece en soğuk olacak 10 il", satirlar=s,
                     hareket=None, fazla=0, acilis="🥶 Yarın Türkiye'nin en soğuk 10 ili! Senin ilin kaçıncı sırada?")
     s = sorted(veri, key=lambda v: -v["max"])[:10]
@@ -276,7 +277,17 @@ def main():
     konu.kaydet(k["tur"])
     kap = kapak(k, tarih, os.path.join(a.cikti, "reels_kapak.jpg"))
     lst = liste(k, tarih, os.path.join(a.cikti, "liste.jpg"))
-    mp4, sanatci = video(kap, lst, k["hareket"], os.path.join(a.cikti, "reels.mp4"), n=len(k["satirlar"]))
+    mp4 = sanatci = None
+    if k["tur"] == "soguk":  # en soğuk 10 il: kırmızı siyah "SON DAKİKA" tasarımı, sesli (Serdar, 27 Ara 2026); kar / yağmur listeleri eski tasarımda
+        try:
+            import haber_kirmizi
+            mp4 = haber_kirmizi.uret(haber_kirmizi.soguk_10(veri, tarih), os.path.join(a.cikti, "reels.mp4"), kapak=os.path.join(a.cikti, "reels_kapak.jpg"))
+            Image.open(os.path.join(a.cikti, "reels_kapak.jpg")).save(os.path.join(a.cikti, "liste.jpg"), quality=95)  # hikâye de yeni tasarımla
+        except Exception as e:
+            print("::warning::Kırmızı siyah liste üretilemedi, önceki tasarım kullanılıyor:", e)
+            kapak(k, tarih, os.path.join(a.cikti, "reels_kapak.jpg")); liste(k, tarih, os.path.join(a.cikti, "liste.jpg")); mp4 = None
+    if not mp4:
+        mp4, sanatci = video(kap, lst, k["hareket"], os.path.join(a.cikti, "reels.mp4"), n=len(k["satirlar"]))
     cap = caption(k) + (f"\n\n🎵 Müzik: {sanatci} (Pixabay)" if sanatci else "")
     open(os.path.join(a.cikti, "caption.txt"), "w", encoding="utf-8").write(cap)
     if not a.demo:

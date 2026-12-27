@@ -74,7 +74,7 @@ class Haber:
         if not ku:
             self.ikonlar.append((o["ikon"], (X0 + X1) / 2, 1245, 330)); return self.metin_karti(y, 1060)
         if all(not k.get("alt") for k in ku): return self.metin_karti(y, self.ad_kutulari(ku) - 70)
-        sut = 2 if len(ku) <= 8 else 3 if len(ku) <= 12 else 4; sat = (len(ku) + sut - 1) // sut; gap = 12
+        sut = o.get("kutu_sut") or 2 if len(ku) <= 8 or o.get("kutu_sut") else 3 if len(ku) <= 12 else 4; sat = (len(ku) + sut - 1) // sut; gap = 12
         kh = min(98, (self.yer_h - gap * (sat - 1)) / sat if sat > 3 else 98); gy = self.alt_y - sat * kh - (sat - 1) * gap
         self.etiket(d, gy, o["kutu_baslik"])
         kw = (X1 - X0 - gap * (sut - 1)) / sut
@@ -327,6 +327,14 @@ def soguk_haber(tum, tarih, gun=1):
          f"{n} ilde gece sıcaklığı sıfırın altında, buzlanmaya ve dona dikkat!"]
     return dict(baslik=[f"{buyuk(ilk['il'])} {ilk['min']}°", "EN SOĞUK İL!"], serit=f"{buyuk(kim)} TÜRKİYE'NİN EN SOĞUK İLLERİ", anons=f"{kim} en soğuk il {ilk['il']}!", tarih=tarih, sahne="bulutlu", cumleler=c,
                 vurgu=[ilk["il"], iki["il"], uc["il"], str(n)], kutu_baslik=f"En soğuk 8 il · {kim} (gece en düşük)", kutular=[dict(ad=v["il"], ikon=_tip(v) or "bulut", alt=f"{v['min']}°") for v in s[:8]])
+
+
+def soguk_10(veri, tarih):
+    """17:00 listesi yağışsız kış gününde: yarının en soğuk 10 ili -> haber (liste_bot.py)"""
+    from ulke_bot import tr_sira
+    o = soguk_haber(veri, tarih, 2); s = sorted((v for v in veri if v.get("min") is not None and v.get("max") is not None), key=lambda v: (v["min"], tr_sira(v["il"])))[:10]
+    return dict(o, baslik=["EN SOĞUK", "10 İL!"], serit="YARIN SENİN İLİN KAÇINCI?", anons="Yarının en soğuk 10 ili! Senin ilin kaçıncı sırada?", kutu_sut=2, kutu_baslik="Yarın gece en düşük sıcaklık",
+                kutular=[dict(ad=f"{i}. {v['il']}", ikon=_tip(v) or "bulut", alt=f"{v['min']}°") for i, v in enumerate(s, 1)])
 
 
 def olcum_haberi(sirali, bugun):
