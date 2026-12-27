@@ -1,0 +1,23 @@
+name: Tek seferlik yılbaşı haberi Reels'i (27 Aralık)
+on:
+  push:
+    branches: [tek-yilbasi]
+permissions:
+  contents: read
+concurrency:
+  group: tek-yilbasi
+  cancel-in-progress: false
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q pillow numpy
+          python -u yilbasi_paylas.py
