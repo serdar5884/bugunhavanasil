@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-27T22:01:26.674881+03:00",
+ "_son_tarama": "2026-12-27T22:31:15.067105+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -48,10 +48,13 @@
  },
  "2026-12-28": {
   "iller": {
-   "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi"
+   "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
+   "Konya": "Google Haberler: Konya'nın Derebucak ilçesinde kar nedeniyle eğitime bir gün ara verildi"
   },
-  "paylasilan": [],
-  "son": "",
+  "paylasilan": [
+   "Isparta (Sütçüler)"
+  ],
+  "son": "2026-12-27T22:31:15.067105+03:00",
   "kapsam": {
    "Isparta": {
     "tum": false,
@@ -61,16 +64,50 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
+     "Habertürk",
+     "Anadolu Ajansı"
+    ],
+    "kaynak_say": 8,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.aa.com.tr/tr/gundem/ispartanin-sutculer-ilcesinde-iki-koyde-egitime-ara-verildi/4172679"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Sütçüler"
+     ],
+     "kaynak": "https://www.aa.com.tr/tr/gundem/ispartanin-sutculer-ilcesinde-iki-koyde-egitime-ara-verildi/4172679",
+     "not": "Sütçüler Kaymakamlığı, 28 Aralık Pazartesi günü için yalnızca Ayvalıpınar ve Kesme köylerindeki ilk ve ortaokullarda eğitime 1 gün ara verildiğini açıkladı. AA ve NTV de bunu aktardı. Isparta Valiliği il geneli için tatil açıklamadı, yani il geneli tatil değil. Yerel bir kaynak (ajans32) Aksu'daki bazı okulların da tatil edildiğini yazdı. Bunu ulusal bir kaynak teyit etmediği için listeye eklemedim.",
+     "zaman": "2026-12-27T22:31:15.067105+03:00"
+    }
+   },
+   "Konya": {
+    "tum": false,
+    "ilceler": [
+     "Derebucak"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
      "Habertürk"
     ],
     "kaynak_say": 2,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
    }
-  }
+  },
+  "sayi": 1
  }
 }
