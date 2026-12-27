@@ -74,7 +74,7 @@ def duyuru(oge, simdi):
     elif yol: anons, serit = "Sivas'ta kapalı yollar!", o["alt"].replace("trafiğe ", "")
     else: anons, serit = "Sivas'ta okul duyurusu!", o["alt"]
     renk = o["renk"] if uy else None; t = oge.get("tarih") or simdi.date()
-    return dict(baslik=[o["buyuk"], "UYARISI!"] if uy else hk.bol(("SİVAS'TA " if len(o["buyuk"]) < 16 else "") + o["buyuk"]), serit=hk.buyuk(serit), serit_renk=renk, anons=anons, tarih=t,
+    return dict(baslik=([o["buyuk"], "UYARISI!"] if len(o["buyuk"]) <= 16 else hk.bol(o["buyuk"] + " UYARISI!")) if uy else hk.bol(("SİVAS'TA " if len(o["buyuk"]) < 16 else "") + o["buyuk"]), serit=hk.buyuk(serit), serit_renk=renk, anons=anons, tarih=t,
                 sahne={"kar": "karli", "yagmur": "yagmurlu", "firtina": "firtinali", "sis": "sisli", "gunes": "gunesli"}.get(o["gok"], "karli"), cumleler=c, vurgu=re.findall(r"\d+", o["buyuk"]),
                 kutu_baslik="Uyarı saatleri" if uy and " - " in o["alt"] else hk.kucuk(o["kapsam_baslik"]).capitalize() if not o["kapsam_baslik"].startswith("İ") else o["kapsam_baslik"], kutular=[dict(ad=x) for x in ku], kutu_sut=1,
                 kaynak="Kaynak: " + ("Meteoroloji Genel Müdürlüğü (MGM)" if uy else "Karayolları Genel Müdürlüğü" if yol else "Sivas Valiliği"), **SAYFA)

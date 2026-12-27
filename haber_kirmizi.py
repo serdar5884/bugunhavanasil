@@ -37,7 +37,7 @@ class Haber:
         kat.alpha_composite(logo, (X1 - LOGO_W, y + 6))
         # başlık: iki satır aynı boyda, ilk satır beyaz, ikincisi sarı
         boy = 118
-        while boy > 50 and max(self._en(s, boy) for s in o["baslik"]) > sag - X0: boy -= 2
+        while boy > 40 and max(self._en(s, boy) for s in o["baslik"]) > sag - X0: boy -= 2
         for i, s in enumerate(o["baslik"]):
             renk = SARI + (255,) if i == len(o["baslik"]) - 1 else (255, 255, 255, 255)
             yz, P = sd.egik_yazi(s, "ExtraBold", boy, renk)
@@ -122,7 +122,7 @@ class Haber:
         cam_kart(kat, (X0, ky0, X1, ky1), 24, renk=KART, opak=228); d = ImageDraw.Draw(kat)
         d.rounded_rectangle([X0 + 16, ky0 + 18, X0 + 25, ky1 - 18], radius=4, fill=SARI)
         self.yer = [[(k, X0 + 46 + x, ty + yy, w) for k, x, yy, w in c] for c in yer]
-        yal = lambda k: any(k.strip(",.!()").lower().startswith(v.lower()) for v in o["vurgu"])
+        yal = lambda k: any(k.strip(",.!()").lower().startswith(v.lower()) and not (v.isdigit() and re.match(v + r"\d", k)) for v in o["vurgu"])
         for c in self.yer:
             for k, x, yy, w in c: d.text((x, yy), k, font=fo, fill=SARI if yal(k) else "white")
 
@@ -301,7 +301,7 @@ def uyari_haber(u, hareket):
     olay = " ve ".join([", ".join(kucuk(h) for h in had[:-1]), kucuk(had[-1])]) if len(had) > 1 else kucuk(had[0])
     c = [f"MGM {ku.tarih_yazi(u)} {n} ilde {olay} bekliyor."] + ek[:1] + [x.strip() for x in re.split(r"(?<=[.!])\s+", k["paragraflar"][1].replace("*", "")) if x.strip()][:2]
     ks = [dict(ad=i) for i in iller[:24 if n <= 24 else 23]] + ([dict(ad=f"+{n - 23} il", one=True)] if n > 24 else [])
-    return dict(baslik=[buyuk(had[0]), "UYARISI!"], serit=f"{kod} KODLU UYARI", serit_renk={"red": (200, 0, 16), "orange": (226, 104, 0)}.get(u["seviye"]),
+    return dict(baslik=[buyuk(had[0]), "UYARISI!"] if len(had[0]) <= 16 else bol(buyuk(had[0]) + " UYARISI!"), serit=f"{kod} KODLU UYARI", serit_renk={"red": (200, 0, 16), "orange": (226, 104, 0)}.get(u["seviye"]),
                 anons=f"{kucuk(kod).capitalize() if kod != 'KIRMIZI' else 'Kırmızı'} kodlu uyarı! {kucuk(had[0])} geliyor.", tarih=ku._gun(u.get("baslangic")) or datetime.datetime.now(ku.TR).date() + datetime.timedelta(days=u.get("gun") == "tomorrow"),
                 sahne=SAHNE.get(hareket, "bulutlu"), cumleler=c, vurgu=[str(n)], kutu_baslik="Uyarı verilen iller", kutular=ks, kaynak="Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · MeteoUyarı")
 
