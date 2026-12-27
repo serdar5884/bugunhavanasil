@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-27T21:31:21.792461+03:00",
+ "_son_tarama": "2026-12-27T22:01:26.674881+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -43,6 +43,33 @@
      "not": "Muradiye Kaymakamlığı tatili 28, 29, 30 ve 31 Aralık için duyurdu (CNN Türk 1 Ocak'ı da sayıyor). 27 Aralık Pazar bu tarihlerin içinde değil. Bu yüzden 27 Aralık için tatil kararı teyit edilmedi.",
      "zaman": "2026-12-27T08:01:28.687624+03:00"
     }
+   }
+  }
+ },
+ "2026-12-28": {
+  "iller": {
+   "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi"
+  },
+  "paylasilan": [],
+  "son": "",
+  "kapsam": {
+   "Isparta": {
+    "tum": false,
+    "ilceler": [
+     "Sütçüler"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
    }
   }
  }
