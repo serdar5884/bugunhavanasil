@@ -16,7 +16,7 @@ SAAT = {"adanahaber_tv": "06:30", "kayseritelgraf": "07:00",  # ana ızgarada g�
         "asdagulbeldesi19": "07:00"}  # sayfanın kendi isteği. Bu saatlerden önce paylaşılmaz, ötekiler aralara sırayla girer
 PAY = 120                          # bir paylaşımın kendi süresi (sn): saatli sayfanın önü bu kadar daha boş bırakılır
 IZGARASIZ = ("bizimelbistan", "asdagulbeldesi19")  # Serdar: @bugun.hava.nasil ana ızgarasında görünmesin (Reels sekmesinde ve ortak sayfada kalır)
-BOLGE_VIDEO = ("kayseri38haber",)     # il_bolge_video.py ile haritalı video
+BOLGE_VIDEO = ("kayseri38haber", "gastepress")     # il_bolge_video.py ile haritalı video
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
 DENEME = "--deneme" in sys.argv
 YALNIZ = sys.argv[sys.argv.index("--il") + 1] if "--il" in sys.argv else None   # elle denemek için tek il
