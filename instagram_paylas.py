@@ -508,7 +508,7 @@ def uyari(klasor):
             ekler = [ekler] if isinstance(ekler, str) else ekler
             ekler = [e for e in ekler if os.path.exists(e)]
             anim = None
-            if mp4 and p.get("okul_anim"):  # okul tatili: iller listesi hareketli (iller tek tek belirir)
+            if mp4 and p.get("okul_anim") and not yeni_tasarim:  # okul tatili: iller listesi hareketli (iller tek tek belirir)
                 try:
                     import datetime as _dt
                     from okul_anim import uret
