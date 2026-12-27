@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "gorsel": "yayin/uyari/haber_20261227_1_26fc15.jpg",
+  "tur": "hikaye",
+  "anons": "Son dakika! Muğla'da kar yağışı etkili oluyor. Bölgedeyseniz resmi kurumların uyarılarını takip edin.",
+  "hareket": "kar",
+  "caption": "🔴 SON DAKİKA | Muğla: Kar\nHaber kaynağı: AA",
+  "haber": {
+   "baslik": [
+    "MUĞLA'DA",
+    "KAR HABERİ!"
+   ],
+   "serit": "HAVA HABERİ",
+   "anons": "Son dakika!",
+   "tarih": "2026-12-27",
+   "sahne": "karli",
+   "cumleler": [
+    "Muğla'da kar yağışı etkili oluyor.",
+    "Bölgedeyseniz resmi kurumların uyarılarını takip edin."
+   ],
+   "vurgu": [
+    "Muğla"
+   ],
+   "kutu_baslik": "",
+   "kutular": [],
+   "ikon": "kar",
+   "kaynak": "Haber kaynağı: AA · 27.12.2026 15:48"
+  },
+  "eklendi": 1798376571.320208,
+  "deneme": 0
+ }
+]
