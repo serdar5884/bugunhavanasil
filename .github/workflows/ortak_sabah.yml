@@ -1,22 +1,27 @@
-name: Ortak sayfaların il Reels'i (sabah 06:00)
+name: Ortak sayfaların il Reels'i (sabah 06:00, akşam 17:30 yarının)
 
 on:
+  # akşam: her gün 17:00'de başlar, videolar hazırlanınca 17:30'da yarının Reels'i ortak sayfalara gider (Serdar, 28 Ara 2026)
+  schedule:
+    - cron: "0 14 * * *"
   # uyarilar.yml her gün 05:30'da (kaçarsa 06:00'da) tetikler; yetişmeyen sayfaları gunluk_hava.yml tamamlar
   workflow_dispatch:
     inputs:
       deneme: {description: "Paylaşmadan dene (evet/hayır)", default: "hayır"}
       il: {description: "Yalnız bu il (boşsa hepsi)", default: ""}
+      aksam: {description: "Akşam paylaşımı: yarının Reels'i (evet/hayır)", default: "hayır"}
 
 permissions:
   contents: write
 
 concurrency:
-  group: ortak-sabah
+  group: ortak-${{ (inputs.aksam == 'evet' || github.event_name == 'schedule') && 'aksam' || 'sabah' }}
   cancel-in-progress: false
 
 env:
   GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
-  D: ${{ inputs.deneme == 'evet' && '--deneme' || '' }} ${{ inputs.il && format('--il {0}', inputs.il) || '' }}
+  D: ${{ inputs.deneme == 'evet' && '--deneme' || '' }} ${{ inputs.il && format('--il {0}', inputs.il) || '' }} ${{ (inputs.aksam == 'evet' || github.event_name == 'schedule') && '--aksam' || '' }}
+  SAAT: ${{ (inputs.aksam == 'evet' || github.event_name == 'schedule') && '17:30' || '06:00' }}
 
 jobs:
   ortak:
@@ -37,12 +42,21 @@ jobs:
       - name: Hikâye dosyaları ve görselleri kaydet
         if: ${{ inputs.deneme != 'evet' }}
         run: |
-          if [ "$ORTAK_URETILDI" = "1" ] && [ -z "${{ inputs.il }}" ] && [ -f hikaye_ortaklar.json ]; then python -u hikaye_dosyalari.py || echo "Hikâye dosyaları hazırlanamadı"; fi
+          if [ "$SAAT" = "06:00" ] && [ "$ORTAK_URETILDI" = "1" ] && [ -z "${{ inputs.il }}" ] && [ -f hikaye_ortaklar.json ]; then python -u hikaye_dosyalari.py || echo "Hikâye dosyaları hazırlanamadı"; fi
           git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
-          git add yayin/il_ozel; git commit -qm "Ortak il görselleri $(TZ=Europe/Istanbul date +%F)" || echo "değişiklik yok"
+          git add yayin/il_ozel yayin/il_ozel_aksam 2>/dev/null || git add yayin/il_ozel; git commit -qm "Ortak il görselleri $(TZ=Europe/Istanbul date +%F)" || echo "değişiklik yok"
           for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
       - name: Paylaş
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: python -u ortak_sabah.py paylas --saat 06:00 $D
+        run: python -u ortak_sabah.py paylas --saat $SAAT $D
+      - name: Deneme videolarını indirilebilir yap
+        if: ${{ inputs.deneme == 'evet' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ortak-deneme
+          path: |
+            yayin/il_ozel*/**/*.mp4
+            yayin/il_ozel*/**/*.txt
+          retention-days: 3

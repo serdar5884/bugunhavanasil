@@ -114,10 +114,11 @@ def hava_yorumu(il, merkez, ilce_v, tarih, kisa=True):
     ym = merkez.get(y)
     if ym and mx is not None and ym.get("max") is not None and not kisa:
         fark = ym["max"] - mx
+        sonra = "Yarın" if fark_g <= 0 else "Öbür gün" if fark_g == 1 else GUNLER[(tarih + datetime.timedelta(days=1)).weekday()]
         if fark >= 3:
-            c.append(f"Yarın hava ısınıyor ({ym['max']}°).")
+            c.append(f"{sonra} hava ısınıyor ({ym['max']}°).")
         elif fark <= -3:
-            c.append(f"Yarın sıcaklık düşüyor ({ym['max']}°).")
+            c.append(f"{sonra} sıcaklık düşüyor ({ym['max']}°).")
     return " ".join(c[:3] if kisa else c)
 
 
@@ -789,7 +790,9 @@ def main():
                                                             if tarih.isoformat() in v], tarih, kisa=False) + "\n\n"
             except Exception:
                 pass
-        cap = (f"📍 {a.il} – {gun_ad} hava nasıl? Merkezde bugün ve yarın, tüm ilçelerde bugün 👇\n\n" + yorum_c +
+        cap = ((f"📍 {a.il} – {gun_ad} hava nasıl? Merkezde bugün ve yarın, tüm ilçelerde bugün 👇\n\n" if gun == 1 else
+                f"📍 {a.il} – {gun_ad} hava nasıl? Merkezde yarın ve öbür gün, tüm ilçelerde yarın 👇\n\n" if gun == 2 else
+                f"📍 {a.il} – {gun_ad} hava nasıl? 👇\n\n") + yorum_c +
                f"💬 Yorumlara \"{a.il} 5 günlük\" yaz, tahmini hemen gönderelim!\n"
                f"📤 Hemşehrilerine gönder, hazırlıklı olsunlar!\n\n"
                f"Kaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n"

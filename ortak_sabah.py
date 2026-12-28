@@ -10,7 +10,9 @@ Her paylaşımdan önce MGM tahminine yeniden bakılır; video hazırlandıktan 
 import datetime, json, os, subprocess, sys, tempfile, time
 
 TR = datetime.timezone(datetime.timedelta(hours=3))
-DURUM = "ortak_durum.json"
+AKSAM = "--aksam" in sys.argv     # akşam: ortak sayfalara yarının Reels'i (Serdar, 28 Ara 2026)
+DURUM = "ortak_aksam_durum.json" if AKSAM else "ortak_durum.json"
+KLASOR = "yayin/il_ozel_aksam" if AKSAM else "yayin/il_ozel"
 IL_ARASI, SAYFA_ARASI = 600, 120   # aynı ilin iki sayfası / herhangi iki paylaşım arası (sn)
 SAAT = {"adanahaber_tv": "06:30", "kayseritelgraf": "07:00",  # ana ızgarada görünenler yarım saat arayla (Sivas 06:00; Serdar, 26 Ara)
         "asdagulbeldesi19": "07:00"}  # sayfanın kendi isteği. Bu saatlerden önce paylaşılmaz, ötekiler aralara sırayla girer
@@ -19,6 +21,8 @@ IZGARASIZ = ("bizimelbistan", "asdagulbeldesi19")  # Serdar: @bugun.hava.nasil a
 BOLGE_VIDEO = ("kayseri38haber", "gastepress")     # il_bolge_video.py ile haritalı video
 TUTMA = 40 * 60                    # başka bir çalışmanın üstünde olduğu sayfaya bu süre dokunulmaz
 DENEME = "--deneme" in sys.argv
+KAYMA = 1 if (DENEME or AKSAM) else 0  # kaç gün sonrasının tahmini (sabah bugün, akşam ve deneme yarın)
+if AKSAM: SAAT = {}                # sayfa saatleri sabah içindir
 YALNIZ = sys.argv[sys.argv.index("--il") + 1] if "--il" in sys.argv else None   # elle denemek için tek il
 
 
@@ -69,7 +73,7 @@ def ilce_sayfasi(il):
 
 def tahmin(il):
     """Karttaki MGM değerleri: merkez bugün + yarın, ilçeler bugün"""
-    g = simdi().date() + datetime.timedelta(days=1 if DENEME else 0)
+    g = simdi().date() + datetime.timedelta(days=KAYMA)
     S = ilce_sayfasi(il)
     if S:  # tek ilçelik sayfa: ilçenin bugünü, yarını ve sonraki günleri
         from ilce_ozel import veri
@@ -86,7 +90,7 @@ def il_uret(il):
     """İlin bütün sayfalarının videoları; kullanılan tahmin tahmin.json'a yazılır"""
     from il_ozel import HIKAYE_AYRI
     ort, hk = ortaklar()[il], oku("hikaye_ortaklar.json", {}); n = len(ort) + len([x for x in hk.get(il, []) if x not in ort or x in HIKAYE_AYRI])
-    kl = f"yayin/il_ozel/{il}"; os.makedirs(kl, exist_ok=True)
+    kl = f"{KLASOR}/{il}"; os.makedirs(kl, exist_ok=True)
     try:
         v = dict(tahmin(il), alindi=f"{simdi():%Y-%m-%d %H:%M}")
     except Exception as e:
@@ -95,15 +99,15 @@ def il_uret(il):
     S = ilce_sayfasi(il)
     if S:
         r = subprocess.run([sys.executable, "-u", "ilce_ozel.py", "--sayfa", S["sayfa"], "--cikti", kl,
-                            "--tarih", (simdi().date() + datetime.timedelta(days=1 if DENEME else 0)).isoformat()])
+                            "--tarih", (simdi().date() + datetime.timedelta(days=KAYMA)).isoformat()] + (["--yarin"] if AKSAM else []))
         if r.returncode: print(f"{il} görseli üretilemedi")
         return
-    r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if DENEME else "1", "--video", "--varyant", str(n), "--cikti", kl])
+    r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if KAYMA else "1", "--video", "--varyant", str(n), "--cikti", kl])
     if r.returncode: print(f"{il} görseli üretilemedi")
     for k, sayfa in enumerate(ort):  # kendi video tasarımı olan sayfa (@kayseri38haber); üretilemezse kartlı videosu kalır
         if sayfa in BOLGE_VIDEO:
             try:
-                r = subprocess.run([sys.executable, "-u", "il_bolge_video.py", "--il", il, "--sayfa", sayfa, "--gun", "2" if DENEME else "1",
+                r = subprocess.run([sys.executable, "-u", "il_bolge_video.py", "--il", il, "--sayfa", sayfa, "--gun", "2" if KAYMA else "1",
                                     "--yol", gorsel(il, k)[:-4] + ".mp4"], timeout=900)
                 if r.returncode: print(f"@{sayfa}: bölge videosu üretilemedi, kartlı video kullanılacak")
             except subprocess.TimeoutExpired:
@@ -112,7 +116,7 @@ def il_uret(il):
 
 def tazele(ip, il):
     """Video hazırlandıktan sonra MGM tahmini değiştiyse ilin videolarını yeniler. MGM'ye ulaşılamazsa hazır videoyla devam."""
-    eski = oku(f"yayin/il_ozel/{il}/tahmin.json", {})
+    eski = oku(f"{KLASOR}/{il}/tahmin.json", {})
     try:
         yeni = tahmin(il)
     except Exception as e:
@@ -122,7 +126,7 @@ def tazele(ip, il):
     print(f"{il}: MGM tahmini değişti ({eski.get('alindi', '?')} -> {simdi():%H:%M}), videolar yenileniyor", flush=True)
     il_uret(il)
     if DENEME: return
-    subprocess.run(["git", "add", f"yayin/il_ozel/{il}"], check=True)  # kapak görseli adresi son commit'ten alınır
+    subprocess.run(["git", "add", f"{KLASOR}/{il}"], check=True)  # kapak görseli adresi son commit'ten alınır
     if subprocess.run(["git", "-c", "user.name=hava-bot", "-c", "user.email=hava-bot@users.noreply.github.com", "commit", "-qm", f"{il} görselleri yenilendi"]).returncode == 0:
         for i in range(6):
             if subprocess.run("git pull --rebase --autostash -q origin main && git push -q origin HEAD:main", shell=True).returncode == 0: break
@@ -151,8 +155,8 @@ def uret():
 
 def gorsel(il, k):
     ascii_ad = il.translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU"))
-    t = simdi().date() + datetime.timedelta(days=1 if DENEME else 0)
-    return f"yayin/il_ozel/{il}/{ascii_ad}_{t:%Y%m%d}" + (f"_t{k}" if k else "") + ".jpg"
+    t = simdi().date() + datetime.timedelta(days=KAYMA)
+    return f"{KLASOR}/{il}/{ascii_ad}_{t:%Y%m%d}" + (f"_t{k}" if k else "") + ".jpg"
 
 
 def tek_paylas(ip, il, k, sayfa):
@@ -160,7 +164,7 @@ def tek_paylas(ip, il, k, sayfa):
     import re
     g = gorsel(il, k); mp4 = g[:-4] + ".mp4"
     v = {"media_type": "REELS", "video_url": ip.url(mp4), "cover_url": ip.url(g[:-4] + "_kapak.jpg"),
-         "caption": open(g[:-4] + ".txt", encoding="utf-8").read(), "share_to_feed": "true" if k == 0 and sayfa not in IZGARASIZ else "false",
+         "caption": open(g[:-4] + ".txt", encoding="utf-8").read(), "share_to_feed": "true" if k == 0 and sayfa not in IZGARASIZ and not AKSAM else "false",
          "collaborators": json.dumps([sayfa])}
     if k:
         yeni = ip.muzik_degistir(mp4, k)
