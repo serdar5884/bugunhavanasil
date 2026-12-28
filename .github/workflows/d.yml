@@ -1,0 +1,10 @@
+name: Davet durumu (yalnız okur)
+on: {push: {branches: [davet-kontrol]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u d.py
+        env: {IG_TOKEN: "${{ secrets.IG_TOKEN }}", IG_USER_ID: "${{ secrets.IG_USER_ID }}"}
