@@ -426,6 +426,35 @@ def akis_say(klasor):
     json.dump(d, open(yol, "w", encoding="utf-8"))
 
 
+def olay_ortaklari(p, klasor):
+    """Hava olayı gönderisinde adı geçen ortak illerin (ortaklar.json) birer sayfası, en çok 3 (Instagram sınırı).
+    Yalnız il sayfaları (ilçe sayfası il merkezi tahminiyle eşleşmez); okul tatili ve Sivas sayfasının kendi paylaşımı hariç.
+    İlin sayfaları gönderiden gönderiye sırayla döner. (Serdar, 28 Ara 2026)"""
+    import datetime as _dt, zlib
+    if os.environ.get("ORTAK_OLAY", "1") == "0" or os.environ.get("IG_USER_ID") == "17841458438467204":
+        return []
+    if "okul" in klasor or p.get("okul_anim") or (p.get("haber") or {}).get("okul"):
+        return []
+    kok = os.path.dirname(os.path.abspath(__file__))
+    try:
+        ortaklar = json.load(open(os.path.join(kok, "ortaklar.json"), encoding="utf-8"))
+        from ilce_ozel import SAYFALAR
+        ilceler = {S["ilce"] for S in SAYFALAR.values()}
+    except Exception as e:
+        print("Ortak sayfalar okunamadı:", e); return []
+    metin = p.get("caption", "")
+    yer = {}
+    for il, sayfalar in ortaklar.items():
+        if il in ilceler or not sayfalar: continue
+        m = re.search(rf"(?<![\wçğıöşüÇĞİÖŞÜ]){re.escape(il)}(?![a-zçğıöşü])", metin)
+        if m: yer[il] = m.start()
+    secim = []
+    for il in sorted(yer, key=yer.get)[:3]:
+        s = ortaklar[il]
+        secim.append(s[(zlib.crc32(p["gorsel"].encode()) + _dt.date.today().toordinal()) % len(s)])
+    return secim
+
+
 def uyari(klasor, yalniz=None, basla=None):
     """Uyarı / son dakika / yurt geneli kartları kuyruğa girer; her çalışmada kuyruk paylaşılır:
     hikâye hareketli müzikli video, akışa Reels (günde en fazla AKIS_SINIRI). Gece sessiz saatlerde beklenir,
@@ -609,8 +638,18 @@ def uyari(klasor, yalniz=None, basla=None):
             if reels_ister:
                 if not mp4:
                     raise RuntimeError("video yok, Reels sonra tekrar denenecek")
-                g = istek(f"{USER}/media", {"media_type": "REELS", "video_url": url(mp4), **({"thumb_offset": "0"} if yeni_tasarim else {"cover_url": url(p["gorsel"])}),
-                                            "caption": caption, "share_to_feed": "true"})["id"]
+                rv = {"media_type": "REELS", "video_url": url(mp4), **({"thumb_offset": "0"} if yeni_tasarim else {"cover_url": url(p["gorsel"])}),
+                      "caption": caption, "share_to_feed": "true"}
+                ortak = olay_ortaklari(p, klasor)
+                g = None
+                if ortak:  # olaydan etkilenen ortak illerin birer sayfası gönderiye ortak olarak eklenir (ek paylaşım yok)
+                    try:
+                        g = istek(f"{USER}/media", dict(rv, collaborators=json.dumps(ortak)))["id"]
+                        print("Ortak sayfalar eklendi:", ", ".join("@" + x for x in ortak))
+                    except Exception as e:
+                        print("::warning::Ortak sayfalar eklenemedi, gönderi tek başına çıkacak:", e)
+                if not g:
+                    g = istek(f"{USER}/media", rv)["id"]
                 hazir_bekle(g, deneme=60)
                 try:
                     print("Reels:", yayinla(g))
