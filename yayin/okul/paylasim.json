@@ -1,1 +1,58 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261229_1_hikaye.jpg",
+  "ek": [],
+  "gonderi_gorsel": "yayin/okul/okul_20261229_1.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 29 ARALIK SALI (YARIN): OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (29 Aralık Salı) 1 ilde eğitime ara verildi (yalnızca belirli ilçelerde). \n\n📍 Hakkari (Hakkari Merkez, Yüksekova)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Hakkariokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261229_1_iller_hikaye.jpg": 5
+  },
+  "ilk_sure": 3,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "29 Aralık Salı, okullar tatil! Hakkari bazı ilçelerinde tatil.",
+  "okul_anim": {
+   "iller": [
+    "Hakkari (Hakkari Merkez, Yüksekova)"
+   ],
+   "gun": "2026-12-29",
+   "simdi": "2026-12-28T22:31:42.383940+03:00"
+  },
+  "liste_ek": [
+   "yayin/okul/okul_20261229_1_iller_hikaye.jpg"
+  ],
+  "haber": {
+   "okul": true,
+   "baslik": [
+    "OKULLAR",
+    "TATİL!"
+   ],
+   "serit": "YARIN 1 İLDE",
+   "sayi": 1,
+   "tarih": "2026-12-29",
+   "sahne": "karli",
+   "ek_kar": true,
+   "iller": [
+    "Hakkari (Hakkari Merkez, Yüksekova)"
+   ],
+   "anons": "29 Aralık Salı, okullar tatil! Hakkari bazı ilçelerinde tatil.",
+   "cumleler": [
+    "Valilik açıklamalarına göre yarın (29 Aralık Salı) 1 ilde eğitime ara verildi (yalnızca belirli ilçelerde)."
+   ],
+   "vurgu": [
+    "1"
+   ],
+   "kutular": [],
+   "kaynak": "Kaynak: Valilik açıklamaları"
+  }
+ }
+]
