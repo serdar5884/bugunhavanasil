@@ -1,1 +1,194 @@
-[]
+[
+ {
+  "ek": [
+   "yayin/ulke/20261230_kar_iller_hikaye.jpg"
+  ],
+  "haber": {
+   "baslik": [
+    "KAR",
+    "GELİYOR!"
+   ],
+   "serit": "ÇARŞAMBA 16 İLDE KAR",
+   "anons": "Çarşamba 16 ilde kar geliyor!",
+   "tarih": "2026-12-30",
+   "sahne": "karli",
+   "cumleler": [
+    "MGM tahminlerine göre Çarşamba (30 Aralık) 16 il merkezinde kar yağışı bekleniyor.",
+    "En çok etkilenecek bölgeler: Doğu Anadolu (10 il) ve İç Anadolu (3 il).",
+    "Ayrıca 6 ilde karla karışık yağmur bekleniyor.",
+    "En düşük sıcaklık Hakkari'de -15°C olacak."
+   ],
+   "vurgu": [
+    "Hakkari",
+    "16"
+   ],
+   "kutu_baslik": "Kar beklenen iller · Çarşamba",
+   "kutular": [
+    {
+     "ad": "Kayseri",
+     "ikon": "kar",
+     "alt": "4° /0°"
+    },
+    {
+     "ad": "Van",
+     "ikon": "kar",
+     "alt": "0° /-9°"
+    },
+    {
+     "ad": "Malatya",
+     "ikon": "kar",
+     "alt": "3° /-3°"
+    },
+    {
+     "ad": "Erzurum",
+     "ikon": "kar",
+     "alt": "-2° /-5°"
+    },
+    {
+     "ad": "Sivas",
+     "ikon": "kar",
+     "alt": "2° /-3°"
+    },
+    {
+     "ad": "Ağrı",
+     "ikon": "kar",
+     "alt": "-1° /-8°"
+    },
+    {
+     "ad": "Niğde",
+     "ikon": "kar",
+     "alt": "5° /-4°"
+    },
+    {
+     "ad": "Bitlis",
+     "ikon": "kar",
+     "alt": "2° /-10°"
+    },
+    {
+     "ad": "Hakkari",
+     "ikon": "kar",
+     "alt": "-2° /-15°"
+    },
+    {
+     "ad": "Kars",
+     "ikon": "kar",
+     "alt": "-1° /-10°"
+    },
+    {
+     "ad": "Erzincan",
+     "ikon": "kar",
+     "alt": "3° /-4°"
+    },
+    {
+     "ad": "ve",
+     "alt": "5 il daha",
+     "one": true
+    }
+   ]
+  },
+  "gorsel": "yayin/ulke/20261230_kar_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20261230_kar.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "⚠️ KAR GELİYOR!\n\nMGM tahminlerine göre Çarşamba (30 Aralık) 16 il merkezinde kar yağışı bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (10 il) ve İç Anadolu (3 il). Ayrıca 6 ilde karla karışık yağmur bekleniyor. En düşük sıcaklık Hakkari'de -15°C olacak.\n\n📍 Kar beklenen 16 il: Sivas, Kayseri, Niğde, Artvin, Bayburt, Gümüşhane, Ağrı, Ardahan, Bitlis, Erzincan, Erzurum, Hakkari, Iğdır, Kars, Malatya, Van\n\n🌨️ Karla karışık yağmur beklenen 6 il: Karabük, Kastamonu, Bingöl, Elazığ, Muş, Tunceli\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #kar #karyağışı #kargeliyor",
+  "anons": "Çarşamba 16 ilde kar geliyor! MGM tahminlerine göre Çarşamba (30 Aralık) 16 il merkezinde kar yağışı bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (10 il) ve İç Anadolu (3 il). Ayrıca 6 ilde karla karışık yağmur bekleniyor. En düşük sıcaklık Hakkari'de -15°C olacak. 16 ilin listesi sonraki sayfada.",
+  "hareket": "kar",
+  "eklendi": 1798432557.989429,
+  "deneme": 0
+ },
+ {
+  "ek": [
+   "yayin/ulke/20261230_ayaz_iller_hikaye.jpg"
+  ],
+  "haber": {
+   "baslik": [
+    "AYAZ VE DON",
+    "GELİYOR!"
+   ],
+   "serit": "ÇARŞAMBA 21 İLDE AYAZ VE DON",
+   "anons": "Çarşamba 21 ilde ayaz ve don geliyor!",
+   "tarih": "2026-12-30",
+   "sahne": "bulutlu",
+   "cumleler": [
+    "MGM tahminlerine göre Çarşamba (30 Aralık) 21 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor.",
+    "En çok etkilenecek bölgeler: Doğu Anadolu (12 il) ve Karadeniz (5 il).",
+    "En soğuk il Hakkari: -15°C.",
+    "Buzlanma ve don olaylarına karşı dikkatli olun."
+   ],
+   "vurgu": [
+    "Hakkari",
+    "21"
+   ],
+   "kutu_baslik": "En soğuk iller · Çarşamba gecesi",
+   "kutular": [
+    {
+     "ad": "Hakkari",
+     "ikon": "kar",
+     "alt": "-15°"
+    },
+    {
+     "ad": "Bitlis",
+     "ikon": "kar",
+     "alt": "-10°"
+    },
+    {
+     "ad": "Kars",
+     "ikon": "kar",
+     "alt": "-10°"
+    },
+    {
+     "ad": "Ardahan",
+     "ikon": "kar",
+     "alt": "-9°"
+    },
+    {
+     "ad": "Van",
+     "ikon": "kar",
+     "alt": "-9°"
+    },
+    {
+     "ad": "Ağrı",
+     "ikon": "kar",
+     "alt": "-8°"
+    },
+    {
+     "ad": "Bayburt",
+     "ikon": "kar",
+     "alt": "-6°"
+    },
+    {
+     "ad": "Gümüşhane",
+     "ikon": "kar",
+     "alt": "-5°"
+    },
+    {
+     "ad": "Erzurum",
+     "ikon": "kar",
+     "alt": "-5°"
+    },
+    {
+     "ad": "Karaman",
+     "ikon": "az_bulut",
+     "alt": "-4°"
+    },
+    {
+     "ad": "Niğde",
+     "ikon": "kar",
+     "alt": "-4°"
+    },
+    {
+     "ad": "ve",
+     "alt": "10 il daha",
+     "one": true
+    }
+   ]
+  },
+  "gorsel": "yayin/ulke/20261230_ayaz_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20261230_ayaz.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "⚠️ AYAZ VE DON GELİYOR!\n\nMGM tahminlerine göre Çarşamba (30 Aralık) 21 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (12 il) ve Karadeniz (5 il). En soğuk il Hakkari: -15°C. Buzlanma ve don olaylarına karşı dikkatli olun.\n\n📍 21 il: Hakkari, Bitlis, Kars, Ardahan, Van, Ağrı, Bayburt, Gümüşhane, Erzurum, Karaman, Niğde, Bolu, Kastamonu, Bingöl, Erzincan, Iğdır, Sivas, Çankırı, Artvin, Malatya, Muş\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #ayaz #don #buzlanma",
+  "anons": "Çarşamba 21 ilde ayaz ve don geliyor! MGM tahminlerine göre Çarşamba (30 Aralık) 21 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (12 il) ve Karadeniz (5 il). En soğuk il Hakkari: -15°C. Buzlanma ve don olaylarına karşı dikkatli olun. 21 ilin listesi sonraki sayfada.",
+  "hareket": null,
+  "eklendi": 1798432557.989429,
+  "deneme": 0
+ }
+]
