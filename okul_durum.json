@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-28T06:01:19.333578+03:00",
+ "_son_tarama": "2026-12-28T06:31:25.583709+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -72,7 +72,7 @@
      "Milliyet",
      "Hürriyet"
     ],
-    "kaynak_say": 68,
+    "kaynak_say": 82,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -106,7 +106,7 @@
      "Anadolu Ajansı",
      "Milliyet"
     ],
-    "kaynak_say": 28,
+    "kaynak_say": 34,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -141,7 +141,7 @@
     "siteler": [
      "Takvim"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
@@ -157,13 +157,13 @@
     "siteler": [
      "CNN Türk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 3,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
-    "kesin": false
+    "kesin": true
    }
   },
   "sayi": 2
