@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-28T00:31:23.222604+03:00",
+ "_son_tarama": "2026-12-28T05:31:22.525552+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -49,7 +49,9 @@
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
-   "Konya": "Google Haberler: Konya'nın Derebucak ilçesinde kar nedeniyle eğitime bir gün ara verildi"
+   "Konya": "Google Haberler: Konya'nın Derebucak ilçesinde kar nedeniyle eğitime bir gün ara verildi",
+   "Iğdır": "Google Haberler: 3 ilde eğitime ara verildi! 28 Aralık 2026 Pazartesi günü okulların tatil edildiği yerler",
+   "Van": "Google Haberler: Van'da okullar tatil - CNN Türk"
   },
   "paylasilan": [
    "Isparta (Sütçüler)",
@@ -67,9 +69,10 @@
     "siteler": [
      "Habertürk",
      "Anadolu Ajansı",
-     "Milliyet"
+     "Milliyet",
+     "Hürriyet"
     ],
-    "kaynak_say": 40,
+    "kaynak_say": 54,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -103,7 +106,7 @@
      "Anadolu Ajansı",
      "Milliyet"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -129,6 +132,38 @@
      "kaynak": "haber7.com",
      "link": "https://www.haber7.com/guncel/haber/3688486-son-dakika-2-ilimizden-kar-tatili-haberi"
     }
+   },
+   "Iğdır": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Takvim"
+    ],
+    "kaynak_say": 4,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Van": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "CNN Türk"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 2
