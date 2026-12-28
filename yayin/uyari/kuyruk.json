@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "gorsel": "yayin/uyari/haber_20261228_1_4f214d.jpg",
+  "tur": "hikaye",
+  "anons": "Son dakika! Hakkari'de kar yağışı etkili oluyor. Bölgedeyseniz resmi kurumların uyarılarını takip edin.",
+  "hareket": "kar",
+  "caption": "🔴 SON DAKİKA | Hakkari: Kar\nHaber kaynağı: AA",
+  "haber": {
+   "baslik": [
+    "HAKKARİ'DE",
+    "KAR HABERİ!"
+   ],
+   "serit": "HAVA HABERİ",
+   "anons": "Son dakika!",
+   "tarih": "2026-12-28",
+   "sahne": "karli",
+   "cumleler": [
+    "Hakkari'de kar yağışı etkili oluyor.",
+    "Bölgedeyseniz resmi kurumların uyarılarını takip edin."
+   ],
+   "vurgu": [
+    "Hakkari"
+   ],
+   "kutu_baslik": "",
+   "kutular": [],
+   "ikon": "kar",
+   "kaynak": "Haber kaynağı: AA · 28.12.2026 22:49"
+  },
+  "eklendi": 1798488280.165583,
+  "deneme": 0
+ }
+]
