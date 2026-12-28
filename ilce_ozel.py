@@ -162,7 +162,9 @@ def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--sayfa", required=True); ap.add_argument("--tarih"); ap.add_argument("--cikti", default="yayin/ilce_ozel"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--sayfa", required=True); ap.add_argument("--tarih"); ap.add_argument("--cikti", default="yayin/ilce_ozel")
+    ap.add_argument("--yarin", action="store_true", help="kart yarın için (akşam paylaşımı)"); a = ap.parse_args()
     t = datetime.date.fromisoformat(a.tarih) if a.tarih else datetime.datetime.now(I.TR).date(); S = SAYFALAR[a.sayfa]
+    if a.yarin: S = dict(S, yarin=True)
     if S.get("yarin") and not a.tarih: t += datetime.timedelta(days=1)
     g = veri(S["il"], S["ilce"]); print("MGM", t, json.dumps(g, ensure_ascii=False)); print("Video:", uret(a.sayfa, g, t, a.cikti))

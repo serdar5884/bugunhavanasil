@@ -119,6 +119,12 @@ def hava_uygula(img, cfg, tur):
     return img
 
 
+def _gun_adi(dt):
+    """Bugüne göre BUGÜN / YARIN / ÖBÜR GÜN (akşam paylaşımında kart yarından başlar)"""
+    fark = (dt - datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).date()).days
+    return {0: "BUGÜN", 1: "YARIN", 2: "ÖBÜR GÜN"}.get(fark, GUN_KISA[dt.weekday()].upper())
+
+
 def kart(il, n, merkez, ilce_v, tarih, yol, faz=None, _ikonlar=None):
     """n. hazır tasarımla kart üretir (1080 genişlik). _ikonlar listesi verilirse ikonlar çizilmez, listeye eklenir."""
     def ikon_ciz(tp, cx, cy, s):
@@ -156,7 +162,7 @@ def kart(il, n, merkez, ilce_v, tarih, yol, faz=None, _ikonlar=None):
         ikon_ciz(tp, x0 + w * .2, y0 + h * .5, int(h * .62))
         d = ImageDraw.Draw(img, "RGBA")
         tx = x0 + w * .39
-        d.text((tx, y0 + h * .2), f"{'BUGÜN' if i == 0 else 'YARIN'} • {GUN_KISA[dt.weekday()]}", font=font("Bold", int(h * .16)),
+        d.text((tx, y0 + h * .2), f"{_gun_adi(dt)} • {GUN_KISA[dt.weekday()]}", font=font("Bold", int(h * .16)),
                fill=renk, anchor="lm")
         fb = font("ExtraBold", int(h * .4))
         d.text((tx, y0 + h * .52), f"{v['max']}°", font=fb, fill=renk, anchor="lm")
