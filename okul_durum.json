@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-28T23:01:23.803687+03:00",
+ "_son_tarama": "2026-12-28T23:31:15.077632+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -76,7 +76,7 @@
      "Ekonomim",
      "CNN Türk"
     ],
-    "kaynak_say": 239,
+    "kaynak_say": 243,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -177,7 +177,8 @@
  },
  "2026-12-29": {
   "iller": {
-   "Hakkari": "Google Haberler: Hakkari ve Yüksekova’da eğitime kar engeli…. Okullar tatil edildi"
+   "Hakkari": "Google Haberler: Hakkari ve Yüksekova’da eğitime kar engeli…. Okullar tatil edildi",
+   "Van": "Google Haberler: Hakkari ve Van'da kar nedeniyle bazı bölgelerde eğitime bir gün ara verildi"
   },
   "paylasilan": [
    "Hakkari (Hakkari Merkez, Yüksekova)"
@@ -199,12 +200,15 @@
      "Habertürk",
      "Türkiye Gazetesi",
      "Mynet",
-     "TGRT Haber"
+     "TGRT Haber",
+     "Anadolu Ajansı",
+     "İnternet Haber"
     ],
-    "kaynak_say": 29,
-    "tasimali_kaynak": false,
+    "kaynak_say": 53,
+    "tasimali_kaynak": true,
     "notlar": [
-     "gun:1"
+     "gun:1",
+     "tasimali"
     ],
     "linkler": [
      "https://www.sozcu.com.tr/hakkari-ve-yuksekova-da-okullara-kar-tatili-p394448"
@@ -222,6 +226,42 @@
      "kaynak": "https://www.sozcu.com.tr/hakkari-ve-yuksekova-da-okullara-kar-tatili-p394448",
      "not": "Hakkari Valiliği, 29 Aralık 2026 Salı günü için Hakkari merkez ve Yüksekova'daki tüm resmi ve özel eğitim kurumlarında eğitime 1 gün ara verildiğini açıkladı. Sözcü ve Memurlar.net de bunu aktardı. Karar il geneli için değil, yalnızca bu iki ilçe için geçerli.",
      "zaman": "2026-12-28T22:31:42.383940+03:00"
+    }
+   },
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Muradiye",
+     "Başkale"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Anadolu Ajansı",
+     "Habertürk"
+    ],
+    "kaynak_say": 4,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "gun:1",
+     "tasimali"
+    ],
+    "linkler": [
+     "https://www.aa.com.tr/tr/gundem/hakkari-ve-vanda-kar-nedeniyle-bazi-bolgelerde-egitime-bir-gun-ara-verildi/4174001"
+    ],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Muradiye",
+      "Başkale"
+     ],
+     "kaynak": "https://www.aa.com.tr/tr/gundem/hakkari-ve-vanda-kar-nedeniyle-bazi-bolgelerde-egitime-bir-gun-ara-verildi/4174001",
+     "not": "Van genelinde il çapında bir tatil kararı yok. Başkale Kaymakamlığı 29 Aralık 2026 Salı günü için yalnızca taşımalı eğitime ara verdi (AA). Muradiye Kaymakamlığı ise deprem nedeniyle ilçedeki tüm okulları 28 Aralık-1 Ocak arasında tatil etti. Bu tatil 29 Aralık'ı da kapsıyor (Cumhuriyet, Milli Gazete). Yani Muradiye'de tam tatil, Başkale'de yalnızca taşımalı eğitim tatili var. Kaynağınızdaki taşımalı eğitim kapsamı yalnızca Başkale için geçerli.",
+     "zaman": "2026-12-28T23:31:15.077632+03:00"
     }
    }
   },
