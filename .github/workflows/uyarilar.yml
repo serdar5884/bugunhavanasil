@@ -41,6 +41,7 @@ jobs:
       - name: Yeni uyarıları kontrol et
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           python -u uyari_bot.py --min-seviye orange --cikti yayin/uyari || echo "::warning::Uyarı kontrolü hata verdi"
           python -u haber_bot.py --cikti yayin/uyari || echo "::warning::Haber kontrolü hata verdi"
