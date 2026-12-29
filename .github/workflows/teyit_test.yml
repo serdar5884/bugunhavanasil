@@ -8,12 +8,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Teyit dene
+      - name: Haber teyidi dene
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
+          pip install -q -r requirements.txt
           python - <<'PY'
-          import claude_teyit as c
-          for il, kz in [("İstanbul", "il geneli"), ("Kayseri", "il geneli")]:
-              print(il, c.teyit(il, "8 Aralık 2026 Salı", "8 Aralık 2026", kz, "test"))
+          import re, haber_bot as h, haber_teyit as t
+          L = [x for x in h.haberleri_cek() if x.get("tarih") and x.get("link")]
+          def il(x): return next((p for p in h.PLAKA[1:] if re.search(rf"\b{p}\b", x["baslik"])), "İstanbul")
+          def olay(x): return next((a for a, _, d in h.OLAYLAR if re.search(d, x["baslik"].lower())), None)
+          sec = [x for x in L if "AFAD" in x["baslik"] and "sel" in x["baslik"].lower()][:1]
+          print("AFAD haberi akışta:", bool(sec))
+          for k in ("AA", "NTV", "Habertürk"):
+              K = [x for x in L if x["kaynak"] == k and x not in sec]
+              sec += ([x for x in K if olay(x) and il(x)] + K)[:2]
+          for x in sec:
+              o = "SEL" if "AFAD" in x["baslik"] else olay(x) or "SEL"
+              print("\n==", x["kaynak"], "|", x["baslik"], "|", x["link"])
+              print("sonuc:", t.teyit({**x, "il": il(x), "olay": o, "tahmin": bool(re.search(h.TAHMIN, x["baslik"].lower()))}))
           PY
