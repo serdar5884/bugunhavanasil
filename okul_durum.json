@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-29T09:01:21.211141+03:00",
+ "_son_tarama": "2026-12-29T19:01:42.958508+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -245,9 +245,12 @@
      "TRT Haber",
      "Sözcü Gazetesi",
      "Hürriyet",
-     "TGRT Haber"
+     "TGRT Haber",
+     "Haber Global",
+     "Cumhuriyet",
+     "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 137,
+    "kaynak_say": 144,
     "tasimali_kaynak": true,
     "notlar": [
      "gun:1",
@@ -256,7 +259,7 @@
     "linkler": [
      "https://www.aa.com.tr/tr/gundem/hakkari-ve-vanda-kar-nedeniyle-bazi-bolgelerde-egitime-bir-gun-ara-verildi/4174001"
     ],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
     "teyit": {
