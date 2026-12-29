@@ -1,1 +1,58 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261230_1_hikaye.jpg",
+  "ek": [],
+  "gonderi_gorsel": "yayin/okul/okul_20261230_1.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 30 ARALIK ÇARŞAMBA (BUGÜN): OKULLAR TATİL!\n\nValilik açıklamalarına göre bugün (30 Aralık Çarşamba) 1 ilde eğitime ara verildi (yalnızca belirli ilçelerde). \n\n📍 Sivas (Zara)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Sivasokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261230_1_iller_hikaye.jpg": 5
+  },
+  "ilk_sure": 3,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "30 Aralık Çarşamba, okullar tatil! Sivas bazı ilçelerinde tatil.",
+  "okul_anim": {
+   "iller": [
+    "Sivas (Zara)"
+   ],
+   "gun": "2026-12-30",
+   "simdi": "2026-12-30T00:01:21.208044+03:00"
+  },
+  "liste_ek": [
+   "yayin/okul/okul_20261230_1_iller_hikaye.jpg"
+  ],
+  "haber": {
+   "okul": true,
+   "baslik": [
+    "OKULLAR",
+    "TATİL!"
+   ],
+   "serit": "BUGÜN 1 İLDE",
+   "sayi": 1,
+   "tarih": "2026-12-30",
+   "sahne": "karli",
+   "ek_kar": true,
+   "iller": [
+    "Sivas (Zara)"
+   ],
+   "anons": "30 Aralık Çarşamba, okullar tatil! Sivas bazı ilçelerinde tatil.",
+   "cumleler": [
+    "Valilik açıklamalarına göre bugün (30 Aralık Çarşamba) 1 ilde eğitime ara verildi (yalnızca belirli ilçelerde)."
+   ],
+   "vurgu": [
+    "1"
+   ],
+   "kutular": [],
+   "kaynak": "Kaynak: Valilik açıklamaları"
+  }
+ }
+]

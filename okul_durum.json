@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-29T23:31:44.312245+03:00",
+ "_son_tarama": "2026-12-30T00:01:21.208044+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -276,5 +276,50 @@
    }
   },
   "sayi": 2
+ },
+ "2026-12-30": {
+  "iller": {
+   "Sivas": "Google Haberler: Sivas'ın Zara ilçesinde eğitime 1 gün ara verildi"
+  },
+  "paylasilan": [
+   "Sivas (Zara)"
+  ],
+  "son": "2026-12-30T00:01:21.208044+03:00",
+  "kapsam": {
+   "Sivas": {
+    "tum": false,
+    "ilceler": [
+     "Zara"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk",
+     "AA"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [
+     "https://www.aa.com.tr/tr/gundem/sivasin-zara-ilcesinde-egitime-1-gun-ara-verildi/4175097"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Zara"
+     ],
+     "kaynak": "https://www.aa.com.tr/tr/gundem/sivasin-zara-ilcesinde-egitime-1-gun-ara-verildi/4175097",
+     "not": "Zara Kaymakamlığı, 30 Aralık 2026 Çarşamba günü ilçedeki tüm resmi ve özel eğitim kurumlarında eğitime 1 gün ara verildiğini açıkladı. Anadolu Ajansı da bunu aktardı. Sivas Valiliği il geneli için bir tatil kararı açıklamadı. Bulduğum başka bir ilçe kararı yok.",
+     "zaman": "2026-12-30T00:01:21.208044+03:00"
+    }
+   }
+  },
+  "sayi": 1
  }
 }
