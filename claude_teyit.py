@@ -2,9 +2,10 @@
 
 Claude (web araması açık) valilik/kaymakamlık açıklamasını ve tarihi kontrol eder.
 Sonuç "dogru" değilse il paylaşılmaz. API anahtarı yoksa ya da hata olursa da paylaşılmaz (güvenli taraf).
-Anahtar: GitHub Secrets -> ANTHROPIC_API_KEY
+Anahtar: GitHub Secrets -> GROQ_API_KEY (ücretsiz, Serdar 29 Ara 2026); yoksa ANTHROPIC_API_KEY
 """
 import json, os, re, urllib.request
+import groq_teyit
 
 MODEL = os.environ.get("TEYIT_MODEL", "claude-sonnet-5-5")
 API = "https://api.anthropic.com/v1/messages"
@@ -27,20 +28,23 @@ Son olarak SADECE şu JSON'u yaz, başka hiçbir şey yazma:
 def teyit(il, gun, bugun, kapsam_yazi, kaynak):
     """{"dogru": bool, "kapsam": ..., "ilceler": [...], "kaynak": url, "not": str}"""
     anahtar = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    if not anahtar:
+    if not anahtar and not groq_teyit.var():
         return {"dogru": False, "kapsam": "yok", "ilceler": [], "kaynak": "", "not": "ANTHROPIC_API_KEY yok"}
-    govde = {
-        "model": MODEL, "max_tokens": 1500,
-        "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}],
-        "messages": [{"role": "user", "content": ISTEK.format(il=il, gun=gun, bugun=bugun,
-                                                              kapsam=kapsam_yazi, kaynak=kaynak)}],
-    }
-    req = urllib.request.Request(API, data=json.dumps(govde).encode(), method="POST", headers={
-        "x-api-key": anahtar, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    istek = ISTEK.format(il=il, gun=gun, bugun=bugun, kapsam=kapsam_yazi, kaynak=kaynak)
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            cevap = json.load(r)
-        metin = "".join(b.get("text", "") for b in cevap.get("content", []) if b.get("type") == "text")
+        if groq_teyit.var():
+            metin = groq_teyit.sor(istek, arama=True)
+        else:
+            govde = {
+                "model": MODEL, "max_tokens": 1500,
+                "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}],
+                "messages": [{"role": "user", "content": istek}],
+            }
+            req = urllib.request.Request(API, data=json.dumps(govde).encode(), method="POST", headers={
+                "x-api-key": anahtar, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                cevap = json.load(r)
+            metin = "".join(b.get("text", "") for b in cevap.get("content", []) if b.get("type") == "text")
         m = re.findall(r"\{[^{}]*\"dogru\"[^{}]*\}", metin, re.S)
         s = json.loads(m[-1])
         s["dogru"] = s.get("dogru") is True and s.get("kapsam") in ("il_geneli", "ilceler", "tasimali")

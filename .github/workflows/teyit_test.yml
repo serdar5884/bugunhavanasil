@@ -8,12 +8,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Teyit dene
+      - name: Teyit dene (haber + okul tatili)
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
+          pip install -q -r requirements.txt
           python - <<'PY'
-          import claude_teyit as c
-          for il, kz in [("İstanbul", "il geneli"), ("Kayseri", "il geneli")]:
-              print(il, c.teyit(il, "8 Aralık 2026 Salı", "8 Aralık 2026", kz, "test"))
+          import datetime, haber_bot as h, haber_teyit as t, claude_teyit as c
+          now = datetime.datetime.now(h.TR); yok = "https://www.aa.com.tr/tr/gundem/yok/1"
+          for il, baslik, ozet in [
+              ("İstanbul", "İstanbul'da AFAD'a 2026'da en çok sel ve su baskını ihbarı ulaştı", "İstanbul'da AFAD 112 Acil Çağrı Merkezi'ne bu yıl yapılan afet ihbarlarında ilk sırayı sel ve su baskınları aldı."),
+              ("Rize", "Rize'de sağanak sele neden oldu", "Rize'de bugün etkili olan sağanak sele neden oldu, bazı ev ve iş yerlerini su bastı, ekipler tahliye çalışması yürütüyor.")]:
+              print("haber", il, t.teyit({"kaynak": "AA", "il": il, "olay": "SEL", "tarih": now, "link": yok, "tahmin": False, "baslik": baslik, "ozet": ozet}))
+          for il, gun in [("Hakkari", "29 Aralık 2026 Salı"), ("İstanbul", "29 Aralık 2026 Salı")]:
+              print("okul", il, c.teyit(il, gun, "29 Aralık 2026 saat 19:00", "il geneli", "test"))
           PY
