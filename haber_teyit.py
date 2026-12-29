@@ -3,7 +3,7 @@
 Döner: True  -> haber metni iddiayı doğruluyor, paylaşılabilir
        False -> doğrulamıyor (istatistik, eski olay, başka il, yalnız risk...), bir daha sorulmaz
        None  -> metin açılamadı ya da API hatası; paylaşılmaz, sonraki çalışmada yeniden denenir
-Anahtar: GitHub Secrets -> GROQ_API_KEY (ücretsiz; yoksa ANTHROPIC_API_KEY). Web araması yok, yalnız haberin kendi metni okunur (ucuz)."""
+Anahtar: GitHub Secrets -> GROQ_API_KEY (ücretsiz); Groq cevap vermezse ya da anahtarı yoksa ANTHROPIC_API_KEY. Web araması yok, yalnız haberin kendi metni okunur (ucuz)."""
 import datetime, html, json, os, re, urllib.request
 import groq_teyit
 
@@ -69,19 +69,24 @@ def teyit(x, getir=None):
         soru = (SORU_TAHMIN if x.get("tahmin") else SORU_OLDU).format(il=x["il"], olay=x["olay"].replace("I", "ı").replace("İ", "i").lower())
         istek = ISTEK.format(simdi=f"{datetime.datetime.now(tr):%d.%m.%Y %H:%M}", tarih=f"{x['tarih'].astimezone(tr):%d.%m.%Y %H:%M}",
                              baslik=x["baslik"], soru=soru, metin=metin)
-        if groq_teyit.var():  # ücretsiz sınır dakikada 8 bin jeton: metin kısaltılır
-            yazi, u = groq_teyit.sor(istek.replace(metin, metin[:4000])), {}
-        else:
+        oku = lambda yazi: json.loads(re.findall(r"\{[^{}]*\"evet\"[^{}]*\}", yazi, re.S)[-1])
+        s, kim = None, "Claude"
+        if groq_teyit.var():
+            try:  # ücretsiz sınır dakikada 8 bin jeton: metin kısaltılır
+                s, kim = oku(groq_teyit.sor(istek.replace(metin, metin[:4000]))), "Groq"
+            except Exception as e:  # Groq cevap vermedi: Claude yedek (Serdar, 29 Ara 2026)
+                if not anahtar:
+                    raise
+                print("Haber teyidi: Groq cevap vermedi, Claude'a soruluyor:", str(e)[:150])
+        if s is None:
             govde = {"model": MODEL, "max_tokens": 4000, "messages": [{"role": "user", "content": istek}]}
             req = urllib.request.Request(API, data=json.dumps(govde).encode(), method="POST", headers={
                 "x-api-key": anahtar, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=40) as r:
                 cevap = json.load(r)
-            yazi = "".join(b.get("text", "") for b in cevap.get("content", []) if b.get("type") == "text")
-            u = cevap.get("usage", {})
-        s = json.loads(re.findall(r"\{[^{}]*\"evet\"[^{}]*\}", yazi, re.S)[-1])
+            s = oku("".join(b.get("text", "") for b in cevap.get("content", []) if b.get("type") == "text"))
         print(f"Haber teyidi {x['il']} {x['olay']}: {'EVET' if s.get('evet') is True else 'HAYIR'} | {s.get('not', '')} "
-              f"| {'Groq' if groq_teyit.var() else 'Claude'} {u.get('input_tokens', '')}")
+              f"| {kim}")
         return s.get("evet") is True
     except Exception as e:  # hata = teyit yok = paylaşım yok
         print("::warning::Haber teyidi yapılamadı:", str(e)[:200])
