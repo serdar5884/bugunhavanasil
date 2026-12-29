@@ -8,16 +8,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: AA akışında metin var mı
+      - name: Haber teyidi dene
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           pip install -q -r requirements.txt
           python - <<'PY'
-          import re, haber_bot as h
-          from uyari_bot import http_get
-          xml = http_get(h.KAYNAKLAR[0][1])
-          o = re.findall(r"<(item|entry|haber)\b[^>]*>(.*?)</\1>", xml, re.S | re.I)
-          print("OGE", len(o), "ALANLAR", sorted(set(re.findall(r"<([\w:]+)", " ".join(b for _, b in o[:5])))))
-          for _, b in o[:3]: print("ORNEK", re.sub(r"\s+", " ", b)[:900])
-          L = [x for x in h.haberleri_cek() if x["kaynak"] == "AA"]
-          print("OZETLI", sum(len(x["ozet"]) > 60 for x in L), "/", len(L))
+          import datetime, haber_bot as h, haber_teyit as t
+          now = datetime.datetime.now(h.TR)
+          def dene(ad, x):
+              print("\n==", ad, "|", x["kaynak"], "|", x["il"], x["olay"], "|", x["baslik"])
+              print("sonuc:", t.teyit(x))
+          # gerçek akıştaki hava haberleri (yaşına bakmadan)
+          n = {}
+          for y in h.haberleri_cek():
+              r = h.hava_haberi_mi({**y, "tarih": now}) if y.get("tarih") else None
+              if r and n.get(y["kaynak"], 0) < 3:
+                  n[y["kaynak"]] = n.get(y["kaynak"], 0) + 1
+                  dene("akış", {**y, **r})
+          # bilinen yanlış ve örnek doğru haber (sayfa yok: özetten okunur)
+          yok = "https://www.aa.com.tr/tr/gundem/yok/1"
+          dene("yanlış olmalı", {"kaynak": "AA", "il": "İstanbul", "olay": "SEL", "tarih": now, "link": yok, "tahmin": False,
+               "baslik": "İstanbul'da AFAD'a 2026'da en çok sel ve su baskını ihbarı ulaştı",
+               "ozet": "İstanbul'da AFAD 112 Acil Çağrı Merkezi'ne bu yıl yapılan afet ihbarlarında ilk sırayı sel ve su baskınları aldı."})
+          dene("doğru olmalı", {"kaynak": "AA", "il": "Rize", "olay": "SEL", "tarih": now, "link": yok, "tahmin": False,
+               "baslik": "Rize'de sağanak sele neden oldu",
+               "ozet": "Rize'de bugün etkili olan sağanak sele neden oldu, bazı ev ve iş yerlerini su bastı, ekipler tahliye çalışması yürütüyor."})
           PY

@@ -53,10 +53,17 @@ def teyit(x, getir=None):
         link = x.get("link", "").strip()
         if not link.startswith("https://"):
             link = re.sub(r"^http://", "https://", link)
-        metin = metne(getir(link))
-        if not metin:
-            print("Haber teyidi: metin okunamadı:", link)
-            return None
+        try:
+            metin = metne(getir(link))
+        except Exception as e:
+            metin = ""
+            print("Haber teyidi: sayfa açılamadı:", str(e)[:150])
+        if not metin:  # AA haber sayfaları sunucumuza kapalı: akışta yayımlanan başlık + özet okunur
+            ozet = x.get("ozet", "").strip()
+            if len(ozet) < 60:
+                print("Haber teyidi: metin de özet de yok:", link)
+                return None
+            metin = f"{x['baslik']}\n(Sayfa açılamadı; yalnız haber akışındaki özet) {ozet}"
         tr = datetime.timezone(datetime.timedelta(hours=3))
         soru = (SORU_TAHMIN if x.get("tahmin") else SORU_OLDU).format(il=x["il"], olay=x["olay"].replace("I", "ı").replace("İ", "i").lower())
         istek = ISTEK.format(simdi=f"{datetime.datetime.now(tr):%d.%m.%Y %H:%M}", tarih=f"{x['tarih'].astimezone(tr):%d.%m.%Y %H:%M}",
