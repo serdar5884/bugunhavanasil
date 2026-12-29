@@ -22,7 +22,12 @@ def sor(istek, arama=False):
             "User-Agent": "bugunhavanasil-bot/1.0"})
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
-                return json.load(r)["choices"][0]["message"].get("content") or ""
+                c = json.load(r)
+                h = r.headers
+                print(f"Groq {'aramalı' if arama else 'aramasız'}: {(c.get('usage') or {}).get('total_tokens')} jeton; "
+                      f"kalan istek {h.get('x-ratelimit-remaining-requests')}/{h.get('x-ratelimit-limit-requests')}, "
+                      f"kalan dakikalık jeton {h.get('x-ratelimit-remaining-tokens')}/{h.get('x-ratelimit-limit-tokens')}")
+                return c["choices"][0]["message"].get("content") or ""
         except urllib.error.HTTPError as e:
             ayrinti = e.read().decode("utf-8", "replace")[:250]
             if e.code == 429 and deneme < 2:  # dakikalık ücretsiz sınır: bekle, yeniden dene

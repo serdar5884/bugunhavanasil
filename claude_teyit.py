@@ -48,7 +48,7 @@ def teyit(il, gun, bugun, kapsam_yazi, kaynak):
         m = re.findall(r"\{[^{}]*\"dogru\"[^{}]*\}", metin, re.S)
         s = json.loads(m[-1])
         s["dogru"] = s.get("dogru") is True and s.get("kapsam") in ("il_geneli", "ilceler", "tasimali")
-        s["ilceler"] = [str(x) for x in (s.get("ilceler") or [])]
+        s["ilceler"] = [il + " Merkez" if str(x) in (il, "Merkez") else str(x) for x in (s.get("ilceler") or [])]
         if s.get("kapsam") == "ilceler" and not s["ilceler"]:
             s["dogru"] = False
         return s

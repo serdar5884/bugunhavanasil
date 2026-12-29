@@ -14,12 +14,19 @@ jobs:
         run: |
           pip install -q -r requirements.txt
           python - <<'PY'
-          import datetime, haber_bot as h, haber_teyit as t, claude_teyit as c
+          import datetime, json, haber_bot as h, haber_teyit as t, claude_teyit as c
           now = datetime.datetime.now(h.TR); yok = "https://www.aa.com.tr/tr/gundem/yok/1"
-          for il, baslik, ozet in [
-              ("İstanbul", "İstanbul'da AFAD'a 2026'da en çok sel ve su baskını ihbarı ulaştı", "İstanbul'da AFAD 112 Acil Çağrı Merkezi'ne bu yıl yapılan afet ihbarlarında ilk sırayı sel ve su baskınları aldı."),
-              ("Rize", "Rize'de sağanak sele neden oldu", "Rize'de bugün etkili olan sağanak sele neden oldu, bazı ev ve iş yerlerini su bastı, ekipler tahliye çalışması yürütüyor.")]:
-              print("haber", il, t.teyit({"kaynak": "AA", "il": il, "olay": "SEL", "tarih": now, "link": yok, "tahmin": False, "baslik": baslik, "ozet": ozet}))
-          for il, gun in [("Hakkari", "29 Aralık 2026 Salı"), ("İstanbul", "29 Aralık 2026 Salı")]:
-              print("okul", il, c.teyit(il, gun, "29 Aralık 2026 saat 19:00", "il geneli", "test"))
+          def haber(beklenen, il, olay, baslik, ozet):
+              r = t.teyit({"kaynak": "AA", "il": il, "olay": olay, "tarih": now, "link": yok, "tahmin": False, "baslik": baslik, "ozet": ozet})
+              print("SONUC haber", il, r, "beklenen", beklenen, "|", baslik)
+          haber(False, "İstanbul", "SEL", "İstanbul'da AFAD'a 2026'da en çok sel ve su baskını ihbarı ulaştı", "İstanbul'da AFAD 112 Acil Çağrı Merkezi'ne bu yıl yapılan afet ihbarlarında ilk sırayı sel ve su baskınları aldı.")
+          haber(True, "Rize", "SEL", "Rize'de sağanak sele neden oldu", "Rize'de bugün etkili olan sağanak sele neden oldu, bazı ev ve iş yerlerini su bastı, ekipler tahliye çalışması yürütüyor.")
+          haber(True, "Hakkari", "KAR", "Hakkari'de etkili olan kar nedeniyle eğitime bir gün ara verildi", "Hakkari merkez ve Yüksekova ilçesinde kar yağışı nedeniyle eğitime bir gün süreyle ara verildi.")
+          haber(False, "Bitlis", "ÇIĞ", "Bitlis'te 650 haneyi çığ tehlikesinden koruyacak çalışma başlatıldı", "Bitlis'te çığ riski altındaki 650 haneyi korumak için çığ önleme yapılarının yapımına başlandı.")
+          haber(False, "Rize", "HEYELAN", "Rize'de heyelanın meydana geldiği bölgede riskli kayalar temizleniyor", "Rize'de geçen hafta heyelan meydana gelen bölgede ekipler riskli kayaları temizliyor.")
+          d = json.load(open("okul_durum.json", encoding="utf-8"))
+          for gun, il, yazi, beklenen in [("2026-12-27", "Van", "27 Aralık 2026 Pazar", "False"), ("2026-12-28", "Isparta", "28 Aralık 2026 Pazartesi", "True Sütçüler"),
+                                          ("2026-12-28", "Konya", "28 Aralık 2026 Pazartesi", "True Derebucak"), ("2026-12-29", "Van", "29 Aralık 2026 Salı", "True Muradiye, Başkale")]:
+              r = c.teyit(il, yazi, "29 Aralık 2026 saat 20:00", "il geneli", d.get(gun, {}).get("iller", {}).get(il, ""))
+              print("SONUC okul", il, gun, r["dogru"], r.get("kapsam"), r.get("ilceler"), "beklenen", beklenen, "|", str(r.get("not"))[:250], "|", r.get("kaynak"))
           PY
