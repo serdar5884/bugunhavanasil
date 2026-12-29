@@ -41,6 +41,14 @@ HARIC = (r"hava durumu|bugün hava|yarın hava|hafta sonu hava|hava nasıl olaca
          r"yol\w* (ulaşıma |trafiğe )?kapa|ulaşıma kapa|trafiğe kapa|kapalı yol|yollar kapalı|köy yol")  # kapalı yol haberleri paylaşılmaz
 # Olay henüz olmamışsa (bekleniyor, uyarı, risk, -acak/-ecek) "HAVA UYARISI" olarak paylaşılır
 TAHMIN = r"bekleniyor|beklenen|uyarı|alarm|risk|tehlike|geliyor|kapıda|\b\w+(acak|ecek|acağı|eceği)\b"
+# İstatistik, geçmiş olay, dava, proje/çalışma haberi hava haberi değildir (29 Ara 2026: "AFAD'a 2026'da en çok sel ihbarı" haberi sel diye çıktı)
+GUNCEL_DEGIL = (r"\b20\d\d\b|yılında|yıllık|yıl dönümü|geçen (yıl|ay|hafta)|geçtiğimiz|en (çok|fazla)|ihbar|istatistik|bilanço|"
+                r"\braporu\b|tatbikat|\bdava(sı)?\b|iddianame|mahkeme|koruyacak|önleyecek|çalışma(sı|ları|lar)? (başlat|tamamla|sürüyor)|"
+                r"temizleniyor|onarım|yaraları sar|proje|yatırım|toplantı|tanıtıldı")
+# "Oldu" diye yazılacak haberde başlık olayın gerçekleştiğini söylemeli
+OLDU = (r"etkili|meydana gel|yaşan|\bbast[ıi]\b|\bbasan\b|(su|sular) altında|taşt[ıi]|uçtu|uçurdu|yıkıl|yıktı|devril|çöktü|düştü|koptu|"
+        r"mahsur|kapandı|ara verildi|tatil edildi|durdur|iptal|aksa(dı|t)|beyaza|büründü|vurdu|yağdı|yağıyor|başladı|zor anlar|"
+        r"felç|korku|kaldı|görüldü|oluştu|sürükle|kaydı\b|isabet|esareti|peş peşe|can (kaybı|verdi)|hayatını")
 # Soru ya da yorum başlıkları ("... kar yağacak mı?", "ne zaman?") kesin haber değildir, paylaşılmaz
 SORU = r"\?|\bm[ıiuü](\b|sın|yız|dır)|\bne zaman\b|\bolur mu\b"
 # "Bekleniyor" türü haberler MGM tahmininde (bugün + 2 gün) aynı hadise yoksa paylaşılmaz
@@ -136,7 +144,8 @@ def haberleri_cek():
 def hava_haberi_mi(h):
     # Olay ve il BAŞLIKTA geçmeli (özetteki tesadüfi kelimeler yanıltmasın)
     metin = h["baslik"].lower()
-    if re.search(HARIC, metin):
+    kucuk = h["baslik"].replace("İ", "i").replace("I", "ı").lower()
+    if re.search(HARIC, metin) or re.search(GUNCEL_DEGIL, kucuk):
         return None
     simdi = datetime.datetime.now(TR)
     if not h.get("tarih") or not (simdi - datetime.timedelta(hours=EN_ESKI_SAAT) <= h["tarih"] <= simdi + datetime.timedelta(minutes=30)):
@@ -151,6 +160,8 @@ def hava_haberi_mi(h):
     if re.search(SORU, metin):
         return None  # soru başlığı: olay kesin değil
     tahmin = bool(re.search(TAHMIN, metin))
+    if not tahmin and not re.search(OLDU, kucuk):
+        return None  # olayın olduğu başlıktan anlaşılmıyor
     can = not tahmin and olay[0] in CAN_KAYBI_OLAYLAR and bool(re.search(CAN_KAYBI, metin))
     return {"olay": olay[0], "renk": olay[1], "il": il, "can_kaybi": can, "tahmin": tahmin}
 
