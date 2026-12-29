@@ -628,13 +628,14 @@ def meb_kararlari(simdi):
 
 
 def tarama_saati_mi(simdi, durum):
-    """Akşam 19:00-01:00 ve sabah 05:30-09:30 (gece/sabah ani kararlar için); son taramadan en az 15 dk geçmiş olmalı."""
+    """Akşam 19:00-01:00 ve sabah 05:30-09:30 (gece/sabah ani kararlar için); son taramadan en az 10 dk geçmiş olmalı.
+    (Akşam 15 dakikada bir çalışır; çalışmaların başlama farkı yüzünden sınır 15 dk tutulursa tarama atlanıyordu.)"""
     dk = simdi.hour * 60 + simdi.minute
     if not (dk >= 19 * 60 or dk < 60 or 5 * 60 + 30 <= dk < 9 * 60 + 30):
         return False
     try:
         son = datetime.datetime.fromisoformat(durum.get("_son_tarama", ""))
-        return (simdi - son).total_seconds() >= 15 * 60
+        return (simdi - son).total_seconds() >= 10 * 60
     except ValueError:
         return True
 
@@ -651,9 +652,9 @@ def main():
         bulunan = {(simdi.date() + datetime.timedelta(days=1)).isoformat():
                    {il: "demo" for il in ["Sivas", "Kars", "Ardahan", "Erzurum", "Ağrı", "Bayburt", "Yozgat", "Tokat"]}}
     elif not tarama_saati_mi(simdi, durum):
-        # Gündüz karar çıkmaz: haber/kaynak taraması yalnızca 19:00-01:00 ve 05:30-09:30 arasında, en az 15 dk arayla.
+        # Gündüz karar çıkmaz: haber/kaynak taraması yalnızca 19:00-01:00 ve 05:30-09:30 arasında, en az 10 dk arayla.
         # Elle eklenen kararlar (okul_elle.json) bu saatlerin dışında da paylaşılır.
-        print("Okul tatili taraması bu saatte yapılmıyor (19:00-01:00 ve 05:30-09:30, en az 15 dk arayla).")
+        print("Okul tatili taraması bu saatte yapılmıyor (19:00-01:00 ve 05:30-09:30, en az 10 dk arayla).")
         bulunan = {}
     else:
         durum["_son_tarama"] = simdi.isoformat()

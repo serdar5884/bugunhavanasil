@@ -2,7 +2,7 @@
 Üstte SON DAKİKA + SİVAS, ortada büyük duyuru kartı, altında kapsam (il geneli / ilçeler) ve kısa açıklama,
 altta Sivas binaları + paylaş bandı. Arka plan duyurunun havasına göre hareketli.
 Kullanım: sivas_duyuru.py ornek klasor   (önizleme: okul tatili + uyarı örnekleri)
-          sivas_duyuru.py kontrol klasor [--demo]  (bot: Sivas okul tatili / MGM uyarısı (sarı, turuncu, kırmızı) / hava kaynaklı kapalı yol varsa
+          sivas_duyuru.py kontrol klasor [--demo] [--okul: yalnız okul tatili]  (bot: Sivas okul tatili / MGM uyarısı (sarı, turuncu, kırmızı) / hava kaynaklı kapalı yol varsa
           klasor/<anahtar>/ altına reels.mp4, reels_kapak.jpg, hikaye.jpg, caption.txt üretir)"""
 import sys, os, math, datetime, subprocess
 import sivas_sayfa_gok as sg
@@ -359,20 +359,20 @@ def _bitir(oge, klasor):
         if f.endswith((".mp3", "_konusma.mp4")): os.remove(os.path.join(klasor, f))
 
 
-def kontrol(out, demo=False):
+def kontrol(out, demo=False, sadece_okul=False):
     simdi = datetime.datetime.now(SAAT_DILIMI)
     durum = {"gorulen": []}
     if os.path.exists(DURUM) and not demo:
         durum = json.load(open(DURUM, encoding="utf-8"))
     gorulen = set(durum["gorulen"])
     ogeler = []
-    for f in (okul_ogeleri, uyari_ogeleri, yol_ogeleri):
+    for f in (okul_ogeleri,) if sadece_okul else (okul_ogeleri, uyari_ogeleri, yol_ogeleri):
         try:
             ogeler += f(simdi, demo) if f is not okul_ogeleri else f(simdi)
         except Exception as e:
             print("Kontrol hatası:", f.__name__, e)
     bakildi = None
-    if not demo:
+    if not demo and not sadece_okul:
         try:  # yarının kar / yağmur / ayaz haberi (günde en çok bir)
             import sivas_haber
             hv, bakildi = sivas_haber.hava_ogeleri(simdi, gorulen); ogeler += hv
@@ -434,7 +434,7 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "geri":
     geri(sys.argv[2])
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "kontrol":
-    kontrol(sys.argv[2], demo="--demo" in sys.argv)
+    kontrol(sys.argv[2], demo="--demo" in sys.argv, sadece_okul="--okul" in sys.argv)
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "ornek":
     out = os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True)
