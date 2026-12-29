@@ -434,7 +434,7 @@ def olay_ortaklari(p, klasor):
     if os.environ.get("ORTAK_OLAY", "1") == "0" or os.environ.get("IG_USER_ID") == "17841458438467204":
         return []
     if "okul" in klasor or p.get("okul_anim") or (p.get("haber") or {}).get("okul"):
-        return []
+        return okul_ortaklari(p)[0]
     kok = os.path.dirname(os.path.abspath(__file__))
     try:
         ortaklar = json.load(open(os.path.join(kok, "ortaklar.json"), encoding="utf-8"))
@@ -453,6 +453,41 @@ def olay_ortaklari(p, klasor):
         s = ortaklar[il]
         secim.append(s[(zlib.crc32(p["gorsel"].encode()) + _dt.date.today().toordinal()) % len(s)])
     return secim
+
+
+def okul_ortaklari(p):
+    """Okul tatili haberinde tatil olan ortak illerin sayfaları: (gönderiye eklenecek en çok 3 sayfa, ayrı kopya gidecek kalanlar).
+    İl sayfası ilin herhangi bir yerinde tatil varsa; ilçe sayfası (Elbistan, Ortaköy) il geneli ya da kendi ilçesi listedeyse.
+    Önce her ilden bir sayfa eklenir, kalan yerler sırayla dolar. (Serdar, 29 Ara 2026)"""
+    if os.environ.get("ORTAK_OLAY", "1") == "0" or os.environ.get("IG_USER_ID") == "17841458438467204":
+        return [], []
+    iller = (p.get("okul_anim") or {}).get("iller") or []
+    if not iller:
+        return [], []
+    kok = os.path.dirname(os.path.abspath(__file__))
+    try:
+        ortaklar = json.load(open(os.path.join(kok, "ortaklar.json"), encoding="utf-8"))
+        from ilce_ozel import SAYFALAR
+        ilce_il = {S["ilce"]: S["il"] for S in SAYFALAR.values()}
+    except Exception as e:
+        print("Ortak sayfalar okunamadı:", e); return [], []
+    tatil = {}  # il -> None (il geneli ya da ilçeler belirsiz) | {ilçeler}
+    for x in iller:
+        il, _, ic = x.partition(" (")
+        ic = ic.rstrip(")")
+        ilc = {y.strip() for y in ic.split(",")} if ic and "bazı" not in ic and "taşımalı" not in ic else None
+        tatil[il.strip()] = ("tum" if not ic or "taşımalı" in ic else ilc)  # "bazı ilçeler": ilçe sayfası için belirsiz
+    sira = []  # [[il sayfaları], ...] tatil listesindeki sırayla
+    for ad, sayfalar in ortaklar.items():
+        if not sayfalar: continue
+        if ad in ilce_il:
+            k = tatil.get(ilce_il[ad], "yok")
+            if k == "tum" or (isinstance(k, set) and ad in k): sira.append((list(tatil).index(ilce_il[ad]), list(sayfalar)))
+        elif ad in tatil:
+            sira.append((list(tatil).index(ad), list(sayfalar)))
+    gruplar = [s for _, s in sorted(sira, key=lambda x: x[0])]
+    secim = [g[0] for g in gruplar] + [x for g in gruplar for x in g[1:]]
+    return secim[:3], secim[3:]
 
 
 def uyari(klasor, yalniz=None, basla=None):
@@ -658,6 +693,20 @@ def uyari(klasor, yalniz=None, basla=None):
                     print("::warning::Reels yayın sonucu belirsiz, iki kez çıkmasın diye yeniden denenmeyecek:", e)
                 p["reels_ok"] = True; cikti = "tam"
                 akis_say(klasor)
+                kalan = okul_ortaklari(p)[1] if p.get("okul_anim") else []
+                for j, sayfa in enumerate(kalan):  # gönderiye sığmayan ortak sayfalara 10'ar dakika arayla ayrı kopya
+                    time.sleep(600)
+                    try:
+                        km, kc = mp4, caption
+                        yeni = muzik_degistir(mp4, sayac + j + 1, True)
+                        if yeni:
+                            km, kc = yeni[0], re.sub(r"🎵 Müzik: .*\(Pixabay\)", f"🎵 Müzik: {yeni[1]} (Pixabay)", caption)
+                        kv = {"media_type": "REELS", "video_url": url(km), **({"thumb_offset": "0"} if yeni_tasarim else {"cover_url": url(p["gorsel"])}),
+                              "caption": kc, "share_to_feed": "false", "collaborators": json.dumps([sayfa])}
+                        kg = istek(f"{USER}/media", kv)["id"]; hazir_bekle(kg, deneme=60)
+                        print(f"Okul tatili kopyası paylaşıldı (ortak: @{sayfa}):", yayinla(kg))
+                    except Exception as e:
+                        print(f"::warning::Okul tatili kopyası @{sayfa} paylaşılamadı:", e)
             if not (gece and p.get("tur") != "hikaye" and not p.get("reels_ok")):
                 kuyruk.remove(p); cikti = "tam"
         except Exception as e:
