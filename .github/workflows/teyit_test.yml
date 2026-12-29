@@ -24,9 +24,4 @@ jobs:
           haber(True, "Hakkari", "KAR", "Hakkari'de etkili olan kar nedeniyle eğitime bir gün ara verildi", "Hakkari merkez ve Yüksekova ilçesinde kar yağışı nedeniyle eğitime bir gün süreyle ara verildi.")
           haber(False, "Bitlis", "ÇIĞ", "Bitlis'te 650 haneyi çığ tehlikesinden koruyacak çalışma başlatıldı", "Bitlis'te çığ riski altındaki 650 haneyi korumak için çığ önleme yapılarının yapımına başlandı.")
           haber(False, "Rize", "HEYELAN", "Rize'de heyelanın meydana geldiği bölgede riskli kayalar temizleniyor", "Rize'de geçen hafta heyelan meydana gelen bölgede ekipler riskli kayaları temizliyor.")
-          d = json.load(open("okul_durum.json", encoding="utf-8"))
-          for gun, il, yazi, beklenen in [("2026-12-27", "Van", "27 Aralık 2026 Pazar", "False"), ("2026-12-28", "Isparta", "28 Aralık 2026 Pazartesi", "True Sütçüler"),
-                                          ("2026-12-28", "Konya", "28 Aralık 2026 Pazartesi", "True Derebucak"), ("2026-12-29", "Van", "29 Aralık 2026 Salı", "True Muradiye, Başkale")]:
-              r = c.teyit(il, yazi, "29 Aralık 2026 saat 20:00", "il geneli", d.get(gun, {}).get("iller", {}).get(il, ""))
-              print("SONUC okul", il, gun, r["dogru"], r.get("kapsam"), r.get("ilceler"), "beklenen", beklenen, "|", str(r.get("not"))[:250], "|", r.get("kaynak"))
           PY
