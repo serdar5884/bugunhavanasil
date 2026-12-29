@@ -498,7 +498,7 @@ def uyari(klasor, yalniz=None, basla=None):
     paylaştırır (yalniz: o haberin görseli, basla: yayından hemen önce çağrılır). Döner: "tam", "hikaye" (Reels'i sonra yeniden denenecek)
     ya da None (hiçbir şey çıkmadı)."""
     import haber_sira
-    cikti = None
+    cikti, cikanlar = None, []
     from hareket import hareketlendir, tur_bul, guvenli_alan
     kyol = os.path.join(klasor, "kuyruk.json")
     kuyruk = json.load(open(kyol, encoding="utf-8")) if os.path.exists(kyol) else []
@@ -668,7 +668,7 @@ def uyari(klasor, yalniz=None, basla=None):
                 if not hik:
                     hik = istek(f"{USER}/media", {"image_url": url(p["gorsel"]), "media_type": "STORIES"})["id"]
                 print("Hikâye:", yayinla(hik))
-                p["hikaye_ok"] = True; cikti = "hikaye"
+                p["hikaye_ok"] = True; cikti = "hikaye"; cikanlar.append(p["gorsel"])
                 kaydet()
             if reels_ister:
                 if not mp4:
@@ -712,7 +712,7 @@ def uyari(klasor, yalniz=None, basla=None):
         except Exception as e:
             print("Paylaşılamadı, sonraki çalışmada tekrar denenecek:", os.path.basename(p["gorsel"]), e)
         kaydet()
-    if cikti and not yalniz: haber_sira.haber_cikti()
+    if cikti and not yalniz: haber_sira.haber_cikti(cikanlar)
     return cikti
 
 

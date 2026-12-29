@@ -1,5 +1,5 @@
 """@sivasta.hava.nasil haberleri, kırmızı siyah "SON DAKİKA" tasarımıyla (haber_kirmizi.py; Serdar, 27 Ara 2026):
-- hava_ogeleri: yarın Sivas'ta kar / yağmur / ayaz varsa günde en çok bir haber (sivas_duyuru.py kontrol içinden, 12:00-18:00)
+- hava_ogeleri: yarın Sivas'ta kar / yağmur / ayaz varsa günde en çok bir haber (sivas_duyuru.py kontrol içinden, 08:00-12:00)
 - duyuru: okul tatili, MGM uyarısı ve kapalı yol duyurusunu aynı tasarıma çevirir
 Kullanım: sivas_haber.py ornek klasor   (paylaşmaz)"""
 import datetime, json, os, re, sys
@@ -46,10 +46,10 @@ def haber(tur, tarih, merkez, ilceler):
 
 
 def hava_ogeleri(simdi, gorulen):
-    """Yarının kar / yağmur / ayaz haberi: günde en çok bir (kar öncelikli), 12:00-18:00 arası; ayaz 3 günde en çok bir.
+    """Yarının kar / yağmur / ayaz haberi: günde en çok bir (kar öncelikli), 08:00-12:00 arası (Serdar, 29 Ara 2026: haberler sabah); ayaz 3 günde en çok bir.
     Döner: (öğeler, 'bakıldı' anahtarı ya da None)"""
     bugun = simdi.date(); yarin = bugun + datetime.timedelta(days=1); bak = f"hava-bak-{bugun}"
-    if not 12 <= simdi.hour < 18 or bak in gorulen or any(k.startswith("hava-") and k.endswith(str(yarin)) for k in gorulen): return [], None
+    if not 8 <= simdi.hour < 12 or bak in gorulen or any(k.startswith("hava-") and k.endswith(str(yarin)) for k in gorulen): return [], None
     import il_ozel
     merkez, ilceler = il_ozel.veri_cek("Sivas")
     if not merkez.get(yarin.isoformat()) or sum(yarin.isoformat() in v for v in ilceler.values()) < 12: raise RuntimeError("MGM ilçe tahmini eksik")

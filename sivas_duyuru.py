@@ -120,6 +120,7 @@ import json, re, shutil
 DURUM = "sivas_duyuru_durum.json"
 IL = "Sivas"
 SAAT_DILIMI = datetime.timezone(datetime.timedelta(hours=3))
+GUNLUK = 5  # günde en fazla haber
 HADISE_GOK = [("Kar", "kar", "kar"), ("Çığ", "kar", "kar"), ("Buzlanma", "kar", "kar"), ("Soğuk", "kar", "kar"),
               ("Gök Gürültülü", "firtina", "firtina"), ("Rüzgar", "firtina", "firtina"), ("Yağış", "yagmur", "yagmur"),
               ("Sel", "yagmur", "yagmur"), ("Sis", "sis", "sis"), ("Toz", "sis", "sis"), ("Sıcak", "gunes", "gunes")]
@@ -379,6 +380,16 @@ def kontrol(out, demo=False):
         except Exception as e:
             print("Kontrol hatası: hava_ogeleri", e)
     yeni = [x for x in ogeler if (any(k not in gorulen for k in x["ek_anahtar"]) if x.get("ek_anahtar") else x["anahtar"] not in gorulen)]
+    # günde en fazla 5 haber (Serdar, 29 Ara 2026); okul tatili ve MGM uyarısı sınıra takılmaz ama sayılır
+    g = durum.get("gun") or {}
+    sayilan = g.get("anahtar", []) if g.get("tarih") == simdi.date().isoformat() else []
+    secilen = []
+    for x in yeni:
+        if x["anahtar"].startswith(("okul-", "mgm-")) or x["o"]["etiket"] == "MGM UYARISI" or len(sayilan) + len(secilen) < GUNLUK:
+            secilen.append(x)
+        else:
+            print("Günlük haber sınırı dolu, paylaşılmadı:", x["anahtar"])
+    yeni = secilen
     if os.path.isdir(out): shutil.rmtree(out)
     os.makedirs(out, exist_ok=True)
     for i, x in enumerate(yeni):
@@ -396,6 +407,7 @@ def kontrol(out, demo=False):
         open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(" ".join([x["anahtar"]] + x.get("ek_anahtar", [])))
     if not demo:
         durum["gorulen"] = (list(gorulen) + [k for x in yeni if not x.get("olmadi") for k in [x["anahtar"]] + x.get("ek_anahtar", [])] + ([bakildi] if bakildi else []))[-800:]
+        durum["gun"] = {"tarih": simdi.date().isoformat(), "anahtar": sayilan + [x["anahtar"] for x in yeni if not x.get("olmadi")]}
         json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Sivas sayfası: {len(yeni)} yeni duyuru")
 
@@ -426,6 +438,7 @@ def geri(anahtar):
     d = json.load(open(DURUM, encoding="utf-8")) if os.path.exists(DURUM) else {}
     sil = set(anahtar.split())
     d["gorulen"] = [x for x in d.get("gorulen", []) if x not in sil]
+    if d.get("gun"): d["gun"]["anahtar"] = [x for x in d["gun"].get("anahtar", []) if x not in sil]
     json.dump(d, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print("Yeniden denenecek:", anahtar)
 

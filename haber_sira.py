@@ -3,6 +3,8 @@
 - Haber, saatli paylaşımların (06:00 ... 22:00) hemen yanına konmaz. Son dakika olayları (sel, fırtına, kaza) yalnız 30 dakikayı bekler.
 - Resmî MGM uyarısı ve okul tatili beklemez; onlardan sonra gelen haber yine 30 dakika bekler.
 - Beklerken günü geçen haber atılır.
+- Günde en fazla 5 haber, çoğu sabah (Serdar, 29 Ara 2026): 12:00'den önce en çok 4, sonrasında en çok 2.
+  Resmî MGM uyarısı ve okul tatili sınıra takılmaz ama sayılır.
 Durum haber_durum.json'da ve doğrudan origin/main'e yazılır (yayından önce ve sonra): çalışma yarıda kalsa da haber iki kez çıkmaz.
 
   python haber_sira.py        sıradaki haberi paylaşır (uyarilar.yml'nin son adımı)"""
@@ -16,6 +18,8 @@ HAZIRLIK = 3 * 60         # videonun hazırlanma payı
 KLASORLER = ("yayin/uyari", "yayin/ulke", "yayin/ozel")
 ONEM = ["KAR", "YAGIS", "RUZGAR", "AYAZ", "SOGUK", "YAGMUR", "SIS", "SICAK", "GUNES"]
 SON_SAAT = 22 * 60 + 58   # 23:00'te sessiz saat başlar
+GUNLUK = 5                # günde en fazla haber
+SABAH_EN_COK, SONRA_EN_COK, OGLE = 4, 2, 12
 
 
 def simdi(): return datetime.datetime.now(TR)
@@ -66,6 +70,23 @@ def uygun_an(p, son, t):
     return None
 
 
+def bugun_cikanlar(d, gun):
+    """O gün çıkan haberlerin saatleri (kuyruktan çıkanlar + beklemeden çıkan uyarı / tatil)"""
+    an = {g: v.get("ilk", v.get("an", 0)) for g, v in d["haber"].items() if v.get("durum") in ("cikti", "deneniyor") or v.get("hikaye_ok")}
+    an.update(d.get("anlik", {}))
+    x = [datetime.datetime.fromtimestamp(a, TR) for a in an.values()]
+    return [t for t in x if t.date() == gun]
+
+
+def sinirda(d, an):
+    """an saatinde sıradan bir haber daha çıkamıyorsa nedeni, çıkabiliyorsa None"""
+    L = bugun_cikanlar(d, an.date())
+    if len(L) >= GUNLUK: return f"günlük {GUNLUK} haber sınırı dolu"
+    if an.hour < OGLE and len(L) >= SABAH_EN_COK: return f"sabah {SABAH_EN_COK} haber çıktı, kalan yer öğleden sonraya"
+    if an.hour >= OGLE and sum(t.hour >= OGLE for t in L) >= SONRA_EN_COK: return f"öğleden sonra {SONRA_EN_COK} haber sınırı dolu"
+    return None
+
+
 # ---- durum (origin/main'de tek dosya) ----
 def git(*a, **k): return subprocess.run(["git", *a], capture_output=True, text=True, check=True, **k).stdout.strip()
 
@@ -82,6 +103,7 @@ def yaz(degistir):
     for i in range(8):
         d = oku(); degistir(d); esik = time.time() - 4 * 86400
         d["haber"] = {k: v for k, v in d["haber"].items() if v.get("an", 0) > esik}
+        d["anlik"] = {k: a for k, a in d.get("anlik", {}).items() if a > esik}
         uc = git("rev-parse", "FETCH_HEAD"); env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tempfile.mkdtemp(), "index"))
         blob = git("hash-object", "-w", "--stdin", input=json.dumps(d, ensure_ascii=False, indent=1) + "\n")
         git("read-tree", uc, env=env); git("update-index", "--add", "--cacheinfo", f"100644,{blob},{DURUM}", env=env)
@@ -91,9 +113,12 @@ def yaz(degistir):
     raise RuntimeError("haber sırası yazılamadı")
 
 
-def haber_cikti():
-    """Bir haber / uyarı / tatil paylaşıldı: sonraki haber 30 dakika bekler. Yazılamazsa paylaşım bozulmaz."""
-    try: yaz(lambda d: d.__setitem__("son", int(time.time())))
+def haber_cikti(gorseller=()):
+    """Bir haber / uyarı / tatil paylaşıldı: sonraki haber 30 dakika bekler, günlük sayıya yazılır. Yazılamazsa paylaşım bozulmaz."""
+    def isle(d):
+        d["son"] = int(time.time())
+        for g in gorseller: d.setdefault("anlik", {}).setdefault(g, int(time.time()))
+    try: yaz(isle)
     except Exception as e: print("::warning::Haber saati yazılamadı:", e)
 
 
@@ -117,6 +142,8 @@ def sec(d, t):
     """(klasor, kayıt, an) ya da None"""
     for k, p in adaylar(d, t):
         an = uygun_an(p, d["son"], t)
+        dolu = an and sinirda(d, an)
+        if dolu: print("Sırada bekliyor:", os.path.basename(p["gorsel"]), f"({dolu})"); continue
         if an and an.timestamp() - t.timestamp() <= EN_COK_BEKLE + HAZIRLIK: return k, p, an
         print("Sırada bekliyor:", os.path.basename(p["gorsel"]), f"(uygun saat {an:%H:%M})" if an else "(bugün uygun saat kalmadı)")
     return None
@@ -140,7 +167,7 @@ def calis(paylas=None):
     def bitir(d):
         v = d["haber"].setdefault(g, {}); v.update(an=int(time.time()), deneme=v.get("deneme", 0) + 1, durum="cikti" if sonuc == "tam" else "olmadi")
         if sonuc == "hikaye": v["hikaye_ok"] = True  # yalnız Reels'i yeniden denenir
-        if sonuc: d["son"] = int(time.time())
+        if sonuc: d["son"] = int(time.time()); v.setdefault("ilk", int(time.time()))
     yaz(bitir); print("Haber:", ad, {"tam": "çıktı", "hikaye": "hikâyesi çıktı, Reels'i sonra denenecek"}.get(sonuc, "çıkmadı, sonraki çalışmada yeniden denenir"), f"{simdi():%H:%M}")
 
 
