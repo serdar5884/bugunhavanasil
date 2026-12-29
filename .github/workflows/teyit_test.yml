@@ -8,18 +8,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: AA sayfa yapısı
+      - name: AA akışında metin var mı
         run: |
           pip install -q -r requirements.txt
           python - <<'PY'
           import re, haber_bot as h
           from uyari_bot import http_get
-          x = [x for x in h.haberleri_cek() if x["kaynak"] == "AA"][0]
-          s = http_get(x["link"])
-          print("BOY", len(s), "P", len(re.findall(r"<p\b", s)), "articleBody", "articleBody" in s)
-          print("OZET", x["ozet"][:200])
-          kisa = re.sub(r"(?is)<(script|style|svg)\b.*?</\1>", " ", s)
-          anahtar = x["ozet"][:25]
-          for i in [m.start() for m in re.finditer(re.escape(anahtar), s)][:4]: print("YER", i, repr(s[max(0,i-250):i+200]))
-          for c in re.findall(r'class="([^"]*(?:detay|content|article|news|text|spot)[^"]*)"', kisa, re.I)[:40]: print("CLS", c)
+          xml = http_get(h.KAYNAKLAR[0][1])
+          o = re.findall(r"<(item|entry|haber)\b[^>]*>(.*?)</\1>", xml, re.S | re.I)
+          print("OGE", len(o), "ALANLAR", sorted(set(re.findall(r"<([\w:]+)", " ".join(b for _, b in o[:5])))))
+          for _, b in o[:3]: print("ORNEK", re.sub(r"\s+", " ", b)[:900])
+          L = [x for x in h.haberleri_cek() if x["kaynak"] == "AA"]
+          print("OZETLI", sum(len(x["ozet"]) > 60 for x in L), "/", len(L))
           PY
