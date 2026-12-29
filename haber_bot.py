@@ -321,6 +321,13 @@ def main():
         yeni_idler.append(haber_id)
         if bugun_sayi + len(yeni) >= GUNLUK_SINIR:
             break
+        if not a.demo:  # haberin metni iddiayı doğrulamıyorsa paylaşılmaz
+            import haber_teyit
+            sonuc = haber_teyit.teyit(x)
+            if sonuc is None:
+                yeni_idler.remove(haber_id)  # okunamadı / API hatası: sonraki çalışmada yeniden dene
+            if not sonuc:
+                continue
         yeni.append(anahtar)
         dosya = os.path.join(a.cikti, f"haber_{bugun.replace('-', '')}_{len(yeni)}_{hashlib.md5(anahtar.encode()).hexdigest()[:6]}.jpg")
         haber_gorseli(x, dosya)
