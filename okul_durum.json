@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T21:17:15.703068+03:00",
+ "_son_tarama": "2026-12-30T21:31:14.600629+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 34,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 53,
+    "kaynak_say": 59,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 142,
+    "kaynak_say": 157,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -405,7 +405,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 11,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -430,7 +430,9 @@
   "kapsam": {
    "Kars": {
     "tum": true,
-    "ilceler": [],
+    "ilceler": [
+     "Arpaçay"
+    ],
     "tum_acik": true,
     "ilce_sayi": 0,
     "siteler": [
@@ -439,9 +441,10 @@
      "Sözcü Gazetesi",
      "Türkiye Gazetesi",
      "Anadolu Ajansı",
-     "Hürriyet"
+     "Hürriyet",
+     "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 22,
+    "kaynak_say": 35,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -449,7 +452,7 @@
     "linkler": [
      "https://www.aa.com.tr/tr/gundem/karsta-kar-nedeniyle-egitime-bir-gun-ara-verildi/4176135"
     ],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true,
     "teyit": {
