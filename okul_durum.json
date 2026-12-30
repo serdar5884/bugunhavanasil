@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T23:31:20.113184+03:00",
+ "_son_tarama": "2026-12-30T23:45:56.743808+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 70,
+    "kaynak_say": 73,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 107,
+    "kaynak_say": 112,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 277,
+    "kaynak_say": 291,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -406,7 +406,7 @@
      "Habertürk",
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 24,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -430,9 +430,10 @@
   },
   "paylasilan": [
    "Hakkari (Hakkari Merkez, Yüksekova)",
-   "Kars"
+   "Kars",
+   "Muş (Malazgirt, Bulanık)"
   ],
-  "son": "2026-12-30T22:31:56.194749+03:00",
+  "son": "2026-12-30T23:45:56.743808+03:00",
   "kapsam": {
    "Kars": {
     "tum": true,
@@ -449,9 +450,10 @@
      "Anadolu Ajansı",
      "Hürriyet",
      "İhlas Haber Ajansı",
-     "Cumhuriyet"
+     "Cumhuriyet",
+     "KARAR"
     ],
-    "kaynak_say": 161,
+    "kaynak_say": 179,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -485,7 +487,7 @@
      "Sabah",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 36,
+    "kaynak_say": 45,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -518,7 +520,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -542,7 +544,7 @@
      "İhlas Haber Ajansı",
      "Mynet"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -571,15 +573,17 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "gun:1"
+    ],
     "linkler": [],
     "tam_kaynak": false,
     "tasimali": false,
     "kesin": true
    }
   },
-  "sayi": 2
+  "sayi": 3
  }
 }
