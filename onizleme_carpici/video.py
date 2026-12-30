@@ -201,7 +201,10 @@ def kar(img, t):
 def kamera(t):
     """(harita x, harita y, ölçek, ekran y)"""
     genel = (xy(35.25, 0)[0], xy(0, 39.0)[1], 0.315 * (1 + 0.05 * t / UCUS), 1020)
-    dogu = (xy(42.05, 0)[0], xy(0, 39.45)[1], 0.84 + 0.02 * max(0, t - UCUS - .9), 900)
+    # karlı illerin tümü başlık ile sayaç arasına sığsın
+    xs = [p[0] for il in KARLI for r in HALKA[il] for p in r]; ys = [p[1] for il in KARLI for r in HALKA[il] for p in r]
+    olcek = min(960 / (max(xs) - min(xs)), 740 / (max(ys) - min(ys)), 1.0)
+    dogu = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, olcek * (1 + 0.012 * max(0, t - UCUS - .9)), 900)
     k = ease((t - UCUS) / 0.95)
     s = math.exp(math.log(genel[2]) * (1 - k) + math.log(dogu[2]) * k)
     return (genel[0] + (dogu[0] - genel[0]) * k, genel[1] + (dogu[1] - genel[1]) * k, s, genel[3] + (dogu[3] - genel[3]) * k)
@@ -227,6 +230,7 @@ def harita_ciz(img, t):
 
     def ekran(p): return ((p[0] - x0) * s, (p[1] - y0) * s)
     if UCUS + .6 < t < LISTE:
+        kutular = []  # yazılan il adları üst üste binmesin
         for i, il in enumerate(KARLI):
             e = t - IL_T[i]
             if e < 0: continue
@@ -235,6 +239,11 @@ def harita_ciz(img, t):
                 h = Image.new("RGBA", (W, H), (0, 0, 0, 0)); r = 30 + 260 * cik(e / .55)
                 ImageDraw.Draw(h).ellipse([x - r, y - r * EGIK, x + r, y + r * EGIK], outline=(190, 235, 255, int(255 * (1 - e / .55))), width=8)
                 img.alpha_composite(h)
+            ad = il.replace("i", "İ").upper(); gen = ImageDraw.Draw(img).textlength(ad, font=F(32)) + 36
+            for kay in (0, -52, 52, -104, 104):
+                kutu = (x - gen / 2, y + kay - 26, x + gen / 2, y + kay + 26)
+                if not any(kutu[0] < b[2] and b[0] < kutu[2] and kutu[1] < b[3] and b[1] < kutu[3] for b in kutular): break
+            kutular.append(kutu); y += kay
             serit(img, x, y, il.replace("i", "İ").upper(), F(32), zemin=(6, 22, 56, 235), olcek=max(.05, geri(e / .3)), pad=(16, 5))
 
 
