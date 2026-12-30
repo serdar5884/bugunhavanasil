@@ -21,6 +21,23 @@ jobs:
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
     steps:
       - uses: actions/checkout@v4
+      # Akşam ortak Reels'i (yarının, 17:30): bu akış cron-job.org ile her dakika çalıştığı için saatinde buradan tetiklenir.
+      # Bugün başladıysa (ortak_aksam_durum.json) ya da ortak akışı çalışıyorsa bir şey yapılmaz; 21:00'den sonra hiç tetiklenmez.
+      - name: Akşam ortak Reels zamanı mı? (17:00)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SD=$((10#$(TZ=Europe/Istanbul date +%H%M))); BUGUN=$(TZ=Europe/Istanbul date +%F)
+          if [ "$SD" -lt 1700 ] || [ "$SD" -ge 2100 ]; then exit 0; fi
+          DURUM=$(gh api "repos/$GITHUB_REPOSITORY/contents/ortak_aksam_durum.json?ref=main" -H "Accept: application/vnd.github.raw+json") || exit 1
+          OSON=$(printf '%s' "$DURUM" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('tarih','') if d.get('basladi') else '')")
+          if [ "$OSON" = "$BUGUN" ]; then exit 0; fi
+          YENI=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ortak_sabah.yml/runs?branch=main&per_page=10" \
+            --jq '[.workflow_runs[] | select(.status != "completed" or (.created_at | fromdateiso8601) > now - 600)] | length')
+          if [ "$YENI" = "0" ]; then
+            gh workflow run ortak_sabah.yml --ref main -f aksam=evet && echo "Akşam ortak Reels tetiklendi"
+          fi
       # Akşam 19:00-01:00 arası okul tatili 15 dakikada bir kontrol edilsin (Serdar, 30 Ara 2026). cron-job.org :00 ve :30'da
       # tam kontrolü başlatıyor; :15 ve :45'te buradan yalnız okul tatili kontrolü başlatılır. O sırada bir kontrol
       # çalışıyorsa ya da son 10 dakikada başladıysa bir şey yapılmaz.

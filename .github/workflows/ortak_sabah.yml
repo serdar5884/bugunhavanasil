@@ -1,9 +1,8 @@
 name: Ortak sayfaların il Reels'i (sabah 06:00, akşam 17:30 yarının)
 
 on:
-  # akşam: her gün 17:00'de başlar, videolar hazırlanınca 17:30'da yarının Reels'i ortak sayfalara gider (Serdar, 28 Ara 2026)
-  schedule:
-    - cron: "0 14 * * *"
+  # akşam: yorumlar.yml 17:00'de aksam=evet ile tetikler, videolar hazırlanınca 17:30'da yarının Reels'i ortak sayfalara gider.
+  # GitHub'ın kendi zamanlayıcısı (schedule) kullanılmıyor: saatlerce gecikip videoları gece 00:16'da paylaştı.
   # uyarilar.yml her gün 05:30'da (kaçarsa 06:00'da) tetikler; yetişmeyen sayfaları gunluk_hava.yml tamamlar
   workflow_dispatch:
     inputs:
@@ -15,16 +14,17 @@ permissions:
   contents: write
 
 concurrency:
-  group: ortak-${{ (inputs.aksam == 'evet' || github.event_name == 'schedule') && 'aksam' || 'sabah' }}
+  group: ortak-${{ inputs.aksam == 'evet' && 'aksam' || 'sabah' }}
   cancel-in-progress: false
 
 env:
   GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
-  D: ${{ inputs.deneme == 'evet' && '--deneme' || '' }} ${{ inputs.il && format('--il {0}', inputs.il) || '' }} ${{ (inputs.aksam == 'evet' || github.event_name == 'schedule') && '--aksam' || '' }}
-  SAAT: ${{ (inputs.aksam == 'evet' || github.event_name == 'schedule') && '17:30' || '06:00' }}
+  D: ${{ inputs.deneme == 'evet' && '--deneme' || '' }} ${{ inputs.il && format('--il {0}', inputs.il) || '' }} ${{ inputs.aksam == 'evet' && '--aksam' || '' }}
+  SAAT: ${{ inputs.aksam == 'evet' && '17:30' || '06:00' }}
 
 jobs:
   ortak:
+    if: github.event_name == 'workflow_dispatch'  # gecikmiş eski bir zamanlayıcı olayı gelirse hiçbir şey paylaşmasın
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
