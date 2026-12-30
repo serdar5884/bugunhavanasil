@@ -1,0 +1,53 @@
+name: Çarpıcı video (havaya göre, günde en fazla bir)
+
+on:
+  # 12:00'den sonraki ilk uyarı kontrolü tetikler (uyarilar.yml); elle de çalıştırılabilir
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carpici
+  cancel-in-progress: false
+
+env:
+  IG_TOKEN: ${{ secrets.IG_TOKEN }}
+  IG_USER_ID: ${{ secrets.IG_USER_ID }}
+  GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+
+jobs:
+  carpici:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kurulum
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+      - name: Videoyu üret
+        run: python -u carpici.py uret
+      - name: Kaydet (paylaşımdan önce; aynı video iki kez çıkmasın)
+        run: |
+          git config user.name "hava-bot"
+          git config user.email "hava-bot@users.noreply.github.com"
+          git add carpici_durum.json
+          git add -A yayin/carpici 2>/dev/null || true
+          git reset -q -- 'yayin/carpici/*.mp4' 2>/dev/null || true
+          git commit -qm "Çarpıcı video $(date +%F_%H%M)" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && exit 0; sleep $((RANDOM % 5 + 2)); done
+          exit 1
+      - name: Instagram'a paylaş (Reels + hikâye)
+        if: ${{ env.IG_TOKEN != '' }}
+        run: python -u carpici.py paylas
+      - name: Sonucu kaydet
+        if: always()
+        run: |
+          git add carpici_durum.json
+          git commit -qm "Çarpıcı video sonucu $(date +%F_%H%M)" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase --autostash -q origin main && git push -q && break; sleep $((RANDOM % 5 + 2)); done
