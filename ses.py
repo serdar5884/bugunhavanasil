@@ -35,21 +35,16 @@ def konus(metin, yol):
     return yol, sure(yol)
 
 
-def karsilama(sayfa):
-    """Ortak sayfanın videosu kendi adıyla karşılar (Serdar, 30 Ara 2026). Ad karsilama.json'da; yoksa karşılama yok."""
+def takip_sozu(sayfa):
+    """Ortak sayfanın videosu kendi adıyla takip çağrısıyla biter (Serdar, 30 Ara 2026). Ad sayfa_adlari.json'da; yoksa söz yok."""
     import json
     try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "karsilama.json"), encoding="utf-8") as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sayfa_adlari.json"), encoding="utf-8") as f:
             ad = json.load(f).get(sayfa)
     except (OSError, ValueError) as e:
-        print("Karşılama adları okunamadı:", e)
+        print("Sayfa adları okunamadı:", e)
         return ""
-    return f"{ad} sayfamıza hoş geldiniz. " if ad else ""
-
-
-def takip_sozu(sayfa):
-    """Karşılaması olan ortak sayfanın videosu bu sözle biter (Serdar, 30 Ara 2026)."""
-    return " Sayfamızı takip etmeyi unutmayın." if karsilama(sayfa) else ""
+    return f" {ad} sayfasını takip etmeyi ve paylaşmayı unutmayın." if ad else ""
 
 
 def okunur(metin):
