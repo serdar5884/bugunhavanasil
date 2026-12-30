@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T09:01:39.997890+03:00",
+ "_son_tarama": "2026-12-30T19:01:47.369779+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -281,7 +281,8 @@
   "iller": {
    "Sivas": "Google Haberler: Sivas'ın Zara ilçesinde eğitime 1 gün ara verildi",
    "Van": "Google Haberler: Başkale’de taşımalı eğitime 1 gün ara verildi",
-   "Tunceli": "Google Haberler: Tunceli’nin bazı ilçelerinde eğitime ara verildi"
+   "Tunceli": "Google Haberler: Tunceli’nin bazı ilçelerinde eğitime ara verildi",
+   "Bayburt": "Google Haberler: Aydıntepe'de taşımalı eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Sivas (Zara)",
@@ -301,9 +302,10 @@
      "AA",
      "Anadolu Ajansı",
      "CNN Türk",
-     "Sözcü Gazetesi"
+     "Sözcü Gazetesi",
+     "Gazete Duvar"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -333,9 +335,11 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "Anadolu Ajansı",
+     "Gazete Duvar"
     ],
-    "kaynak_say": 11,
+    "kaynak_say": 15,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -358,9 +362,12 @@
      "Haber Global",
      "Habertürk",
      "İhlas Haber Ajansı",
-     "Sabah"
+     "Sabah",
+     "Anadolu Ajansı",
+     "Cumhuriyet",
+     "Gazete Duvar"
     ],
-    "kaynak_say": 19,
+    "kaynak_say": 33,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -387,6 +394,27 @@
      "kaynak": "haberturk.com",
      "link": "https://www.haberturk.com/gundem/tunceli-ovacik-ta-okullara-kar-tatili-3938840"
     }
+   },
+   "Bayburt": {
+    "tum": false,
+    "ilceler": [
+     "Aydıntepe"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": true,
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": true,
+    "kesin": true
    }
   },
   "sayi": 2
