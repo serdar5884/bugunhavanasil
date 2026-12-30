@@ -136,7 +136,7 @@ def _kare(a): ciz(*a)
 
 def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
     """<Sayfa ilçesi>_<tarih>.mp4/.txt/_kapak.jpg (sesli, müzikli); döner: mp4 yolu"""
-    from ses import ses_hazirla, gerekli_sure, sesli_ekle
+    from ses import ses_hazirla, gerekli_sure, sesli_ekle, karsilama
     S = SAYFALAR[sayfa]; ort = json.load(open("ortaklar.json", encoding="utf-8")).get(S["ilce"], [])
     r = renk_sirasi.renk(sayfa, ort, tarih)  # renk her gün sırayla döner; sırada olmayan (teklif örneği) kendi renginde kalır
     if r: S = renk_sirasi.ilce_tema(S, r); print(f"@{sayfa}: {r}")
@@ -146,7 +146,8 @@ def uret(sayfa, g, tarih, cikti, sure=6, fps=30):
     shutil.copy(isler[0][3], yol); shutil.copy(isler[0][3], yol[:-4] + "_kapak.jpg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", f"{tmp}/k%03d.jpg", "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", "21", "-pix_fmt", "yuv420p", yol[:-4] + "_hareketli.mp4"], check=True); shutil.rmtree(tmp)
-    metin = yorum(S.get("tam", S["ilce"]), g, tarih, S.get("yarin")); okunan = I.emojisiz(metin); ses, vs = None, 12
+    metin = yorum(S.get("tam", S["ilce"]), g, tarih, S.get("yarin")); okunan = karsilama(sayfa) + I.emojisiz(metin); ses, vs = None, 12
+    print("Ses:", okunan)
     try:
         ses = ses_hazirla(okunan, yol[:-4] + "_yorum.mp3"); vs = gerekli_sure(ses[1]) if ses else 12
     except Exception as e: print("Sesli yorum hazırlanamadı:", e)

@@ -102,7 +102,7 @@ def il_uret(il):
                             "--tarih", (simdi().date() + datetime.timedelta(days=KAYMA)).isoformat()] + (["--yarin"] if AKSAM else []))
         if r.returncode: print(f"{il} görseli üretilemedi")
         return
-    r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if KAYMA else "1", "--video", "--varyant", str(n), "--cikti", kl])
+    r = subprocess.run([sys.executable, "-u", "il_ozel.py", "--il", il, "--gun", "2" if KAYMA else "1", "--video", "--varyant", str(n), "--cikti", kl, "--karsilama"])
     if r.returncode: print(f"{il} görseli üretilemedi")
     for k, sayfa in enumerate(ort):  # kendi video tasarımı olan sayfa (@kayseri38haber); üretilemezse kartlı videosu kalır
         if sayfa in BOLGE_VIDEO:
