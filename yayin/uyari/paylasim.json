@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "gorsel": "yayin/uyari/haber_20261230_1_20084d.jpg",
+  "tur": "hikaye",
+  "anons": "Son dakika! Tunceli'de kar yağışı etkili oluyor. Bölgedeyseniz resmi kurumların uyarılarını takip edin.",
+  "hareket": "kar",
+  "caption": "🔴 SON DAKİKA | Tunceli: Kar\nHaber kaynağı: AA",
+  "haber": {
+   "baslik": [
+    "TUNCELİ'DE",
+    "KAR HABERİ!"
+   ],
+   "serit": "HAVA HABERİ",
+   "anons": "Son dakika!",
+   "tarih": "2026-12-30",
+   "sahne": "karli",
+   "cumleler": [
+    "Tunceli'de kar yağışı etkili oluyor.",
+    "Bölgedeyseniz resmi kurumların uyarılarını takip edin."
+   ],
+   "vurgu": [
+    "Tunceli"
+   ],
+   "kutu_baslik": "",
+   "kutular": [],
+   "ikon": "kar",
+   "kaynak": "Haber kaynağı: AA · 30.12.2026 08:53"
+  }
+ }
+]
