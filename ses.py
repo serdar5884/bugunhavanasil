@@ -35,6 +35,18 @@ def konus(metin, yol):
     return yol, sure(yol)
 
 
+def karsilama(sayfa):
+    """Ortak sayfanın videosu kendi adıyla karşılar (Serdar, 30 Ara 2026). Ad karsilama.json'da; yoksa karşılama yok."""
+    import json
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "karsilama.json"), encoding="utf-8") as f:
+            ad = json.load(f).get(sayfa)
+    except (OSError, ValueError) as e:
+        print("Karşılama adları okunamadı:", e)
+        return ""
+    return f"{ad} sayfamıza hoş geldiniz. " if ad else ""
+
+
 def okunur(metin):
     """Hava yorumunu sese uygun yazıya çevirir: 0°/-3° -> 0 derece ile eksi 3 derece."""
     import re

@@ -15,17 +15,19 @@ for il in iller:
     son = f"yayin/il_ozel/{il}/son.txt"
     if not os.path.exists(son):
         continue
+    ort = json.load(open("ortaklar.json", encoding="utf-8")).get(il, []) if os.path.exists("ortaklar.json") else []
+    lst = f"yayin/il_ozel/{il}/liste.txt"
+    varyant = open(lst).read().split() if os.path.exists(lst) else [open(son).read().strip()]
+    ekler = [x for x in iller[il] if x not in ort or x in HIKAYE_AYRI]
     jpg = open(son).read().strip()
+    if ekler and len(varyant) > len(ort):  # ortak sayfa adıyla karşılamayan ek video
+        jpg = varyant[len(ort)]
     mp4, kapak = jpg[:-4] + ".mp4", jpg[:-4] + "_kapak.jpg"
     if os.path.exists(mp4):
         shutil.copy(mp4, os.path.join(tmp, f"{il}_hikaye.mp4")); var.append(f"{il}_hikaye.mp4")
     if os.path.exists(kapak):
         shutil.copy(kapak, os.path.join(tmp, f"{il}_hikaye.jpg")); var.append(f"{il}_hikaye.jpg")
     # sayfaya özel tasarım: <sayfa>_hikaye.mp4/jpg (sırası: ortaklar.json'daki yeri ya da onlardan sonra gelen ek varyant)
-    ort = json.load(open("ortaklar.json", encoding="utf-8")).get(il, []) if os.path.exists("ortaklar.json") else []
-    lst = f"yayin/il_ozel/{il}/liste.txt"
-    varyant = open(lst).read().split() if os.path.exists(lst) else [jpg]
-    ekler = [x for x in iller[il] if x not in ort or x in HIKAYE_AYRI]
     for sayfa in iller[il]:
         i = len(ort) + ekler.index(sayfa) if sayfa in ekler else ort.index(sayfa)
         if i >= len(varyant):
