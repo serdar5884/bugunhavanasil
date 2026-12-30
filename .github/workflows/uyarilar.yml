@@ -129,6 +129,11 @@ jobs:
           if [ "$SAAT" -ge 17 ] && [ "$SAAT" -lt 20 ] && [ "$LSON" != "$BUGUN" ]; then
             gh workflow run liste.yml --ref main && echo "Liste Reels'i tetiklendi"
           else echo "Liste zamanı değil ($SAAT son=$LSON)"; fi
+          # Çarpıcı video (Serdar, 31 Ara 2026): 12:00-18:00 arası; o gün paylaşılıp paylaşılmayacağına carpici.py havaya göre karar verir
+          CSON=$(python -c "import json;d=json.load(open('carpici_durum.json'));print(d.get('gun','') if d.get('durum') in ('cikti','deneniyor','atlandi') or d.get('deneme',0)>=3 else '')" 2>/dev/null || echo "")
+          if [ "$SAAT" -ge 12 ] && [ "$SAAT" -lt 18 ] && [ "$CSON" != "$BUGUN" ]; then
+            gh workflow run carpici.yml --ref main && echo "Çarpıcı video tetiklendi"
+          else echo "Çarpıcı video zamanı değil ($SAAT son=$CSON)"; fi
           SSON=$(python -c "import json;print(json.load(open('soguk_durum.json')).get('son',''))" 2>/dev/null || echo "")
           if [ "$SAAT" -ge "$([[ "$BUGUN" < 2026-12-27 ]] && echo 20 || echo 19)" ] && [ "$SAAT" -lt 23 ] && [ "$SSON" != "$BUGUN" ]; then
             gh workflow run soguk.yml --ref main && echo "Bu gece donacak iller tetiklendi"

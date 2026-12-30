@@ -1,5 +1,6 @@
-"""Çarpıcı Reels örneği: "Yılbaşında kar". Harita (Natural Earth, kamu malı), kar ve sesler burada çizilir/üretilir.
-python video.py REPO CIKTI [--kare 0,45,...]"""
+"""Çarpıcı Reels (Serdar, 30-31 Ara 2026): harita, dev başlık, karlı/yağışlı iller tek tek, en soğuk/sıcak 5 il.
+Verisini ve zaman çizelgesini carpici.py hazırlar ($CARPICI_IS/veri.json, zaman.json). Harita: veri/il_sinirlari.json (Natural Earth, kamu malı).
+  CARPICI_IS=klasor python carpici_video.py . cikti.mp4 [--kare 0,45]"""
 import json, math, os, random, subprocess, sys, wave, multiprocessing
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
@@ -11,6 +12,7 @@ SARI, BEYAZ, KIRMIZI, BUZ = (255, 214, 10), (255, 255, 255), (232, 24, 46), (120
 IS = os.environ["CARPICI_IS"]  # veri_cek.py ve ses_kur.py çıktıları
 VERI = json.load(open(f"{IS}/veri.json"))
 TUM = VERI["iller"]
+T = VERI["metin"]  # başlıklar
 ZAMAN = json.load(open(f"{IS}/zaman.json"))
 
 
@@ -81,22 +83,28 @@ def harita_taban():
     return img
 
 
+PARCA = {"kar": ((90, 205, 255), (52, 140, 200), [(255, 255, 255), (214, 240, 255), (150, 208, 248)]),
+         "yagmur": ((40, 230, 220), (10, 120, 130), [(190, 255, 246), (90, 224, 214), (30, 176, 188)]),
+         "sicak": ((255, 140, 40), (170, 60, 10), [(255, 232, 150), (255, 168, 60), (240, 98, 30)])}
+ISIK, YAN, USTRENK = PARCA[VERI["renk"]]
+
+
 def il_katman(il):
-    """Karlı il: kabaran, parlayan buz beyazı parça. Döner: (görüntü, sol, üst)"""
+    """Öne çıkan il: kabaran, parlayan parça. Döner: (görüntü, sol, üst)"""
     rs = HALKA[il]; xs = [p[0] for r in rs for p in r]; ys = [p[1] for r in rs for p in r]
     x0, y0, x1, y1 = int(min(xs)) - 70, int(min(ys)) - 100, int(max(xs)) + 70, int(max(ys)) + 90
     w, h = x1 - x0, y1 - y0
     yerel = [[(x - x0, y - y0) for x, y in r] for r in rs]
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     g = Image.new("RGBA", (w, h), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
-    for r in yerel: gd.polygon([(x, y - 14) for x, y in r], fill=(90, 205, 255, 255))
+    for r in yerel: gd.polygon([(x, y - 14) for x, y in r], fill=ISIK + (255,))
     img.alpha_composite(g.filter(ImageFilter.GaussianBlur(24)))
     d = ImageDraw.Draw(img)
     for k in range(20, -31, -3):
-        for r in yerel: d.polygon([(x, y + k) for x, y in r], fill=(52, 140, 200, 255))
+        for r in yerel: d.polygon([(x, y + k) for x, y in r], fill=YAN + (255,))
     mask = Image.new("L", (w, h), 0); md = ImageDraw.Draw(mask)
     for r in yerel: md.polygon([(x, y - 30) for x, y in r], fill=255)
-    img.paste(grad(w, h, [(255, 255, 255), (214, 240, 255), (150, 208, 248)]), (0, 0), mask)
+    img.paste(grad(w, h, USTRENK), (0, 0), mask)
     d = ImageDraw.Draw(img)
     for r in yerel: d.line([(x, y - 30) for x, y in r + r[:1]], fill=(255, 255, 255, 255), width=5)
     return img, x0, y0
@@ -104,8 +112,9 @@ def il_katman(il):
 
 TABAN = harita_taban()
 KARLI = ZAMAN["karli"]  # kuzeyden güneye, seslendirme sırası
-SOGUK = [TUM[il] for il in VERI["soguk"]]
-N_KAR = len(KARLI)
+SIRA = [TUM[il] for il in VERI["sira"]]
+ALAN = VERI["alan"]  # "min" ya da "max"
+ETIKETLI = VERI["etiketli"]
 KATMAN = {il: il_katman(il) for il in KARLI}
 MERKEZ = {il: merkez(il) for il in KARLI}
 
@@ -155,7 +164,7 @@ def serit(img, cx, cy, metin, f, zemin=KIRMIZI, renk=BEYAZ, olcek=1.0, pad=(34, 
 UCUS, LISTE, SON, SURE, CIP = (ZAMAN[k] for k in ("ucus", "liste", "son", "sure", "cip"))
 IL_T = ZAMAN["il"]
 KART_T = ZAMAN["kart"]  # 5. sıradan 1. sıraya
-assert len(IL_T) == N_KAR
+assert len(IL_T) == len(KARLI)
 VURUS = [(0.0, 1.0), (LISTE, .7), (KART_T[-1], 1.0), (SON, .6)]
 
 FON = grad(W, H, [(3, 8, 28), (9, 28, 70), (16, 54, 108), (5, 16, 44), (2, 6, 20)])
@@ -188,6 +197,17 @@ KAR = []
 for adet, r, alfa, blur, hiz in ((230, 2.5, 140, .5, 150), (90, 5, 200, 1, 320), (22, 14, 130, 6, 620), (7, 34, 90, 16, 900)):
     k = tane(r, alfa, blur)
     KAR += [(k, rnd.random() * (W + 200) - 100, rnd.random() * (H + 120), hiz * rnd.uniform(.8, 1.25), rnd.random() * 6.3, rnd.uniform(10, 45)) for _ in range(adet)]
+
+
+def parcacik(img, t):
+    if VERI["parcacik"] == "yagmur":
+        k = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(k)
+        for _, x, y, hiz, faz, sal in KAR:
+            yy = (y + hiz * 4.5 * t) % (H + 120) - 60; boy = 14 + hiz / 14
+            d.line([x, yy, x - boy * .25, yy + boy], fill=(190, 225, 255, 120), width=2 if hiz < 500 else 4)
+        img.alpha_composite(k)
+    elif VERI["parcacik"] == "kar":
+        kar(img, t)
 
 
 def kar(img, t):
@@ -229,7 +249,7 @@ def harita_ciz(img, t):
     bindir(img, olcekli, int((sol - x0) * s), int((ust - y0) * s))
 
     def ekran(p): return ((p[0] - x0) * s, (p[1] - y0) * s)
-    if UCUS + .6 < t < LISTE:
+    if ETIKETLI and UCUS + .6 < t < LISTE:
         kutular = []  # yazılan il adları üst üste binmesin
         for i, il in enumerate(KARLI):
             e = t - IL_T[i]
@@ -252,17 +272,17 @@ def ust_baslik(img, t):
         cikis = ease((t - UCUS) / .3)
         dy = -520 * cikis
         o = 1.0 + .03 * (1 - cik(t / .22))
-        serit(img, W / 2, 250 + dy, "31 ARALIK · PERŞEMBE", F(44), olcek=o)
-        buyuk_yazi(img, W / 2, 410 + dy, "YILBAŞINDA", 164, BEYAZ, o)
+        serit(img, W / 2, 250 + dy, T["cip"], F(44), olcek=o)
+        buyuk_yazi(img, W / 2, 410 + dy, T["baslik1"], 164, BEYAZ, o)
         o2 = 1.0 + .18 * max(0, math.sin(math.pi * min(1, max(0, (t - .1) / .3))))
-        buyuk_yazi(img, W / 2, 600 + dy, "KAR VAR!", 225, SARI, o2)
+        buyuk_yazi(img, W / 2, 600 + dy, T["baslik2"], 225, SARI, o2)
         if t >= CIP:
-            serit(img, W / 2, 1420 - dy * .6, f"{N_KAR} İLDE KAR BEKLENİYOR", F(56), zemin=SARI, renk=(10, 16, 40), olcek=max(.05, geri((t - CIP) / .35)))
+            serit(img, W / 2, 1420 - dy * .6, T["serit"], F(56), zemin=SARI, renk=(10, 16, 40), olcek=max(.05, geri((t - CIP) / .35)))
     elif t < LISTE:
         e = t - UCUS - .25
         o = max(.05, geri(e / .35))
-        serit(img, W / 2, 255, "YILBAŞINDA", F(46), olcek=o)
-        buyuk_yazi(img, W / 2, 385, "KAR BEKLENEN İLLER", 92, BEYAZ, o)
+        serit(img, W / 2, 255, T["ust"], F(46), olcek=o)
+        buyuk_yazi(img, W / 2, 385, T["liste"], 92, BEYAZ, o)
         n = sum(t >= x for x in IL_T)
         if n:
             son = t - IL_T[n - 1]
@@ -272,13 +292,13 @@ def ust_baslik(img, t):
 def liste_sahne(img, t):
     img.alpha_composite(Image.new("RGBA", (W, H), (2, 8, 28, int(205 * ease((t - LISTE) / .3)))))
     o = 1 + .5 * (1 - cik((t - LISTE) / .22))
-    buyuk_yazi(img, W / 2, 300, "EN SOĞUK", 150, BEYAZ, o)
+    buyuk_yazi(img, W / 2, 300, T["sira"], 150, BEYAZ, o)
     buyuk_yazi(img, W / 2, 462, "5 İL", 170, BUZ, o)
     for adim in range(5):
         sira = 4 - adim  # 0 = en soğuk
         e = t - KART_T[adim]
         if e < 0: continue
-        v = SOGUK[sira]; ilk = sira == 0
+        v = SIRA[sira]; ilk = sira == 0
         yk = 168 if ilk else 136
         y = 580 if ilk else 580 + 188 + (sira - 1) * 156
         x = int(90 + 1100 * (1 - cik(e / .3)))
@@ -289,11 +309,15 @@ def liste_sahne(img, t):
         zem = (232, 246, 255, 255) if ilk else (14, 40, 88, 245)
         ana = (6, 22, 56) if ilk else BEYAZ
         d.rounded_rectangle([14, 14, 886, yk + 14], 30, fill=zem)
-        pay = max(.18, min(1, -v["min"] / -SOGUK[0]["min"]))
+        uclar = [x[ALAN] for x in SIRA]; yay = max(1, max(uclar) - min(uclar))
+        pay = 1 - .45 * abs(v[ALAN] - SIRA[0][ALAN]) / yay
         d.rounded_rectangle([40, yk - 10, 40 + int(820 * pay * cik(e / .6)), yk + 2], 6, fill=(28, 150, 235) if ilk else BUZ)
         d.text((52, yk / 2 + 8), f"{sira + 1}", font=F(58), fill=(28, 120, 210) if ilk else SARI, anchor="lm")
-        d.text((130, yk / 2 + 8), v["il"].replace("i", "İ").upper(), font=F(74 if ilk else 60), fill=ana, anchor="lm")
-        derece = round(v["min"] * cik(e / .45))
+        ad = v["il"].replace("i", "İ").upper(); boy = 74 if ilk else 60
+        yer = 860 - 130 - d.textlength(f"{v[ALAN]}°", font=F(108 if ilk else 82)) - 24  # uzun il adı dereceye binmesin
+        if d.textlength(ad, font=F(boy)) > yer: boy = int(boy * yer / d.textlength(ad, font=F(boy)))
+        d.text((130, yk / 2 + 8), ad, font=F(boy), fill=ana, anchor="lm")
+        derece = round(v[ALAN] * cik(e / .45))
         d.text((860, yk / 2 + 8), f"{derece}°", font=F(108 if ilk else 82), fill=(12, 96, 200) if ilk else BUZ, anchor="rm")
         bindir(img, k, x, y)
 
@@ -321,11 +345,11 @@ def kare(n):
     t = n / FPS
     img = FON.copy()
     harita_ciz(img, t)
-    kar(img, t)
+    parcacik(img, t)
     if t < LISTE: ust_baslik(img, t)
     elif t < SON: liste_sahne(img, t)
     else: son_sahne(img, t)
-    img.alpha_composite(BUZKENAR)
+    if VERI["parcacik"] == "kar": img.alpha_composite(BUZKENAR)
     yazi(img, (W / 2, 1530), f"Kaynak: MGM · {VERI['alindi']} tahmini", F(30, "Bold"), (210, 228, 250))
     # flaş ve sarsıntı
     for vt, g in VURUS:
