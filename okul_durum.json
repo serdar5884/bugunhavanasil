@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T22:31:56.194749+03:00",
+ "_son_tarama": "2026-12-30T22:46:42.888495+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 54,
+    "kaynak_say": 58,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 83,
+    "kaynak_say": 89,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 217,
+    "kaynak_say": 232,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -403,9 +403,10 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 15,
+    "kaynak_say": 17,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -422,7 +423,9 @@
  "2026-12-31": {
   "iller": {
    "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime bir gün ara verildi",
-   "Hakkari": "Google Haberler: Hakkari'de eğitime 1 gün ara verildi"
+   "Hakkari": "Google Haberler: Hakkari'de eğitime 1 gün ara verildi",
+   "Şırnak": "Google Haberler: Şırnak'ın Beytüşşebap ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
+   "Muş": "Google Haberler: Muş'ta iki ilçede eğitime ara verildi Malazgirt'te motosikletlerin trafiğe çıkışı yasaklan"
   },
   "paylasilan": [
    "Hakkari (Hakkari Merkez, Yüksekova)",
@@ -447,7 +450,7 @@
      "İhlas Haber Ajansı",
      "Cumhuriyet"
     ],
-    "kaynak_say": 93,
+    "kaynak_say": 109,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -479,7 +482,7 @@
      "Habertürk",
      "Anadolu Ajansı"
     ],
-    "kaynak_say": 7,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -500,6 +503,59 @@
      "kaynak": "https://www.sondakika.com/egitim/haber-hakkari-valiligi-kar-nedeniyle-merkez-ve-yuksekova-20577019/",
      "not": "Hakkari Valiliği, 31 Aralık 2026 Perşembe günü için Hakkari merkez ve Yüksekova'daki tüm resmi ve özel eğitim kurumlarında eğitime 1 gün ara verdiğini duyurdu. Çukurca'da yalnızca taşımalı eğitim tatil edildi. Karar il genelini kapsamıyor. Haberler.com'daki 'karar yok' haberi daha eski bir saate ait ve bu karardan önce yazılmış.",
      "zaman": "2026-12-30T22:31:56.194749+03:00"
+    }
+   },
+   "Şırnak": {
+    "tum": false,
+    "ilceler": [
+     "Beytüşşebap"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Muş": {
+    "tum": false,
+    "ilceler": [
+     "Malazgirt",
+     "Bulanık"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk",
+     "www.iha.com.tr"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.haberler.com/egitim/mus-ta-bulanik-ve-malazgirt-te-kar-ve-buzlanma-20577094-haberi/"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Malazgirt",
+      "Bulanık"
+     ],
+     "kaynak": "https://www.haberler.com/egitim/mus-ta-bulanik-ve-malazgirt-te-kar-ve-buzlanma-20577094-haberi/",
+     "not": "Bulanık ve Malazgirt kaymakamlıkları, 31 Aralık 2026 Perşembe günü ilçe genelindeki tüm resmî ve özel eğitim kurumlarında eğitime 1 gün ara verdi. Malazgirt Kaymakamlığı bunu kendi duyurusunda da belirtti. Karar il geneli değil, yalnızca bu iki ilçe için geçerli. Muş Valiliği il geneli için tatil açıklamadı. Haberde Bulanık da var, yani kapsam sizin bulduğunuz Malazgirt'ten geniş.",
+     "zaman": "2026-12-30T22:46:42.888495+03:00"
     }
    }
   },
