@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T22:46:42.888495+03:00",
+ "_son_tarama": "2026-12-30T23:01:33.422576+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 58,
+    "kaynak_say": 62,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 89,
+    "kaynak_say": 95,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 232,
+    "kaynak_say": 247,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -406,7 +406,7 @@
      "Habertürk",
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 19,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -425,7 +425,8 @@
    "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime bir gün ara verildi",
    "Hakkari": "Google Haberler: Hakkari'de eğitime 1 gün ara verildi",
    "Şırnak": "Google Haberler: Şırnak'ın Beytüşşebap ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
-   "Muş": "Google Haberler: Muş'ta iki ilçede eğitime ara verildi Malazgirt'te motosikletlerin trafiğe çıkışı yasaklan"
+   "Muş": "Google Haberler: Muş'ta iki ilçede eğitime ara verildi Malazgirt'te motosikletlerin trafiğe çıkışı yasaklan",
+   "Ağrı": "Google Haberler: Ağrı'da kar yağışı nedeniyle merkez ve 4 ilçede eğitime ara verildi"
   },
   "paylasilan": [
    "Hakkari (Hakkari Merkez, Yüksekova)",
@@ -450,7 +451,7 @@
      "İhlas Haber Ajansı",
      "Cumhuriyet"
     ],
-    "kaynak_say": 109,
+    "kaynak_say": 127,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -480,9 +481,11 @@
     "ilce_sayi": 0,
     "siteler": [
      "Habertürk",
-     "Anadolu Ajansı"
+     "Anadolu Ajansı",
+     "Sabah",
+     "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -515,7 +518,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -535,9 +538,10 @@
     "ilce_sayi": 0,
     "siteler": [
      "Habertürk",
-     "www.iha.com.tr"
+     "www.iha.com.tr",
+     "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -557,6 +561,22 @@
      "not": "Bulanık ve Malazgirt kaymakamlıkları, 31 Aralık 2026 Perşembe günü ilçe genelindeki tüm resmî ve özel eğitim kurumlarında eğitime 1 gün ara verdi. Malazgirt Kaymakamlığı bunu kendi duyurusunda da belirtti. Karar il geneli değil, yalnızca bu iki ilçe için geçerli. Muş Valiliği il geneli için tatil açıklamadı. Haberde Bulanık da var, yani kapsam sizin bulduğunuz Malazgirt'ten geniş.",
      "zaman": "2026-12-30T22:46:42.888495+03:00"
     }
+   },
+   "Ağrı": {
+    "tum": false,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 4,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
    }
   },
   "sayi": 2
