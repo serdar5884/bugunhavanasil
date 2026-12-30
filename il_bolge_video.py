@@ -219,7 +219,7 @@ def main():
     ap.add_argument("--gun", type=int, default=1); ap.add_argument("--veri"); ap.add_argument("--sessiz", action="store_true"); ap.add_argument("--kare"); ap.add_argument("--renk")
     a = ap.parse_args()
     import bolge_bot as bb, il_harita as ih
-    from ses import okunur, karsilama, takip_sozu
+    from ses import okunur, takip_sozu
     tarih = datetime.datetime.now(ih.TR).date() + datetime.timedelta(days=a.gun - 1); logo, yer = SAYFA[a.sayfa]["logo"], SAYFA[a.sayfa].get("logo_yer"); renk = a.renk or SAYFA[a.sayfa].get("renk")
     if a.veri: iv = json.load(open(a.veri, encoding="utf-8")); tarih = datetime.date.fromisoformat(iv.get("tarih") or tarih.isoformat())
     else:
@@ -230,7 +230,6 @@ def main():
     if eksik: raise SystemExit(f"tahmini olmayan ilçe: {eksik}")
     durum = {x: dict(v, kat=ih.kategori(v.get("hadise"))) for x, v in {M_: av.m, **av.v}.items()}
     mt = [okunur(x) for x in ih.metinler(a.il, tarih, durum, M_, grp, a.gun == 2)]
-    mt[0] = karsilama(a.sayfa) + mt[0]
     mt[-1] = mt[-1] + takip_sozu(a.sayfa)
     for x in mt: print("Ses:", x)
     if a.kare:

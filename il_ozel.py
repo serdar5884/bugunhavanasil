@@ -736,7 +736,7 @@ def main():
     ap.add_argument("--cikti", default="yayin/il_ozel")
     ap.add_argument("--video", action="store_true", help="Reels videosu da üret")
     ap.add_argument("--varyant", type=int, default=1, help="Kaç farklı gün (her ortak sayfaya ayrı içerik)")
-    ap.add_argument("--karsilama", action="store_true", help="k. video ortaklar.json'daki k. sayfayı adıyla karşılar")
+    ap.add_argument("--takip", action="store_true", help="k. video ortaklar.json'daki k. sayfanın takip çağrısıyla biter")
     a = ap.parse_args()
     os.makedirs(a.cikti, exist_ok=True)
     merkez, ilceler = demo_veri() if a.demo else veri_cek(a.il)
@@ -815,9 +815,9 @@ def main():
                     from ses import ses_hazirla, gerekli_sure
                     ym = emojisiz(hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
                                                              if tarih.isoformat() in v], tarih))
-                    if a.karsilama and k < len(ort):
-                        from ses import karsilama, takip_sozu
-                        ym = karsilama(ort[k]) + ym + takip_sozu(ort[k])
+                    if a.takip and k < len(ort):
+                        from ses import takip_sozu
+                        ym = ym + takip_sozu(ort[k])
                     print("Ses:", ym)
                     ses_h = ses_hazirla(ym, yol[:-4] + "_yorum.mp3")
                     if ses_h:

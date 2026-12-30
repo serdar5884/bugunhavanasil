@@ -20,7 +20,7 @@ for il in iller:
     varyant = open(lst).read().split() if os.path.exists(lst) else [open(son).read().strip()]
     ekler = [x for x in iller[il] if x not in ort or x in HIKAYE_AYRI]
     jpg = open(son).read().strip()
-    if ekler and len(varyant) > len(ort):  # ortak sayfa adıyla karşılamayan ek video
+    if ekler and len(varyant) > len(ort):  # bir ortak sayfanın takip çağrısını taşımayan ek video
         jpg = varyant[len(ort)]
     mp4, kapak = jpg[:-4] + ".mp4", jpg[:-4] + "_kapak.jpg"
     if os.path.exists(mp4):
