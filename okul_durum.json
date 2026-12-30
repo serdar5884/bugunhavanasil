@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T23:16:36.157900+03:00",
+ "_son_tarama": "2026-12-30T23:31:20.113184+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 66,
+    "kaynak_say": 70,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 101,
+    "kaynak_say": 107,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 262,
+    "kaynak_say": 277,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -406,7 +406,7 @@
      "Habertürk",
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 23,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -451,7 +451,7 @@
      "İhlas Haber Ajansı",
      "Cumhuriyet"
     ],
-    "kaynak_say": 145,
+    "kaynak_say": 161,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -485,7 +485,7 @@
      "Sabah",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 28,
+    "kaynak_say": 36,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -518,7 +518,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -542,7 +542,7 @@
      "İhlas Haber Ajansı",
      "Mynet"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -571,7 +571,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
