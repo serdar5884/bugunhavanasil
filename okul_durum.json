@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T08:31:52.947084+03:00",
+ "_son_tarama": "2026-12-30T09:01:39.997890+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -303,7 +303,7 @@
      "CNN Türk",
      "Sözcü Gazetesi"
     ],
-    "kaynak_say": 9,
+    "kaynak_say": 10,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -335,7 +335,7 @@
     "siteler": [
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 9,
+    "kaynak_say": 11,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -357,16 +357,20 @@
      "Ekonomim",
      "Haber Global",
      "Habertürk",
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "Sabah"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 19,
     "tasimali_kaynak": false,
-    "notlar": [],
+    "notlar": [
+     "tasimali",
+     "gun:1"
+    ],
     "linkler": [
      "https://www.haberturk.com/gundem/tunceli-ovacik-ta-okullara-kar-tatili-3938840"
     ],
     "tam_kaynak": true,
-    "tasimali": true,
+    "tasimali": false,
     "kesin": true,
     "teyit": {
      "dogru": true,
