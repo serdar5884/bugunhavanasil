@@ -4,7 +4,7 @@
 Kullanım: sivas_haber.py ornek klasor   (paylaşmaz)"""
 import datetime, json, os, re, sys
 import haber_kirmizi as hk
-from ses import SIVAS_KARSILAMA
+from ses import SIVAS_KAPANIS
 from hava_bot import HADISE
 
 TR = datetime.timezone(datetime.timedelta(hours=3))
@@ -12,8 +12,7 @@ KAR, KARMA, YAGMUR = {"kar"}, {"karla_yagmur"}, {"yagmur", "firtina"}  # karla k
 AYAZ = -10  # ayaz haberi: ilçelerin en az yarısında gece bu derece ve altı
 tip = lambda v: HADISE.get((v or {}).get("hadise") or "", ("", "bulut"))[1]
 SAYFA = dict(logo="sivasta.hava.nasil.png", hesap="@sivasta.hava.nasil", yorum="Hangi ilçedesin? Yorumlara yaz!", yapi="Sivas",
-             karsilama=SIVAS_KARSILAMA,
-             kapanis="Sivas'ta Hava Nasıl sayfasını takip etmeyi ve paylaşmayı unutmayın!")
+             kapanis=SIVAS_KAPANIS)
 AD = {"kar": "kar", "yagmur": "yağmur", "ayaz": "ayaz ve don"}
 
 

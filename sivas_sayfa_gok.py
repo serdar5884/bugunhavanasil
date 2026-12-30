@@ -470,8 +470,8 @@ def yorum_metni(veri, tarih):
 
 
 def okunacak_metin(yorum):
-    from ses import SIVAS_KARSILAMA, SIVAS_KAPANIS
-    return f"{SIVAS_KARSILAMA} {yorum} {SIVAS_KAPANIS}"
+    from ses import SIVAS_KAPANIS
+    return f"{yorum} {SIVAS_KAPANIS}"
 
 
 def canli(klasor):
