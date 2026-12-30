@@ -814,6 +814,9 @@ def main():
                     from ses import ses_hazirla, gerekli_sure
                     ym = emojisiz(hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
                                                              if tarih.isoformat() in v], tarih))
+                    if os.environ.get("KARSILAMA") and k == 0:  # örnek: seslendirme sayfanın adıyla başlar
+                        ym = f"{os.environ['KARSILAMA']} sayfamıza hoş geldiniz. " + ym
+                    print("Ses:", ym)
                     ses_h = ses_hazirla(ym, yol[:-4] + "_yorum.mp3")
                     if ses_h:
                         vsure = gerekli_sure(ses_h[1])
