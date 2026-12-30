@@ -1,51 +1,5 @@
 {
- "_son_tarama": "2026-12-30T23:45:56.743808+03:00",
- "2026-12-27": {
-  "iller": {
-   "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
-  },
-  "paylasilan": [],
-  "son": "",
-  "kapsam": {
-   "Van": {
-    "tum": false,
-    "ilceler": [
-     "Muradiye"
-    ],
-    "tum_acik": false,
-    "ilce_sayi": 0,
-    "siteler": [
-     "Cumhuriyet",
-     "Yeni Şafak",
-     "CNN Türk",
-     "A Haber",
-     "Habertürk",
-     "Ensonhaber",
-     "T24",
-     "Hürriyet",
-     "Milli Gazete"
-    ],
-    "kaynak_say": 196,
-    "tasimali_kaynak": false,
-    "notlar": [
-     "gun:4",
-     "gun:5"
-    ],
-    "linkler": [],
-    "tam_kaynak": true,
-    "tasimali": false,
-    "kesin": true,
-    "teyit": {
-     "dogru": false,
-     "kapsam": "yok",
-     "ilceler": [],
-     "kaynak": "https://www.aksam.com.tr/guncel/vanda-deprem-sonrasi-egitime-ara-muradiyede-okullar-4-gun-tatil-edildi/haber-1725613",
-     "not": "Muradiye Kaymakamlığı tatili 28, 29, 30 ve 31 Aralık için duyurdu (CNN Türk 1 Ocak'ı da sayıyor). 27 Aralık Pazar bu tarihlerin içinde değil. Bu yüzden 27 Aralık için tatil kararı teyit edilmedi.",
-     "zaman": "2026-12-27T08:01:28.687624+03:00"
-    }
-   }
-  }
- },
+ "_son_tarama": "2026-12-31T00:01:23.174024+03:00",
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
@@ -426,7 +380,8 @@
    "Hakkari": "Google Haberler: Hakkari'de eğitime 1 gün ara verildi",
    "Şırnak": "Google Haberler: Şırnak'ın Beytüşşebap ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
    "Muş": "Google Haberler: Muş'ta iki ilçede eğitime ara verildi Malazgirt'te motosikletlerin trafiğe çıkışı yasaklan",
-   "Ağrı": "Google Haberler: Ağrı'da kar yağışı nedeniyle merkez ve 4 ilçede eğitime ara verildi"
+   "Ağrı": "Google Haberler: Ağrı'da kar yağışı nedeniyle merkez ve 4 ilçede eğitime ara verildi",
+   "Van": "Google Haberler: Çaldıran’da okullar 1 gün tatil edildi"
   },
   "paylasilan": [
    "Hakkari (Hakkari Merkez, Yüksekova)",
@@ -453,7 +408,7 @@
      "Cumhuriyet",
      "KARAR"
     ],
-    "kaynak_say": 179,
+    "kaynak_say": 196,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -487,7 +442,7 @@
      "Sabah",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 45,
+    "kaynak_say": 54,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -520,7 +475,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 12,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -542,9 +497,10 @@
      "Habertürk",
      "www.iha.com.tr",
      "İhlas Haber Ajansı",
-     "Mynet"
+     "Mynet",
+     "Yeni Şafak"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 13,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -573,13 +529,33 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 6,
+    "kaynak_say": 8,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
     "linkler": [],
     "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": true
+   },
+   "Van": {
+    "tum": false,
+    "ilceler": [
+     "Çaldıran"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "İhlas Haber Ajansı"
+    ],
+    "kaynak_say": 1,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
    }
