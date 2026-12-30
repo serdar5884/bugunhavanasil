@@ -1,1 +1,98 @@
-[]
+[
+ {
+  "ek": [
+   "yayin/ulke/20270101_ayaz_iller_hikaye.jpg"
+  ],
+  "haber": {
+   "baslik": [
+    "AYAZ VE DON",
+    "GELİYOR!"
+   ],
+   "serit": "CUMA 18 İLDE AYAZ VE DON",
+   "anons": "Cuma 18 ilde ayaz ve don geliyor!",
+   "tarih": "2027-01-01",
+   "sahne": "bulutlu",
+   "cumleler": [
+    "MGM tahminlerine göre Cuma (1 Ocak) 18 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor.",
+    "En çok etkilenecek bölgeler: Doğu Anadolu (11 il) ve İç Anadolu (3 il).",
+    "En soğuk il Ardahan: -13°C.",
+    "Buzlanma ve don olaylarına karşı dikkatli olun."
+   ],
+   "vurgu": [
+    "Ardahan",
+    "18"
+   ],
+   "kutu_baslik": "En soğuk iller · Cuma gecesi",
+   "kutular": [
+    {
+     "ad": "Ardahan",
+     "ikon": "az_bulut",
+     "alt": "-13°"
+    },
+    {
+     "ad": "Kars",
+     "ikon": "az_bulut",
+     "alt": "-12°"
+    },
+    {
+     "ad": "Erzurum",
+     "ikon": "az_bulut",
+     "alt": "-10°"
+    },
+    {
+     "ad": "Hakkari",
+     "ikon": "az_bulut",
+     "alt": "-9°"
+    },
+    {
+     "ad": "Bitlis",
+     "ikon": "az_bulut",
+     "alt": "-8°"
+    },
+    {
+     "ad": "Ağrı",
+     "ikon": "az_bulut",
+     "alt": "-7°"
+    },
+    {
+     "ad": "Sivas",
+     "ikon": "az_bulut",
+     "alt": "-6°"
+    },
+    {
+     "ad": "Bayburt",
+     "ikon": "az_bulut",
+     "alt": "-6°"
+    },
+    {
+     "ad": "Gümüşhane",
+     "ikon": "az_bulut",
+     "alt": "-6°"
+    },
+    {
+     "ad": "Van",
+     "ikon": "az_bulut",
+     "alt": "-5°"
+    },
+    {
+     "ad": "Bingöl",
+     "ikon": "az_bulut",
+     "alt": "-4°"
+    },
+    {
+     "ad": "ve",
+     "alt": "7 il daha",
+     "one": true
+    }
+   ]
+  },
+  "gorsel": "yayin/ulke/20270101_ayaz_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20270101_ayaz.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "⚠️ AYAZ VE DON GELİYOR!\n\nMGM tahminlerine göre Cuma (1 Ocak) 18 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (11 il) ve İç Anadolu (3 il). En soğuk il Ardahan: -13°C. Buzlanma ve don olaylarına karşı dikkatli olun.\n\n📍 18 il: Ardahan, Kars, Erzurum, Hakkari, Bitlis, Ağrı, Sivas, Bayburt, Gümüşhane, Van, Bingöl, Iğdır, Muş, Nevşehir, Niğde, Bolu, Erzincan, Siirt\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #ayaz #don #buzlanma",
+  "anons": "Cuma 18 ilde ayaz ve don geliyor! MGM tahminlerine göre Cuma (1 Ocak) 18 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (11 il) ve İç Anadolu (3 il). En soğuk il Ardahan: -13°C. Buzlanma ve don olaylarına karşı dikkatli olun. 18 ilin listesi sonraki sayfada.",
+  "hareket": null,
+  "eklendi": 1798604485.628987,
+  "deneme": 0
+ }
+]
