@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T08:01:32.648422+03:00",
+ "_son_tarama": "2026-12-30T08:31:52.947084+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -280,12 +280,14 @@
  "2026-12-30": {
   "iller": {
    "Sivas": "Google Haberler: Sivas'ın Zara ilçesinde eğitime 1 gün ara verildi",
-   "Van": "Google Haberler: Başkale’de taşımalı eğitime 1 gün ara verildi"
+   "Van": "Google Haberler: Başkale’de taşımalı eğitime 1 gün ara verildi",
+   "Tunceli": "Google Haberler: Tunceli’nin bazı ilçelerinde eğitime ara verildi"
   },
   "paylasilan": [
-   "Sivas (Zara)"
+   "Sivas (Zara)",
+   "Tunceli (Ovacık)"
   ],
-  "son": "2026-12-30T00:01:21.208044+03:00",
+  "son": "2026-12-30T08:31:52.947084+03:00",
   "kapsam": {
    "Sivas": {
     "tum": false,
@@ -333,7 +335,7 @@
     "siteler": [
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 9,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -343,8 +345,46 @@
     "tam_kaynak": false,
     "tasimali": true,
     "kesin": true
+   },
+   "Tunceli": {
+    "tum": false,
+    "ilceler": [
+     "Ovacık"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 3,
+    "siteler": [
+     "Ekonomim",
+     "Haber Global",
+     "Habertürk",
+     "İhlas Haber Ajansı"
+    ],
+    "kaynak_say": 8,
+    "tasimali_kaynak": false,
+    "notlar": [],
+    "linkler": [
+     "https://www.haberturk.com/gundem/tunceli-ovacik-ta-okullara-kar-tatili-3938840"
+    ],
+    "tam_kaynak": true,
+    "tasimali": true,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Ovacık"
+     ],
+     "kaynak": "https://www.haberturk.com/gundem/tunceli-ovacik-ta-okullara-kar-tatili-3938840",
+     "not": "Tunceli Valiliği, 30 Aralık 2026 Çarşamba günü için Ovacık ilçesi genelinde eğitim ve öğretime 1 gün ara verildiğini duyurdu. Habertürk bunu aktardı. Pülümür ve Nazımiye'de yalnızca taşımalı eğitime ara verildi, bu yüzden tam tatil sayılmaz. İl geneli için tatil kararı yok.",
+     "zaman": "2026-12-30T08:31:52.947084+03:00"
+    },
+    "tam_metin": {
+     "metin": "Yapılan son meteorolojik değerlendirmeler doğrultusunda, etkili olan kar yağışı, olumsuz hava koşulları ile birlikte oluşabilecek buzlanma ve don tehlikesi nedeniyle, İlçe Umumi Hıfzıssıhha Kurulu kararlarıyla, 30 Aralık 2026 Çarşamba günü; Ovacık ilçemiz genelinde eğitim ve öğretime, Pülümür ve Nazımiye ilçelerimizde ise taşımalı eğitime, bir (1) gün süreyle ara verilmiştir. Ovacık ilçemizde ayrıca, kamu kurum ve kuruluşlarında görev yapan engelli ve hamile personel ile okul öncesi eğitim kurumlarına devam eden çocuğu bulunan kadın personel de aynı gün idari izinli sayılacaktır",
+     "kaynak": "haberturk.com",
+     "link": "https://www.haberturk.com/gundem/tunceli-ovacik-ta-okullara-kar-tatili-3938840"
+    }
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
