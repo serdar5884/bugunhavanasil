@@ -1,0 +1,29 @@
+name: Geçici örnek (Sivas karşılama sesi, paylaşım yok)
+on:
+  push:
+    branches: [sivas-karsilama]
+    paths: [.github/workflows/ornek_sivas.yml]
+permissions:
+  contents: write
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Örnek videoları üret
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+          TZ=Europe/Istanbul python -u sivas_sayfa_gok.py yayin/sivas_sayfa/veri.json /tmp/sabah video ses
+          TZ=Europe/Istanbul python -u il_harita.py --il Sivas --gun 2 --sarisiz --koyu-kart --hesap @sivasta.hava.nasil --veri yayin/sivas_aksam/veri.json --cikti /tmp/aksam
+          mkdir -p onizleme/sivas_karsilama
+          cp /tmp/sabah/sivas_gok.mp4 onizleme/sivas_karsilama/sabah.mp4
+          cp /tmp/aksam/reels.mp4 onizleme/sivas_karsilama/aksam.mp4
+      - name: Dala kaydet
+        run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          git add onizleme/sivas_karsilama && git commit -qm "Örnek videolar" && git push -q origin HEAD:sivas-karsilama
