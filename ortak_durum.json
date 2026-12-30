@@ -28,6 +28,10 @@
   "global.sivas.haber": {
    "durum": "paylasildi",
    "saat": "06:33"
+  },
+  "kayseri.guncelhaber38": {
+   "durum": "deneniyor",
+   "an": 1798601745
   }
  },
  "basladi": "05:31"
