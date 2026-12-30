@@ -469,6 +469,11 @@ def yorum_metni(veri, tarih):
     return emojisiz(hava_yorumu("Sivas", veri["merkez"], [{"il": a, **v[ts]} for a, v in veri["ilceler"].items() if ts in v], tarih)).strip()
 
 
+def okunacak_metin(yorum):
+    from ses import SIVAS_KARSILAMA, SIVAS_KAPANIS
+    return f"{SIVAS_KARSILAMA} {yorum} {SIVAS_KAPANIS}"
+
+
 def canli(klasor):
     """Bot: MGM'den bugünün Sivas verisini çeker; klasöre reels.mp4, reels_kapak.jpg, hikaye.jpg, caption.txt yazar."""
     from il_ozel import veri_cek
@@ -480,7 +485,7 @@ def canli(klasor):
     json.dump(veri, open(os.path.join(klasor, "veri.json"), "w", encoding="utf-8"), ensure_ascii=False)
     yorum = yorum_metni(veri, tarih); print("Yorum:", yorum)
     k = kare(veri, tarih, yorum); k.save(os.path.join(klasor, "reels_kapak.jpg"), quality=92); k.save(os.path.join(klasor, "hikaye.jpg"), quality=92)
-    okunacak = yorum + " Takip etmeyi ve paylaşmayı unutmayın."
+    okunacak = okunacak_metin(yorum)
     hazir = ses_hazirla(okunacak, os.path.join(klasor, "yorum.mp3")); sure = max(16, gerekli_sure(hazir[1])) if hazir else 16
     mp4 = os.path.join(klasor, "reels.mp4"); video(veri, tarih, mp4, yorum, sure=sure)
     if hazir: print("Ses:", sesli_ekle(mp4, okunacak, sure=sure, hazir=hazir))
@@ -503,7 +508,7 @@ if __name__ == "__main__":
     yorum = yorum_metni(veri, tarih); print("Yorum:", yorum)
     kare(veri, tarih, yorum, tur).save(f"{out}/sivas_gok.jpg", quality=90)
     if "video" in arg:
-        sure, hazir = 16, None; okunacak = yorum + " Takip etmeyi ve paylaşmayı unutmayın."
+        sure, hazir = 16, None; okunacak = okunacak_metin(yorum)
         if "ses" in arg:
             from ses import ses_hazirla, gerekli_sure, sesli_ekle
             hazir = ses_hazirla(okunacak, f"{out}/sivas_gok_yorum.mp3")

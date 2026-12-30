@@ -23,7 +23,7 @@ kucuk = lambda s: s.replace("İ", "i").replace("I", "ı").lower()
 class Haber:
     """o: baslik [satır, satır], serit, tarih (date), sahne, cumleler [..], vurgu [..], kutu_baslik,
     kutular [dict(ad, ikon, alt)]; alt: '19° /6°' gibi iki parçalı ya da tek yazı; alt yoksa yalnız ad yazar (kutu_sut: sütun sayısı).
-    İsteğe bağlı (il sayfası için): logo, hesap, yorum, kapanis, yapi (kutuların altında ilin yapıları görünür)"""
+    İsteğe bağlı (il sayfası için): logo, hesap, yorum, karsilama, kapanis, yapi (kutuların altında ilin yapıları görünür)"""
 
     def __init__(self, o):
         self.o = o; self.im0 = Image.new("RGBA", (W, H)); self.ikonlar, self.kutu, self.yer = [], [], []
@@ -192,6 +192,12 @@ def _son_kare(a):
     ham, t, z = a; return _H.ust_kat(Image.open(io.BytesIO(ham)).convert("RGB"), t, z).tobytes()
 
 
+def kaydir(z, sure):
+    """Başa karşılama eklenince bütün zamanlar onun süresi kadar ileri alınır."""
+    g = sure + .30
+    return {"bas": [.35] + [b + g for b in z["bas"]], "cumle": [(b + g, s) for b, s in z["cumle"]], "kapanis": z["kapanis"] + g, "toplam": z["toplam"] + g}
+
+
 def zamanla(sureler):
     """sureler: [anons, cümle..., kapanış] saniye -> başlangıçlar"""
     t = .35; bas = []
@@ -203,12 +209,14 @@ def zamanla(sureler):
 def uret(o, yol, seslendir=True, kapak=None):
     if isinstance(o["tarih"], str): o = dict(o, tarih=datetime.date.fromisoformat(o["tarih"]))  # kuyruktan gelen kayıt
     from ses import KAPANIS, oku, okunur
-    metin = [o["anons"]] + ([] if o.get("okul") else o["cumleler"]) + [o.get("kapanis", KAPANIS)]; yollar = []  # okul tatilinde anons bütün metni okur
+    kar = o.get("karsilama")  # il sayfası: anonstan önce karşılama
+    metin = ([kar] if kar else []) + [o["anons"]] + ([] if o.get("okul") else o["cumleler"]) + [o.get("kapanis", KAPANIS)]; yollar = []  # okul tatilinde anons bütün metni okur
     if seslendir:
         try: r = [oku(okunur(m), f"{yol[:-4]}_ses{i}.mp3") for i, m in enumerate(metin)]; yollar, sureler = [x[0] for x in r], [x[1] for x in r]
         except Exception as e: print("Sesli okuma yapılamadı, sessiz devam:", e, flush=True)
     if not yollar: sureler = [len(m) / 15 for m in metin]
-    z = zamanla(sureler)
+    z = zamanla(sureler[1:] if kar else sureler)
+    if kar: z = kaydir(z, sureler[0])
     if o.get("okul"):
         from okul_kirmizi import zamanla as okul_zaman; z = okul_zaman(o, sureler)
     n = int(z["toplam"] * FPS); sessiz = yol[:-4] + "_sessiz.mp4"

@@ -451,7 +451,10 @@ def main():
     h = Harita(geo)
     grp = gruplar(h, [x for x in geo if x != merkez_ad], merkez_ad)
     print("Gruplar:", grp)
-    mt = [__import__("ses").okunur(x) for x in metinler(a.il, tarih, durum, merkez_ad, grp, yarin)]
+    ses_ = __import__("ses")
+    mt = [ses_.okunur(x) for x in metinler(a.il, tarih, durum, merkez_ad, grp, yarin)]
+    if a.koyu_kart:  # Sivas sayfası: karşılama ve takip cümlesi yalnız seste, açıklama metni değişmez
+        mt[0] = f"{ses_.SIVAS_KARSILAMA} {mt[0]}"; mt[-1] = f"{mt[-1]} {ses_.SIVAS_KAPANIS}"
     for x in mt: print("Ses:", x)
     if a.kare:
         return print(video(a.il, tarih, geo, durum, merkez_ad, os.path.join(a.cikti, "kare"), yarin=yarin,

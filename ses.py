@@ -154,6 +154,10 @@ def sesli_ekle(mp4, metin, sure=12, hazir=None):
         return False
 
 
+# Sivas sayfası videolarının başı ve sonu (Serdar, 30 Ara 2026)
+SIVAS_KARSILAMA = "Sivas'ta Hava Nasıl sayfasına hoş geldiniz!"
+SIVAS_KAPANIS = "Sayfamızı takip etmeyi ve paylaşmayı unutmayın!"
+
 KAPANIS = "Bugün Hava Nasıl sayfasını takip etmeyi ve paylaşmayı unutmayın!"
 
 

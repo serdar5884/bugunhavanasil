@@ -337,10 +337,10 @@ def uret(oge, klasor):
     except Exception as e:
         if oge.get("haber"): raise  # kar / yağmur haberinin eski tasarımı yok
         print("::warning::Kırmızı siyah tasarım üretilemedi, önceki tasarım kullanılıyor:", e)
-    okunacak = oge["ses"] + " Takip etmeyi ve paylaşmayı unutmayın."
-    hazir, sure = None, 12
+    okunacak, hazir, sure = oge["ses"], None, 12
     try:
-        from ses import ses_hazirla, gerekli_sure, sesli_ekle
+        from ses import ses_hazirla, gerekli_sure, sesli_ekle, SIVAS_KARSILAMA, SIVAS_KAPANIS
+        okunacak = f"{SIVAS_KARSILAMA} {okunacak} {SIVAS_KAPANIS}"
         hazir = ses_hazirla(okunacak, os.path.join(klasor, "yorum.mp3"))
         if hazir: sure = gerekli_sure(hazir[1], min_sure=12)
     except Exception as e:
