@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-31T00:31:21.824665+03:00",
+ "_son_tarama": "2026-12-31T00:46:32.420723+03:00",
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
@@ -409,7 +409,7 @@
      "Cumhuriyet",
      "KARAR"
     ],
-    "kaynak_say": 230,
+    "kaynak_say": 247,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -443,7 +443,7 @@
      "Sabah",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 73,
+    "kaynak_say": 81,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -476,7 +476,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 16,
+    "kaynak_say": 18,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -501,7 +501,7 @@
      "Mynet",
      "Yeni Şafak"
     ],
-    "kaynak_say": 19,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -525,22 +525,43 @@
    "Ağrı": {
     "tum": false,
     "ilceler": [
-     "Merkez"
+     "Merkez",
+     "Eleşkirt",
+     "Tutak",
+     "Taşlıçay",
+     "Hamur"
     ],
     "tum_acik": false,
     "ilce_sayi": 4,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Milliyet"
     ],
-    "kaynak_say": 23,
+    "kaynak_say": 30,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.sondakika.com/guncel/haber-kar-nedeniyle-agri-da-okullar-tatil-edildi-tuzluca-20577248/"
+    ],
     "tam_kaynak": true,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Merkez",
+      "Eleşkirt",
+      "Tutak",
+      "Taşlıçay",
+      "Hamur"
+     ],
+     "kaynak": "https://www.sondakika.com/guncel/haber-kar-nedeniyle-agri-da-okullar-tatil-edildi-tuzluca-20577248/",
+     "not": "Ağrı Valiliği, 31 Aralık 2026 Perşembe günü için il merkezi ile Eleşkirt, Tutak, Taşlıçay ve Hamur ilçelerinde eğitime 1 gün ara verildiğini açıkladı. Karar il geneli değil. Birçok haber sitesi aynı kararı aktarıyor.",
+     "zaman": "2026-12-31T00:46:32.420723+03:00"
+    }
    },
    "Van": {
     "tum": false,
@@ -552,7 +573,7 @@
     "siteler": [
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 3,
+    "kaynak_say": 4,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -571,9 +592,10 @@
     "ilce_sayi": 0,
     "siteler": [
      "Yeni Şafak",
-     "Habertürk"
+     "Habertürk",
+     "Mynet"
     ],
-    "kaynak_say": 10,
+    "kaynak_say": 17,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
