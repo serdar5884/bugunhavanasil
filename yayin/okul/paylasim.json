@@ -1,1 +1,58 @@
-[]
+[
+ {
+  "gorsel": "yayin/okul/okul_20261231_1_hikaye.jpg",
+  "ek": [],
+  "gonderi_gorsel": "yayin/okul/okul_20261231_1.jpg",
+  "tur": "hikaye+gonderi",
+  "caption": "🏫❄️ 31 ARALIK PERŞEMBE (YARIN): 1 İLDE OKULLAR TATİL!\n\nValilik açıklamalarına göre yarın (31 Aralık Perşembe) 1 ilde eğitime ara verildi. \n\n📍 Kars (il geneli)\n\nListe yeni duyurular geldikçe güncellenir. İlinin hava tahmini için yorumlara ilini yaz!\n\nKaynak: Valilik açıklamaları (haber siteleri)\n\n#okullartatil #kartatili #Karsokultatil",
+  "hareket": "kar",
+  "acil": true,
+  "ek_sure": {
+   "okul_20261231_1_iller_hikaye.jpg": 5
+  },
+  "ilk_sure": 3,
+  "soluk": [
+   [
+    0.04,
+    0.3,
+    0.96,
+    0.95
+   ]
+  ],
+  "anons": "31 Aralık Perşembe, okullar tatil! Kars il genelinde tatil.",
+  "okul_anim": {
+   "iller": [
+    "Kars"
+   ],
+   "gun": "2026-12-31",
+   "simdi": "2026-12-30T20:31:50.600305+03:00"
+  },
+  "liste_ek": [
+   "yayin/okul/okul_20261231_1_iller_hikaye.jpg"
+  ],
+  "haber": {
+   "okul": true,
+   "baslik": [
+    "OKULLAR",
+    "TATİL!"
+   ],
+   "serit": "YARIN 1 İLDE",
+   "sayi": 1,
+   "tarih": "2026-12-31",
+   "sahne": "karli",
+   "ek_kar": true,
+   "iller": [
+    "Kars"
+   ],
+   "anons": "31 Aralık Perşembe, okullar tatil! Kars il genelinde tatil.",
+   "cumleler": [
+    "Valilik açıklamalarına göre yarın (31 Aralık Perşembe) 1 ilde eğitime ara verildi."
+   ],
+   "vurgu": [
+    "1"
+   ],
+   "kutular": [],
+   "kaynak": "Kaynak: Valilik açıklamaları"
+  }
+ }
+]
