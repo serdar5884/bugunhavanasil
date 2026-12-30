@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T22:16:53.892219+03:00",
+ "_son_tarama": "2026-12-30T22:31:56.194749+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 50,
+    "kaynak_say": 54,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 77,
+    "kaynak_say": 83,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 202,
+    "kaynak_say": 217,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -405,7 +405,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 14,
+    "kaynak_say": 15,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -425,9 +425,10 @@
    "Hakkari": "Google Haberler: Hakkari'de eğitime 1 gün ara verildi"
   },
   "paylasilan": [
+   "Hakkari (Hakkari Merkez, Yüksekova)",
    "Kars"
   ],
-  "son": "2026-12-30T20:31:50.600305+03:00",
+  "son": "2026-12-30T22:31:56.194749+03:00",
   "kapsam": {
    "Kars": {
     "tum": true,
@@ -446,7 +447,7 @@
      "İhlas Haber Ajansı",
      "Cumhuriyet"
     ],
-    "kaynak_say": 77,
+    "kaynak_say": 93,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -467,24 +468,41 @@
     }
    },
    "Hakkari": {
-    "tum": true,
-    "ilceler": [],
+    "tum": false,
+    "ilceler": [
+     "Hakkari Merkez",
+     "Yüksekova"
+    ],
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "Anadolu Ajansı"
     ],
-    "kaynak_say": 2,
+    "kaynak_say": 7,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
-    "tam_kaynak": false,
+    "linkler": [
+     "https://www.sondakika.com/egitim/haber-hakkari-valiligi-kar-nedeniyle-merkez-ve-yuksekova-20577019/"
+    ],
+    "tam_kaynak": true,
     "tasimali": false,
-    "kesin": false
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Hakkari Merkez",
+      "Yüksekova"
+     ],
+     "kaynak": "https://www.sondakika.com/egitim/haber-hakkari-valiligi-kar-nedeniyle-merkez-ve-yuksekova-20577019/",
+     "not": "Hakkari Valiliği, 31 Aralık 2026 Perşembe günü için Hakkari merkez ve Yüksekova'daki tüm resmi ve özel eğitim kurumlarında eğitime 1 gün ara verdiğini duyurdu. Çukurca'da yalnızca taşımalı eğitim tatil edildi. Karar il genelini kapsamıyor. Haberler.com'daki 'karar yok' haberi daha eski bir saate ait ve bu karardan önce yazılmış.",
+     "zaman": "2026-12-30T22:31:56.194749+03:00"
+    }
    }
   },
-  "sayi": 1
+  "sayi": 2
  }
 }
