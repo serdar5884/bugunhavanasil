@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-31T00:01:23.174024+03:00",
+ "_son_tarama": "2026-12-31T00:17:09.403065+03:00",
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
@@ -381,7 +381,8 @@
    "Şırnak": "Google Haberler: Şırnak'ın Beytüşşebap ilçesinde kar nedeniyle eğitime 1 gün ara verildi",
    "Muş": "Google Haberler: Muş'ta iki ilçede eğitime ara verildi Malazgirt'te motosikletlerin trafiğe çıkışı yasaklan",
    "Ağrı": "Google Haberler: Ağrı'da kar yağışı nedeniyle merkez ve 4 ilçede eğitime ara verildi",
-   "Van": "Google Haberler: Çaldıran’da okullar 1 gün tatil edildi"
+   "Van": "Google Haberler: Çaldıran’da okullar 1 gün tatil edildi",
+   "Iğdır": "Google Haberler: Iğdır Tuzluca'da hava şartları eğitimi vurdu: 22 köyde okullar tatil edildi"
   },
   "paylasilan": [
    "Hakkari (Hakkari Merkez, Yüksekova)",
@@ -408,7 +409,7 @@
      "Cumhuriyet",
      "KARAR"
     ],
-    "kaynak_say": 196,
+    "kaynak_say": 212,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -442,7 +443,7 @@
      "Sabah",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 54,
+    "kaynak_say": 63,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -475,7 +476,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 14,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -500,7 +501,7 @@
      "Mynet",
      "Yeni Şafak"
     ],
-    "kaynak_say": 13,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -523,19 +524,21 @@
    },
    "Ağrı": {
     "tum": false,
-    "ilceler": [],
+    "ilceler": [
+     "Merkez"
+    ],
     "tum_acik": false,
     "ilce_sayi": 4,
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 8,
+    "kaynak_say": 16,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
     "linkler": [],
-    "tam_kaynak": false,
+    "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
    },
@@ -549,7 +552,7 @@
     "siteler": [
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 1,
+    "kaynak_say": 2,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -558,6 +561,39 @@
     "tam_kaynak": true,
     "tasimali": false,
     "kesin": true
+   },
+   "Iğdır": {
+    "tum": false,
+    "ilceler": [
+     "Tuzluca"
+    ],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Yeni Şafak",
+     "Habertürk"
+    ],
+    "kaynak_say": 6,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [
+     "https://www.haberler.com/egitim/olumsuz-hava-igdir-tuzluca-da-22-koyde-egitime-1-20577232-haberi/"
+    ],
+    "tam_kaynak": true,
+    "tasimali": false,
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Tuzluca"
+     ],
+     "kaynak": "https://www.haberler.com/egitim/olumsuz-hava-igdir-tuzluca-da-22-koyde-egitime-1-20577232-haberi/",
+     "not": "Tuzluca Kaymakamlığı, 31 Aralık 2026 Perşembe günü için tüm ilçede değil yalnızca 22 köyün okullarında ve bu köylerden taşımalı eğitimle gelen öğrenciler için eğitime ara verildiğini açıkladı. Haberi İHA aktarıyor. Iğdır Valiliği il geneli için tatil açıklamadı, diğer ilçelerde okullar açık.",
+     "zaman": "2026-12-31T00:17:09.403065+03:00"
+    }
    }
   },
   "sayi": 3
