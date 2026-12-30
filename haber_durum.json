@@ -1,5 +1,5 @@
 {
- "son": 1798654391,
+ "son": 1798656237,
  "haber": {
   "yayin/uyari/haber_20261227_1_26fc15.jpg": {
    "durum": "cikti",
@@ -67,8 +67,9 @@
    "deneme": 1
   },
   "yayin/uyari/haber_20261230_1_14dcb1.jpg": {
-   "durum": "deneniyor",
-   "an": 1798656191
+   "durum": "cikti",
+   "an": 1798656237,
+   "deneme": 1
   }
  }
 }
