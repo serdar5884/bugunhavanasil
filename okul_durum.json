@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-30T22:01:51.437121+03:00",
+ "_son_tarama": "2026-12-30T22:16:53.892219+03:00",
  "2026-12-27": {
   "iller": {
    "Van": "Google Haberler: Van Muradiye’de okullara deprem tatili: Eğitime 4 gün ara verildi"
@@ -305,7 +305,7 @@
      "Sözcü Gazetesi",
      "Gazete Duvar"
     ],
-    "kaynak_say": 46,
+    "kaynak_say": 50,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -339,7 +339,7 @@
      "Anadolu Ajansı",
      "Gazete Duvar"
     ],
-    "kaynak_say": 71,
+    "kaynak_say": 77,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -367,7 +367,7 @@
      "Cumhuriyet",
      "Gazete Duvar"
     ],
-    "kaynak_say": 187,
+    "kaynak_say": 202,
     "tasimali_kaynak": false,
     "notlar": [
      "tasimali",
@@ -405,7 +405,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 13,
+    "kaynak_say": 14,
     "tasimali_kaynak": true,
     "notlar": [
      "tasimali",
@@ -421,7 +421,8 @@
  },
  "2026-12-31": {
   "iller": {
-   "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime bir gün ara verildi"
+   "Kars": "Google Haberler: Kars'ta kar nedeniyle eğitime bir gün ara verildi",
+   "Hakkari": "Google Haberler: Hakkari'de eğitime 1 gün ara verildi"
   },
   "paylasilan": [
    "Kars"
@@ -445,7 +446,7 @@
      "İhlas Haber Ajansı",
      "Cumhuriyet"
     ],
-    "kaynak_say": 64,
+    "kaynak_say": 77,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -464,6 +465,24 @@
      "not": "Kars Valiliği, 31 Aralık 2026 Perşembe günü il genelinde resmi ve özel tüm örgün ve yaygın eğitim kurumlarında eğitime 1 gün ara verildiğini açıkladı. Anadolu Ajansı bunu aktardı. Valiliğin metni Haber Sarıkamış'ta tam tarih ve gün adıyla geçiyor.",
      "zaman": "2026-12-30T20:31:50.600305+03:00"
     }
+   },
+   "Hakkari": {
+    "tum": true,
+    "ilceler": [],
+    "tum_acik": false,
+    "ilce_sayi": 0,
+    "siteler": [
+     "Habertürk"
+    ],
+    "kaynak_say": 2,
+    "tasimali_kaynak": false,
+    "notlar": [
+     "gun:1"
+    ],
+    "linkler": [],
+    "tam_kaynak": false,
+    "tasimali": false,
+    "kesin": false
    }
   },
   "sayi": 1
