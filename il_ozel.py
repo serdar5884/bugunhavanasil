@@ -816,8 +816,8 @@ def main():
                     ym = emojisiz(hava_yorumu(a.il, merkez, [{"il": n, **v[tarih.isoformat()]} for n, v in ilceler.items()
                                                              if tarih.isoformat() in v], tarih))
                     if a.karsilama and k < len(ort):
-                        from ses import karsilama
-                        ym = karsilama(ort[k]) + ym
+                        from ses import karsilama, takip_sozu
+                        ym = karsilama(ort[k]) + ym + takip_sozu(ort[k])
                     print("Ses:", ym)
                     ses_h = ses_hazirla(ym, yol[:-4] + "_yorum.mp3")
                     if ses_h:

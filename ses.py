@@ -47,6 +47,11 @@ def karsilama(sayfa):
     return f"{ad} sayfamıza hoş geldiniz. " if ad else ""
 
 
+def takip_sozu(sayfa):
+    """Karşılaması olan ortak sayfanın videosu bu sözle biter (Serdar, 30 Ara 2026)."""
+    return " Sayfamızı takip etmeyi unutmayın." if karsilama(sayfa) else ""
+
+
 def okunur(metin):
     """Hava yorumunu sese uygun yazıya çevirir: 0°/-3° -> 0 derece ile eksi 3 derece."""
     import re
