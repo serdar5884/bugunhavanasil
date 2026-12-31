@@ -1,96 +1,98 @@
 [
  {
   "ek": [
-   "yayin/ulke/20270101_sis_iller_hikaye.jpg"
+   "yayin/ulke/20270102_ayaz_iller_hikaye.jpg"
   ],
   "haber": {
    "baslik": [
-    "SİS",
-    "UYARISI!"
+    "AYAZ VE DON",
+    "GELİYOR!"
    ],
-   "serit": "CUMA 50 İLDE SİS",
-   "anons": "Cuma 50 ilde sis uyarısı!",
-   "tarih": "2027-01-01",
-   "sahne": "sisli",
+   "serit": "CUMARTESİ 16 İLDE AYAZ VE DON",
+   "anons": "Cumartesi 16 ilde ayaz ve don geliyor!",
+   "tarih": "2027-01-02",
+   "sahne": "bulutlu",
    "cumleler": [
-    "MGM tahminlerine göre Cuma (1 Ocak) 50 il merkezinde sis ve pus bekleniyor.",
-    "En çok etkilenecek bölgeler: Doğu Anadolu (14 il) ve İç Anadolu (13 il).",
-    "Sürücüler görüş mesafesine karşı dikkatli olmalı, takip mesafesini artırın."
+    "MGM tahminlerine göre Cumartesi (2 Ocak) 16 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor.",
+    "En çok etkilenecek bölgeler: Doğu Anadolu (12 il) ve Karadeniz (2 il).",
+    "En soğuk il Ağrı: -15°C.",
+    "Buzlanma ve don olaylarına karşı dikkatli olun."
    ],
    "vurgu": [
-    "50"
+    "Ağrı",
+    "16"
    ],
-   "kutu_baslik": "Sis beklenen iller · Cuma",
+   "kutu_baslik": "En soğuk iller · Cumartesi gecesi",
    "kutular": [
     {
-     "ad": "Ankara",
-     "ikon": "sis",
-     "alt": "8° /-2°"
+     "ad": "Ağrı",
+     "ikon": "az_bulut",
+     "alt": "-15°"
     },
     {
-     "ad": "Bursa",
-     "ikon": "sis",
-     "alt": "15° /5°"
+     "ad": "Ardahan",
+     "ikon": "az_bulut",
+     "alt": "-14°"
     },
     {
-     "ad": "Konya",
-     "ikon": "sis",
-     "alt": "10° /-1°"
+     "ad": "Erzurum",
+     "ikon": "az_bulut",
+     "alt": "-12°"
     },
     {
-     "ad": "Diyarbakır",
-     "ikon": "sis",
-     "alt": "9° /0°"
+     "ad": "Hakkari",
+     "ikon": "az_bulut",
+     "alt": "-12°"
     },
     {
-     "ad": "Kayseri",
-     "ikon": "sis",
-     "alt": "9° /-2°"
+     "ad": "Kars",
+     "ikon": "az_bulut",
+     "alt": "-12°"
     },
     {
-     "ad": "Tekirdağ",
-     "ikon": "sis",
-     "alt": "15° /8°"
+     "ad": "Bayburt",
+     "ikon": "az_bulut",
+     "alt": "-10°"
+    },
+    {
+     "ad": "Sivas",
+     "ikon": "az_bulut",
+     "alt": "-9°"
+    },
+    {
+     "ad": "Muş",
+     "ikon": "az_bulut",
+     "alt": "-9°"
+    },
+    {
+     "ad": "Iğdır",
+     "ikon": "az_bulut",
+     "alt": "-8°"
+    },
+    {
+     "ad": "Bitlis",
+     "ikon": "az_bulut",
+     "alt": "-6°"
     },
     {
      "ad": "Van",
-     "ikon": "sis",
-     "alt": "1° /-5°"
-    },
-    {
-     "ad": "Eskişehir",
-     "ikon": "sis",
-     "alt": "9° /-1°"
-    },
-    {
-     "ad": "Mardin",
-     "ikon": "sis",
-     "alt": "7° /-1°"
-    },
-    {
-     "ad": "Kahramanmaraş",
-     "ikon": "sis",
-     "alt": "10° /1°"
-    },
-    {
-     "ad": "Malatya",
-     "ikon": "sis",
-     "alt": "6° /-2°"
+     "ikon": "az_bulut",
+     "alt": "-6°"
     },
     {
      "ad": "ve",
-     "alt": "39 il daha",
+     "alt": "5 il daha",
      "one": true
     }
    ]
   },
-  "gorsel": "yayin/ulke/20270101_sis_hikaye.jpg",
-  "gonderi_gorsel": "yayin/ulke/20270101_sis.jpg",
+  "gorsel": "yayin/ulke/20270102_ayaz_hikaye.jpg",
+  "gonderi_gorsel": "yayin/ulke/20270102_ayaz.jpg",
   "tur": "hikaye+gonderi",
-  "caption": "⚠️ SİS UYARISI!\n\nMGM tahminlerine göre Cuma (1 Ocak) 50 il merkezinde sis ve pus bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (14 il) ve İç Anadolu (13 il). Sürücüler görüş mesafesine karşı dikkatli olmalı, takip mesafesini artırın.\n\n📍 50 il: Bilecik, Bursa, Edirne, Kırklareli, Tekirdağ, Afyonkarahisar, Kütahya, Burdur, Isparta, Kahramanmaraş, Sivas, Aksaray, Ankara, Çankırı, Eskişehir, Karaman, Kayseri, Kırıkkale, Kırşehir, Konya, Nevşehir, Niğde, Yozgat, Amasya, Bayburt, Bolu, Çorum, Gümüşhane, Karabük, Kastamonu, Tokat, Ağrı, Ardahan, Bingöl, Bitlis, Elazığ, Erzincan, Erzurum, Hakkari, Iğdır, Kars, Malatya, Muş, Tunceli, Van, Batman, Diyarbakır, Mardin, Siirt, Şırnak\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #sis #trafik",
-  "anons": "Cuma 50 ilde sis uyarısı! MGM tahminlerine göre Cuma (1 Ocak) 50 il merkezinde sis ve pus bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (14 il) ve İç Anadolu (13 il). Sürücüler görüş mesafesine karşı dikkatli olmalı, takip mesafesini artırın. 50 ilin listesi sonraki sayfada.",
-  "hareket": "sis",
-  "eklendi": 1798651242.033181,
+  "caption": "⚠️ AYAZ VE DON GELİYOR!\n\nMGM tahminlerine göre Cumartesi (2 Ocak) 16 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (12 il) ve Karadeniz (2 il). En soğuk il Ağrı: -15°C. Buzlanma ve don olaylarına karşı dikkatli olun.\n\n📍 16 il: Ağrı, Ardahan, Erzurum, Hakkari, Kars, Bayburt, Sivas, Muş, Iğdır, Bitlis, Van, Gümüşhane, Bingöl, Erzincan, Tunceli, Siirt\n\n💬 Kendi ilinin tahmini için yorumlara ilini yaz, hemen cevaplayalım!\n🔔 Takip edip bildirimleri açarak destek olun · 📤 Sevdiklerinle paylaş\n👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM)\n\n#havadurumu #meteoroloji #mgm #ayaz #don #buzlanma",
+  "anons": "Cumartesi 16 ilde ayaz ve don geliyor! MGM tahminlerine göre Cumartesi (2 Ocak) 16 il merkezinde gece sıcaklıkların sıfırın altına düşmesi bekleniyor. En çok etkilenecek bölgeler: Doğu Anadolu (12 il) ve Karadeniz (2 il). En soğuk il Ağrı: -15°C. Buzlanma ve don olaylarına karşı dikkatli olun. 16 ilin listesi sonraki sayfada.",
+  "hareket": null,
+  "eklendi": 1798690986.988752,
   "deneme": 0
  }
 ]
