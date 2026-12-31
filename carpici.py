@@ -1,7 +1,7 @@
 """Çarpıcı Reels'i havaya göre hazırlar ve @bugun.hava.nasil'de paylaşır (Serdar, 31 Ara 2026: "günlük veya 2 günlük bu şekilde
 haberler olsun havanın durumuna göre bot hazırlayıp paylaşsın").
 Kural: kayda değer hava (kar, sağanak, aşırı sıcak/soğuk, yaygın yağmur) varsa her gün; aynı tablo sürüyorsa ya da hava sakinse 2 günde bir.
-Gün: normalde YARIN anlatılır; 31 Aralık'ta o gün ("Yılbaşında").
+Gün: hep YARIN anlatılır (MGM'nin günlük tahmininde gündüz saatlerinde bugün yok).
   python carpici.py uret [--cikti yayin/carpici]   video, kapak, açıklama (paylaşılacaksa durum 'deneniyor' yazılır)
   python carpici.py paylas [--cikti yayin/carpici] Reels + hikâye
   python carpici.py deneme --cikti klasor          yalnız üretir, duruma dokunmaz"""
@@ -183,7 +183,7 @@ def seslendir(V, is_):
 
 def uret(cikti, deneme=False):
     t = simdi(); bugun = t.date()
-    hedef = bugun if (bugun.month, bugun.day) == (12, 31) else bugun + datetime.timedelta(days=1)
+    hedef = bugun + datetime.timedelta(days=1)  # MGM gündüz bugünün günlük tahminini vermiyor: hep yarın anlatılır
     durum = oku_durum()
     if not deneme:
         if durum.get("gun") == bugun.isoformat() and (durum.get("durum") in ("deneniyor", "cikti", "atlandi") or durum.get("deneme", 0) >= 3):
