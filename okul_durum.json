@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-31T09:01:30.159081+03:00",
+ "_son_tarama": "2026-12-31T19:01:35.311391+03:00",
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
@@ -476,9 +476,11 @@
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "Habertürk"
+     "Habertürk",
+     "CNN Türk",
+     "Milliyet"
     ],
-    "kaynak_say": 35,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -540,9 +542,10 @@
      "Habertürk",
      "Milliyet",
      "DHA | Demirören Haber Ajansı",
-     "TGRT Haber"
+     "TGRT Haber",
+     "Cumhuriyet"
     ],
-    "kaynak_say": 115,
+    "kaynak_say": 116,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -572,18 +575,25 @@
     "tum": false,
     "ilceler": [
      "Çaldıran",
-     "Muradiye"
+     "Muradiye",
+     "Başkale",
+     "Gürpınar"
     ],
     "tum_acik": false,
-    "ilce_sayi": 0,
+    "ilce_sayi": 3,
     "siteler": [
      "İhlas Haber Ajansı",
-     "TGRT Haber"
+     "TGRT Haber",
+     "Sözcü Gazetesi",
+     "Mynet",
+     "Habertürk",
+     "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 20,
-    "tasimali_kaynak": false,
+    "kaynak_say": 29,
+    "tasimali_kaynak": true,
     "notlar": [
-     "gun:1"
+     "gun:1",
+     "tasimali"
     ],
     "linkler": [
      "https://www.haberturk.com/bilgi/foto/valiliklerden-pes-pese-kar-tatili-aciklamasi-bugun-okullar-tatil-mi-31-aralik-persembe-gunu-hangi-illerde-okullar-tatil-edildi-3939087"
@@ -619,7 +629,7 @@
      "TGRT Haber",
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 122,
+    "kaynak_say": 130,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
