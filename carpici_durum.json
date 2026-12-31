@@ -1,1 +1,24 @@
-{}
+{
+ "gun": "2026-12-31",
+ "durum": "cikti",
+ "deneme": 1,
+ "son": "2026-12-31",
+ "tema": "kar",
+ "iller": [
+  "Artvin",
+  "Gümüşhane",
+  "Ağrı",
+  "Ardahan",
+  "Bingöl",
+  "Bitlis",
+  "Elazığ",
+  "Erzurum",
+  "Hakkari",
+  "Iğdır",
+  "Kars",
+  "Muş",
+  "Tunceli",
+  "Van",
+  "Şırnak"
+ ]
+}
