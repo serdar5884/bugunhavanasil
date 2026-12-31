@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-31T23:31:36.546372+03:00",
+ "_son_tarama": "2026-12-31T23:46:39.448407+03:00",
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
@@ -545,7 +545,7 @@
      "TGRT Haber",
      "Cumhuriyet"
     ],
-    "kaynak_say": 138,
+    "kaynak_say": 140,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -589,7 +589,7 @@
      "Habertürk",
      "DHA | Demirören Haber Ajansı"
     ],
-    "kaynak_say": 193,
+    "kaynak_say": 203,
     "tasimali_kaynak": true,
     "notlar": [
      "gun:1",
@@ -629,7 +629,7 @@
      "TGRT Haber",
      "İhlas Haber Ajansı"
     ],
-    "kaynak_say": 205,
+    "kaynak_say": 209,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
