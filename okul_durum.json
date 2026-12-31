@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2026-12-31T00:46:32.420723+03:00",
+ "_son_tarama": "2026-12-31T05:31:24.462898+03:00",
  "2026-12-28": {
   "iller": {
    "Isparta": "Google Haberler: Isparta'nın Sütçüler ilçesinde iki köyde eğitime ara verildi",
@@ -407,9 +407,10 @@
      "Hürriyet",
      "İhlas Haber Ajansı",
      "Cumhuriyet",
-     "KARAR"
+     "KARAR",
+     "TGRT Haber"
     ],
-    "kaynak_say": 247,
+    "kaynak_say": 263,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -441,9 +442,10 @@
      "Habertürk",
      "Anadolu Ajansı",
      "Sabah",
-     "DHA | Demirören Haber Ajansı"
+     "DHA | Demirören Haber Ajansı",
+     "TGRT Haber"
     ],
-    "kaynak_say": 81,
+    "kaynak_say": 88,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -476,7 +478,7 @@
     "siteler": [
      "Habertürk"
     ],
-    "kaynak_say": 18,
+    "kaynak_say": 21,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -499,9 +501,10 @@
      "www.iha.com.tr",
      "İhlas Haber Ajansı",
      "Mynet",
-     "Yeni Şafak"
+     "Yeni Şafak",
+     "TGRT Haber"
     ],
-    "kaynak_say": 21,
+    "kaynak_say": 26,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [
@@ -535,9 +538,11 @@
     "ilce_sayi": 4,
     "siteler": [
      "Habertürk",
-     "Milliyet"
+     "Milliyet",
+     "DHA | Demirören Haber Ajansı",
+     "TGRT Haber"
     ],
-    "kaynak_say": 30,
+    "kaynak_say": 38,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
@@ -566,22 +571,37 @@
    "Van": {
     "tum": false,
     "ilceler": [
-     "Çaldıran"
+     "Çaldıran",
+     "Muradiye"
     ],
     "tum_acik": false,
     "ilce_sayi": 0,
     "siteler": [
-     "İhlas Haber Ajansı"
+     "İhlas Haber Ajansı",
+     "TGRT Haber"
     ],
-    "kaynak_say": 4,
+    "kaynak_say": 6,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
     ],
-    "linkler": [],
+    "linkler": [
+     "https://www.haberturk.com/bilgi/foto/valiliklerden-pes-pese-kar-tatili-aciklamasi-bugun-okullar-tatil-mi-31-aralik-persembe-gunu-hangi-illerde-okullar-tatil-edildi-3939087"
+    ],
     "tam_kaynak": true,
     "tasimali": false,
-    "kesin": true
+    "kesin": true,
+    "teyit": {
+     "dogru": true,
+     "kapsam": "ilceler",
+     "ilceler": [
+      "Çaldıran",
+      "Muradiye"
+     ],
+     "kaynak": "https://www.haberturk.com/bilgi/foto/valiliklerden-pes-pese-kar-tatili-aciklamasi-bugun-okullar-tatil-mi-31-aralik-persembe-gunu-hangi-illerde-okullar-tatil-edildi-3939087",
+     "not": "Çaldıran Kaymakamlığı 31 Aralık 2026 Perşembe günü ilçedeki tüm okullarda eğitime ara verdiğini duyurdu. Habertürk ve diğer haberler bunu aktarıyor. Muradiye'de deprem nedeniyle okullar 28-31 Aralık arasında kapalı. Başkale'de yalnızca taşımalı eğitime ara verildi. Van genelinde il çapında bir tatil kararı yok.",
+     "zaman": "2026-12-31T05:31:24.462898+03:00"
+    }
    },
    "Iğdır": {
     "tum": false,
@@ -593,9 +613,12 @@
     "siteler": [
      "Yeni Şafak",
      "Habertürk",
-     "Mynet"
+     "Mynet",
+     "Milliyet",
+     "DHA | Demirören Haber Ajansı",
+     "TGRT Haber"
     ],
-    "kaynak_say": 17,
+    "kaynak_say": 30,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:1"
