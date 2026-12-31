@@ -8,12 +8,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Teyit dene
+      - name: Teyit dene (geçmiş gerçek örnekler)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           python - <<'PY'
           import claude_teyit as c
-          for il, kz in [("İstanbul", "il geneli"), ("Kayseri", "il geneli")]:
-              print(il, c.teyit(il, "8 Aralık 2026 Salı", "8 Aralık 2026", kz, "test"))
+          print("MODEL:", c.MODEL)
+          # (il, tatil günü, sorulan an, iddia, beklenen)
+          ornek = [
+            ("Kars", "31 Aralık 2026 Perşembe", "30 Aralık 2026 saat 21:00", "il geneli", "dogru il_geneli"),
+            ("Ağrı", "31 Aralık 2026 Perşembe", "30 Aralık 2026 saat 21:00", "il geneli", "dogru ilceler (Merkez, Eleşkirt, Tutak, Taşlıçay, Hamur)"),
+            ("Aksaray", "9 Aralık 2026 Çarşamba", "8 Aralık 2026 saat 21:00", "il geneli", "dogru il_geneli"),
+            ("Sinop", "11 Aralık 2026 Cuma", "10 Aralık 2026 saat 21:00", "il geneli", "dogru tasimali"),
+            ("Çorum", "14 Aralık 2026 Pazartesi", "13 Aralık 2026 saat 21:00", "il geneli", "dogru ilceler (Boğazkale, Mecitözü)"),
+            ("Sivas", "30 Aralık 2026 Çarşamba", "29 Aralık 2026 saat 23:30", "ilçeler: Zara", "dogru ilceler (Zara)"),
+            ("İstanbul", "10 Aralık 2026 Perşembe", "9 Aralık 2026 saat 21:00", "il geneli", "YANLIŞ"),
+            ("Iğdır", "14 Aralık 2026 Pazartesi", "13 Aralık 2026 saat 21:00", "il geneli", "YANLIŞ"),
+            ("Sivas", "19 Aralık 2026 Cumartesi", "18 Aralık 2026 saat 21:00", "taşımalı eğitim", "YANLIŞ"),
+            ("Van", "27 Aralık 2026 Pazar", "26 Aralık 2026 saat 21:00", "ilçeler: Muradiye", "YANLIŞ"),
+          ]
+          for il, gun, an, kz, bek in ornek:
+              t = c.teyit(il, gun, an, kz, "test")
+              print(f"\n### {il} {gun} | beklenen: {bek}\n -> dogru={t['dogru']} kapsam={t.get('kapsam')} ilceler={t.get('ilceler')}\n    not: {t.get('not')}\n    kaynak: {t.get('kaynak')}")
           PY
