@@ -24,6 +24,10 @@
   "adanahaber_tv": {
    "durum": "paylasildi",
    "saat": "06:30"
+  },
+  "global.sivas.haber": {
+   "durum": "deneniyor",
+   "an": 1798687969
   }
  },
  "basladi": "05:31"
