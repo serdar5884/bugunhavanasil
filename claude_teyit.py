@@ -6,7 +6,7 @@ Anahtar: GitHub Secrets -> ANTHROPIC_API_KEY
 """
 import json, os, re, urllib.request
 
-MODEL = os.environ.get("TEYIT_MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("TEYIT_MODEL", "claude-haiku-5-5")
 API = "https://api.anthropic.com/v1/messages"
 
 ISTEK = """Bugün {bugun}. Şu iddiayı internette araştırarak teyit et:
