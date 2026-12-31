@@ -1,1 +1,25 @@
-{}
+{
+ "gun": "2026-12-31",
+ "durum": "deneniyor",
+ "deneme": 1,
+ "aday": {
+  "tema": "kar",
+  "iller": [
+   "Artvin",
+   "Gümüşhane",
+   "Ağrı",
+   "Ardahan",
+   "Bingöl",
+   "Bitlis",
+   "Elazığ",
+   "Erzurum",
+   "Hakkari",
+   "Iğdır",
+   "Kars",
+   "Muş",
+   "Tunceli",
+   "Van",
+   "Şırnak"
+  ]
+ }
+}

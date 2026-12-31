@@ -1,0 +1,37 @@
+name: Tek seferlik - yılbaşı videosunu paylaş (31 Aralık)
+
+on:
+  push:
+    branches: [carpici-tek]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carpici
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kurulum
+        run: pip install -q -r requirements.txt
+      - name: Reels + hikâye
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          test "$(TZ=Europe/Istanbul date +%F)" = "2026-12-31" || { echo "Yılbaşı geçti, paylaşılmadı"; exit 1; }
+          python -u carpici.py paylas
+      - name: Sonucu ana dala yaz
+        if: always()
+        run: |
+          cp carpici_durum.json /tmp/durum.json
+          git config user.name "hava-bot"; git config user.email "hava-bot@users.noreply.github.com"
+          git fetch -q --depth=1 origin main && git checkout -qf -B sonuc origin/main && cp /tmp/durum.json carpici_durum.json
+          git add carpici_durum.json && git commit -qm "Yılbaşı çarpıcı videosu sonucu" && git push -q origin sonuc:main
