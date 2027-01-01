@@ -378,6 +378,12 @@ def kontrol(out, demo=False, sadece_okul=False):
             hv, bakildi = sivas_haber.hava_ogeleri(simdi, gorulen); ogeler += hv
         except Exception as e:
             print("Kontrol hatası: hava_ogeleri", e)
+        try:  # Türkiye'nin en soğuk yeri Sivas'sa (kış sabahları, günde en çok bir)
+            import sivas_haber
+            sg, sb = sivas_haber.soguk_ogeleri(simdi, gorulen); ogeler += sg
+            if sb: gorulen.add(sb); durum.setdefault("ek_bak", []).append(sb)
+        except Exception as e:
+            print("Kontrol hatası: soguk_ogeleri", e)
     yeni = [x for x in ogeler if (any(k not in gorulen for k in x["ek_anahtar"]) if x.get("ek_anahtar") else x["anahtar"] not in gorulen)]
     if os.path.isdir(out): shutil.rmtree(out)
     os.makedirs(out, exist_ok=True)
@@ -395,7 +401,7 @@ def kontrol(out, demo=False, sadece_okul=False):
             print("Ana sayfa tanıtım hikâyesi üretilemedi:", e)
         open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(" ".join([x["anahtar"]] + x.get("ek_anahtar", [])))
     if not demo:
-        durum["gorulen"] = (list(gorulen) + [k for x in yeni if not x.get("olmadi") for k in [x["anahtar"]] + x.get("ek_anahtar", [])] + ([bakildi] if bakildi else []))[-800:]
+        durum["gorulen"] = (list(gorulen) + [k for x in yeni if not x.get("olmadi") for k in [x["anahtar"]] + x.get("ek_anahtar", [])] + ([bakildi] if bakildi else []) + durum.pop("ek_bak", []))[-800:]
         json.dump(durum, open(DURUM, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Sivas sayfası: {len(yeni)} yeni duyuru")
 
