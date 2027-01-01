@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2027-01-01T21:17:17.373792+03:00",
+ "_son_tarama": "2027-01-01T21:31:31.187491+03:00",
  "2026-12-29": {
   "iller": {
    "Hakkari": "Google Haberler: Hakkari ve Yüksekova’da eğitime kar engeli…. Okullar tatil edildi",
@@ -547,7 +547,7 @@
      "TGRT Haber",
      "T24"
     ],
-    "kaynak_say": 66,
+    "kaynak_say": 73,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:5"
@@ -561,8 +561,8 @@
      "kapsam": "yok",
      "ilceler": [],
      "kaynak": "https://www.yenicaggazetesi.com/vanda-deprem-nedeniyle-okullar-1-hafta-tatil-edildi-1100973h.htm",
-     "not": "Muradiye Kaymakamlığı'nın açıklamalarına göre tatil 28 Aralık-1 Ocak ve 4-8 Ocak tarihlerini kapsıyor; 2 Ocak 2027 Cumartesi için açık bir karar yok. Bir haber başlığı '2 Ocak'a kadar' diyor ama metinde bu tarih net değil. Karar il geneli değil, yalnızca Muradiye ilçesi için.",
-     "zaman": "2027-01-01T20:17:12.749602+03:00"
+     "not": "Muradiye Kaymakamlığı'nın 20-21 Aralık 2026 depremleri sonrası aldığı tatil kararı (AA aktarımı) 4-8 Ocak 2027'yi kapsıyor; 2 Ocak 2027 Cumartesi için bulunan bir karar yok. Önceki ara kararlar 22-25 Aralık ve 28 Aralık-1 Ocak içindi. Van genelinde tatil kararı teyit edilmedi; iddia tarih ve kapsam açısından doğru değil.",
+     "zaman": "2027-01-01T21:31:31.187491+03:00"
     }
    }
   }
