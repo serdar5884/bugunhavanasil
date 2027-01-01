@@ -81,6 +81,57 @@ def duyuru(oge, simdi):
                 kaynak="Kaynak: " + ("Meteoroloji Genel Müdürlüğü (MGM)" if uy else "Karayolları Genel Müdürlüğü" if yol else "Sivas Valiliği"), **SAYFA)
 
 
+# ---------------- Türkiye'nin en soğuk yeri Sivas (Serdar, 1 Oca 2027) ----------------
+HARIC = ("KAYAK", "ZİRVE", "ZIRVE", "GEÇİDİ", "GECIDI", "DAĞI", "DAGI", "TEPE", "MERKEZİ", "RADAR", "BARAJ")  # ozel_bot.olcum ile aynı süzgeç
+
+
+def olcum_sirasi(tarih):
+    """MGM istasyon ölçümleri (sondurumlar/enDusuk): her ilin en soğuk istasyonu, en soğuktan sıralı. Dağ/kayak istasyonları hariç (ana sayfanın
+    "bu sabah en soğuk yer" kartıyla aynı sonuç çıksın)"""
+    from hava_bot import mgm_get
+    en = {}
+    for x in mgm_get(f"/sondurumlar/enDusuk?tarih={tarih.isoformat()}") or []:
+        d, il = x.get("deger"), x.get("il")
+        if d is None or not il or d < -50 or d > 50 or any(h in str(x.get("istAd", "")).upper() for h in HARIC): continue
+        if il not in en or d < en[il]["deger"]: en[il] = x
+    return sorted(en.values(), key=lambda x: x["deger"])
+
+
+def soguk_haber(sirali, tarih):
+    """sirali[0] Sivas'taysa 'Türkiye'nin en soğuk yeri' haberi; değilse None"""
+    if len(sirali) < 30 or sirali[0].get("il") != "Sivas" or (len(sirali) > 1 and sirali[1]["deger"] <= sirali[0]["deger"]): return None
+    der = lambda x: f"{x['deger']:.1f}".replace(".", ",") + "°"
+    yer = lambda x: x["ilce"] if x.get("ilce") and x["ilce"] not in (x["il"], "Merkez") else x["il"]
+    tam = lambda x: x["il"] if yer(x) == x["il"] else f"{x['il']} {yer(x)}"
+    ilk = sirali[0]; n = sum(x["deger"] < 0 for x in sirali); bugun = datetime.datetime.now(TR).date()
+    g = "Bu sabah" if tarih == bugun else f"{tarih.day} {hk.AYLAR[tarih.month]} sabahı"
+    c = [f"Meteoroloji ölçümlerine göre {'bu sabah' if g == 'Bu sabah' else g} Türkiye'nin en soğuk yeri {der(ilk)} ile {tam(ilk)} oldu."]
+    if len(sirali) > 2: c.append(f"Sivas'ı {der(sirali[1])} ile {tam(sirali[1])}, {der(sirali[2])} ile {tam(sirali[2])} izledi.")
+    c.append(f"{n} ilde sıcaklık sıfırın altına düştü. Buzlanmaya dikkat, su sayaçlarını koruyun!")
+    return dict(baslik=["TÜRKİYE'NİN EN", "SOĞUK YERİ SİVAS!"], serit=f"{hk.buyuk(yer(ilk))} {der(ilk)} ÖLÇÜLDÜ", anons=f"{g} Türkiye'nin en soğuk yeri Sivas oldu!",
+                tarih=tarih, sahne="karli" if ilk["deger"] <= -15 else "bulutlu", cumleler=c, vurgu=[yer(ilk), der(ilk).rstrip("°"), str(n)],
+                kutu_baslik=f"{g} ölçülen en düşük sıcaklıklar", kutular=[dict(ad=tam(x), alt=der(x)) for x in sirali[:8]],
+                kaynak="Kaynak: Meteoroloji Genel Müdürlüğü (MGM) · istasyon ölçümleri", **SAYFA)
+
+
+def soguk_caption(o, sirali):
+    der = lambda x: f"{x['deger']:.1f}".replace(".", ",") + "°C"
+    return (f"🥶 {' '.join(o['baslik'])}\n\n{' '.join(o['cumleler'])}\n\n📍 En soğuk 8 yer: " + ", ".join(f"{k['ad']} {k['alt']}" for k in o["kutular"]) +
+            "\n\n💬 Sen Sivas'ın neresindesin, bu sabah kaç derece? Yorumlara yaz! Yakınlarınla paylaş. Takip et: @sivasta.hava.nasil\n"
+            "Takipte kal 👉 @bugun.hava.nasil\n\nKaynak: Meteoroloji Genel Müdürlüğü (MGM) istasyon ölçümleri\n\n"
+            "#Sivas #sivashava #sivashavadurumu #ensoğuk #ayaz #soğukhava #havadurumu").replace("\n", "\n")
+
+
+def soguk_ogeleri(simdi, gorulen):
+    """Kış (Kasım-Mart) sabahları 08:00-11:00: MGM ölçümlerinde Türkiye'nin en soğuk yeri Sivas (merkez ya da ilçe) ise günde bir haber.
+    Döner: (öğeler, 'bakıldı' anahtarı ya da None). 'Bakıldı' yalnız 09:30'dan sonra yazılır; daha erken ölçüm değişebilir, sonraki kontrolde yeniden bakılır."""
+    bugun = simdi.date(); an = f"soguk-{bugun}"
+    if bugun.month not in (11, 12, 1, 2, 3) or not 8 <= simdi.hour < 11 or an in gorulen or f"soguk-bak-{bugun}" in gorulen: return [], None
+    sirali = olcum_sirasi(bugun); o = soguk_haber(sirali, bugun)
+    if not o: return [], (f"soguk-bak-{bugun}" if (simdi.hour, simdi.minute) >= (9, 30) else None)
+    return [{"anahtar": an, "o": {"buyuk": " ".join(o["baslik"])}, "haber": o, "caption": soguk_caption(o, sirali), "ana_hikaye": False}], None
+
+
 if __name__ == "__main__" and sys.argv[1:2] == ["ornek"]:
     import il_ozel
     kl = sys.argv[2]; os.makedirs(kl, exist_ok=True); merkez, ilceler = il_ozel.veri_cek("Sivas"); bugun = datetime.datetime.now(TR).date()
