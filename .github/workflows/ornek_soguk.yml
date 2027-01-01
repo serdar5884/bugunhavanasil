@@ -1,0 +1,40 @@
+name: Sivas en soğuk örnek (paylaşmaz, geçici)
+on:
+  push:
+    branches: [sivas-en-soguk]
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q -r requirements.txt
+          mkdir -p ornek_soguk
+          TZ=Europe/Istanbul python -u - <<'PY'
+          import datetime, json, sivas_haber as sh, haber_kirmizi as hk
+          bugun = datetime.date.today(); bulunan = None; ozet = []
+          for i in range(0, 75):
+              t = bugun - datetime.timedelta(days=i)
+              try: s = sh.olcum_sirasi(t)
+              except Exception as e: ozet.append(f"{t} hata {e}"); continue
+              if not s: ozet.append(f"{t} veri yok"); continue
+              sv = next((k + 1 for k, x in enumerate(s) if x["il"] == "Sivas"), None)
+              ozet.append(f"{t} ilk {s[0]['il']} {s[0].get('ilce')} {s[0]['deger']} | Sivas {sv}. ({len(s)} il)")
+              if sh.soguk_haber(s, t) and not bulunan: bulunan = (t, s)
+          open("ornek_soguk/tarama.txt", "w").write("\n".join(ozet)); print("\n".join(ozet))
+          if bulunan:
+              t, s = bulunan; o = sh.soguk_haber(s, t)
+              hk.uret(o, "ornek_soguk/sivas_en_soguk.mp4", kapak="ornek_soguk/kapak.jpg")
+              open("ornek_soguk/caption.txt", "w").write(sh.soguk_caption(o, s)); print("Örnek günü:", t)
+          PY
+      - run: |
+          git config user.name hava-bot && git config user.email hava-bot@users.noreply.github.com
+          mkdir /tmp/c && cp ornek_soguk/* /tmp/c/ && git checkout -q --orphan ornek-soguk-cikti && git rm -rf -q . && cp /tmp/c/* . && git add -A
+          git commit -qm "sivas en soğuk örnek" && git push -f origin HEAD:refs/heads/ornek-soguk-cikti
