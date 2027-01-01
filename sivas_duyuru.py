@@ -399,6 +399,7 @@ def kontrol(out, demo=False, sadece_okul=False):
             if x.get("ana_hikaye", True): ana_sayfa_hikayesi(kl)
         except Exception as e:
             print("Ana sayfa tanıtım hikâyesi üretilemedi:", e)
+        if x.get("ortak"): open(os.path.join(kl, "ortak.txt"), "w", encoding="utf-8").write(x["ortak"])  # uyarilar.yml ortak gönderi daveti yapar, ana sayfa anahtarıyla kabul eder
         open(os.path.join(kl, "anahtar.txt"), "w", encoding="utf-8").write(" ".join([x["anahtar"]] + x.get("ek_anahtar", [])))
     if not demo:
         durum["gorulen"] = (list(gorulen) + [k for x in yeni if not x.get("olmadi") for k in [x["anahtar"]] + x.get("ek_anahtar", [])] + ([bakildi] if bakildi else []) + durum.pop("ek_bak", []))[-800:]

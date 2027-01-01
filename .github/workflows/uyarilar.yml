@@ -92,12 +92,15 @@ jobs:
           IG_USER_ID: ${{ secrets.SIVAS_IG_USER_ID || '17841458438467204' }}
           ANA_TOKEN: ${{ secrets.IG_TOKEN }}
           ANA_USER_ID: ${{ secrets.IG_USER_ID }}
+          ORTAK_KABUL_TOKEN: ${{ secrets.IG_TOKEN }}
+          ORTAK_KABUL_USER: ${{ secrets.IG_USER_ID }}
         run: |
           if [ -z "$IG_TOKEN" ]; then echo "SIVAS_IG_TOKEN yok, Sivas paylaşımı atlandı"; exit 0; fi
           for d in yayin/sivas_duyuru/*/; do
             d="${d%/}"
             [ -f "$d/reels.mp4" ] || continue
-            if python -u instagram_paylas.py reels "$d"; then
+            # ortak.txt varsa (en soğuk yer haberi) @bugun.hava.nasil ile ortak gönderi; davet ana sayfa anahtarıyla otomatik kabul edilir
+            if ORTAK_HESAP="$(cat "$d/ortak.txt" 2>/dev/null)" python -u instagram_paylas.py reels "$d"; then
               python -u instagram_paylas.py hikaye "$d/hikaye.jpg" || echo "Sivas hikâye paylaşılamadı: $d"
               FB_INSTAGRAM=sivasta.hava.nasil python -u instagram_paylas.py fb "$d" || echo "Sivas Facebook paylaşılamadı: $d"
               # ana sayfa (@bugun.hava.nasil) hikâyesinde Sivas sayfasının tanıtımı

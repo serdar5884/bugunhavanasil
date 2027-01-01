@@ -129,7 +129,7 @@ def soguk_ogeleri(simdi, gorulen):
     if bugun.month not in (11, 12, 1, 2, 3) or not 8 <= simdi.hour < 11 or an in gorulen or f"soguk-bak-{bugun}" in gorulen: return [], None
     sirali = olcum_sirasi(bugun); o = soguk_haber(sirali, bugun)
     if not o: return [], (f"soguk-bak-{bugun}" if (simdi.hour, simdi.minute) >= (9, 30) else None)
-    return [{"anahtar": an, "o": {"buyuk": " ".join(o["baslik"])}, "haber": o, "caption": soguk_caption(o, sirali), "ana_hikaye": False}], None
+    return [{"anahtar": an, "o": {"buyuk": " ".join(o["baslik"])}, "haber": o, "caption": soguk_caption(o, sirali), "ana_hikaye": False, "ortak": "bugun.hava.nasil"}]  # ortak gönderi (Serdar, 1 Oca 2027), None
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["ornek"]:
