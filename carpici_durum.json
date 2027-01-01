@@ -1,33 +1,13 @@
 {
  "gun": "2027-01-01",
- "durum": "deneniyor",
+ "durum": "cikti",
  "deneme": 1,
- "son": "2026-12-31",
- "tema": "kar",
+ "son": "2027-01-01",
+ "tema": "saganak",
  "iller": [
-  "Artvin",
-  "Gümüşhane",
-  "Ağrı",
-  "Ardahan",
-  "Bingöl",
-  "Bitlis",
-  "Elazığ",
-  "Erzurum",
-  "Hakkari",
-  "Iğdır",
-  "Kars",
-  "Muş",
-  "Tunceli",
-  "Van",
-  "Şırnak"
- ],
- "aday": {
-  "tema": "saganak",
-  "iller": [
-   "Aydın",
-   "İzmir",
-   "Manisa",
-   "Muğla"
-  ]
- }
+  "Aydın",
+  "İzmir",
+  "Manisa",
+  "Muğla"
+ ]
 }
