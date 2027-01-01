@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2027-01-01T19:17:07.399689+03:00",
+ "_son_tarama": "2027-01-01T19:31:27.824948+03:00",
  "2026-12-29": {
   "iller": {
    "Hakkari": "Google Haberler: Hakkari ve Yüksekova’da eğitime kar engeli…. Okullar tatil edildi",
@@ -543,9 +543,10 @@
      "NTV Haber",
      "Milliyet",
      "Haber Global",
-     "Ensonhaber"
+     "Ensonhaber",
+     "TGRT Haber"
     ],
-    "kaynak_say": 12,
+    "kaynak_say": 20,
     "tasimali_kaynak": false,
     "notlar": [],
     "linkler": [],
