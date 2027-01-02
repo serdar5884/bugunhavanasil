@@ -1,6 +1,6 @@
 {
- "gun": "2027-01-01",
- "durum": "cikti",
+ "gun": "2027-01-02",
+ "durum": "deneniyor",
  "deneme": 1,
  "son": "2027-01-01",
  "tema": "saganak",
@@ -9,5 +9,16 @@
   "İzmir",
   "Manisa",
   "Muğla"
- ]
+ ],
+ "aday": {
+  "tema": "soguk",
+  "iller": [
+   "Bayburt",
+   "Ağrı",
+   "Ardahan",
+   "Bitlis",
+   "Erzurum",
+   "Kars"
+  ]
+ }
 }
