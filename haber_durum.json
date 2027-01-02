@@ -1,11 +1,6 @@
 {
  "son": 1798794416,
  "haber": {
-  "yayin/ulke/20261230_yagmur_hikaye.jpg": {
-   "durum": "cikti",
-   "an": 1798479518,
-   "deneme": 1
-  },
   "yayin/ulke/20261231_kar_hikaye.jpg": {
    "durum": "cikti",
    "an": 1798523854,
@@ -70,6 +65,10 @@
    "durum": "cikti",
    "an": 1798784931,
    "deneme": 1
+  },
+  "yayin/ulke/20270104_ayaz_hikaye.jpg": {
+   "durum": "deneniyor",
+   "an": 1798869300
   }
  }
 }
