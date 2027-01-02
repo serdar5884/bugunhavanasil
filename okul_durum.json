@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2027-01-02T08:01:56.020387+03:00",
+ "_son_tarama": "2027-01-02T08:32:01.171430+03:00",
  "2026-12-30": {
   "iller": {
    "Sivas": "Google Haberler: Sivas'ın Zara ilçesinde eğitime 1 gün ara verildi",
@@ -443,9 +443,10 @@
      "Haber Global",
      "Ensonhaber",
      "TGRT Haber",
-     "T24"
+     "T24",
+     "KARAR"
     ],
-    "kaynak_say": 195,
+    "kaynak_say": 203,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:5"
