@@ -1,5 +1,5 @@
 {
- "_son_tarama": "2027-01-02T07:31:28.712832+03:00",
+ "_son_tarama": "2027-01-02T08:01:56.020387+03:00",
  "2026-12-30": {
   "iller": {
    "Sivas": "Google Haberler: Sivas'ın Zara ilçesinde eğitime 1 gün ara verildi",
@@ -445,7 +445,7 @@
      "TGRT Haber",
      "T24"
     ],
-    "kaynak_say": 188,
+    "kaynak_say": 195,
     "tasimali_kaynak": false,
     "notlar": [
      "gun:5"
@@ -458,9 +458,9 @@
      "dogru": false,
      "kapsam": "yok",
      "ilceler": [],
-     "kaynak": "https://www.haberler.com/guncel/muradiye-kaymakamligi-van-da-deprem-nedeniyle-20583260-haberi/",
-     "not": "Muradiye Kaymakamlığı'nın deprem nedeniyle aldığı tatil kararı 4-8 Ocak 2027 tarihlerini kapsıyor, 2 Ocak 2027 için tatil kararı bulunamadı. 2 Ocak Cumartesi zaten hafta sonu. Van il genelinde 2 Ocak için resmi karar yok.",
-     "zaman": "2027-01-02T06:36:59.928579+03:00"
+     "kaynak": "https://www.amedtv.com/van/vanda-deprem-sonrasi-karar-muradiyede-okullar-tatil-edildi/418576",
+     "not": "Muradiye Kaymakamlığı'nın açıklamasına göre ilçedeki okullar 4-8 Ocak 2027 tarihleri arasında tatil edildi; 2 Ocak 2027 bu kararın kapsamında değil. 2 Ocak Cumartesi olduğundan zaten ders günü değil. Bulunan kaynaklardan 2 Ocak için ayrı bir tatil kararı teyit edilemedi.",
+     "zaman": "2027-01-02T08:01:56.020387+03:00"
     }
    }
   }
